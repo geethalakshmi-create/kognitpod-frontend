@@ -4,7 +4,7 @@
 }
 
 .timetable-header {
-  min-height: 32px;
+  min-height: 44px;
 }
 
 .timetable-header .app-header-end {
@@ -390,7 +390,7 @@
 
 .schedule-class-actions button {
   display: grid;
-  min-width: 38px;
+  min-width: 44px;
   min-height: 44px;
   place-items: center;
   padding: 3px;

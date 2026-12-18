@@ -1,7 +1,7 @@
 .app-back {
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
   place-items: center;
   border-radius: 4px;
   color: var(--app-text, var(--primary));
@@ -17,8 +17,8 @@
 
 .app-back {
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
   flex: none;
   place-items: center;
   border-radius: 4px;

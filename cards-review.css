@@ -14,7 +14,7 @@
 .cards-review-header {
   display: grid;
   min-height: 34px;
-  grid-template-columns: 30px minmax(0, 1fr) 30px;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
   gap: 5px;
 }
