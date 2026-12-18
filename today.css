@@ -3,7 +3,63 @@
 }
 
 .today-header {
-  min-height: 28px;
+  min-height: 44px;
+}
+
+.today-header-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.today-header-search,
+.today-header-subjects {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--primary);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.today-header-search {
+  width: 44px;
+  padding: 0;
+}
+
+.today-header-search .app-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.today-header-search span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+}
+
+.today-header-subjects {
+  min-width: 60px;
+  padding: 0 8px;
+}
+
+.app-dark .today-header-search,
+.app-dark .today-header-subjects {
+  color: #F3F5F2;
 }
 
 .today-header .brand-name {

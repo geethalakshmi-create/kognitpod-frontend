@@ -446,8 +446,17 @@
   align-items: center;
   justify-content: center;
   margin: 0;
+  border: 1px solid #023727;
+  border-radius: 6px;
+  color: #023727;
+  background: #FFFFFF;
   text-align: center;
   line-height: 1.2;
+}
+
+.lecture-share-dialog .dialog-actions > a {
+  -webkit-text-fill-color: #023727;
+  text-decoration: none;
 }
 
 .lecture-share-dialog .dialog-button {

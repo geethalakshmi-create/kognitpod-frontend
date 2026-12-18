@@ -830,6 +830,37 @@
   background-color: #202722;
 }
 
+#lecture-date-filter,
+.app-light #lecture-date-filter,
+.app-dark #lecture-date-filter,
+.lectures-main [data-course-filter="all"] {
+  -webkit-text-fill-color: #023727;
+  color: #023727;
+  background-color: #FFFFFF;
+  opacity: 1;
+}
+
+.app-dark #lecture-date-filter,
+.app-dark .lectures-main [data-course-filter="all"] {
+  -webkit-text-fill-color: #F3F5F2;
+  color: #F3F5F2;
+  background-color: #202722;
+}
+
+#lecture-date-filter option,
+.app-light #lecture-date-filter option,
+.app-dark #lecture-date-filter option {
+  -webkit-text-fill-color: #023727;
+  color: #023727;
+  background-color: #FFFFFF;
+}
+
+.app-dark #lecture-date-filter option {
+  -webkit-text-fill-color: #F3F5F2;
+  color: #F3F5F2;
+  background-color: #202722;
+}
+
 @media (min-width: 700px) {
   .application-shell {
     max-width: 320px;

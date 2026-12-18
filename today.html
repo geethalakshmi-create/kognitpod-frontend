@@ -10,8 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="application.css?v=6" />
-    <link rel="stylesheet" href="today.css?v=5" />
-    <link rel="stylesheet" href="batch2.css?v=3" />
+    <link rel="stylesheet" href="today.css?v=6" />
+    <link rel="stylesheet" href="batch2.css?v=4" />
     <script src="brand.js" defer></script>
     <script src="app-navigation.js?v=2" defer></script>
     <script src="app-theme.js?v=2" defer></script>
@@ -21,7 +21,13 @@
     <main class="application-shell today-shell">
       <header class="app-header today-header">
         <kognitpod-brand></kognitpod-brand>
-        <span class="today-demo-label">Sample plan</span>
+        <nav class="today-header-actions" aria-label="Today shortcuts">
+          <a class="today-header-search" href="search.html" aria-label="Search" title="Search">
+            <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#search" /></svg>
+            <span>Search</span>
+          </a>
+          <a class="today-header-subjects" href="subjects.html">Subjects</a>
+        </nav>
       </header>
 
       <section class="app-main today-main" aria-labelledby="today-heading">
@@ -43,12 +49,6 @@
           </article>
         </section>
 
-        <nav class="batch2-chip-row" aria-label="Planning shortcuts">
-          <a class="batch2-chip" href="calendar.html">Calendar</a>
-          <a class="batch2-chip" href="insights.html">Insights</a>
-          <a class="batch2-chip" href="subjects.html">Subjects</a>
-          <a class="batch2-chip" href="search.html">Search</a>
-        </nav>
 
         <section class="due-summary" aria-labelledby="due-heading">
           <div class="due-summary-top">
