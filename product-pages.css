@@ -799,6 +799,37 @@
   }
 }
 
+#notes-language,
+#notes-timezone,
+.app-light #notes-language,
+.app-light #notes-timezone,
+.app-dark #notes-language,
+.app-dark #notes-timezone {
+  color: #023727;
+  -webkit-text-fill-color: #023727;
+  background-color: #FFFFFF;
+  opacity: 1;
+}
+
+.app-dark #notes-language,
+.app-dark #notes-timezone {
+  color: #F3F5F2;
+  -webkit-text-fill-color: #F3F5F2;
+  background-color: #202722;
+}
+
+.app-light #notes-language option,
+.app-light #notes-timezone option {
+  color: #023727;
+  background-color: #FFFFFF;
+}
+
+.app-dark #notes-language option,
+.app-dark #notes-timezone option {
+  color: #F3F5F2;
+  background-color: #202722;
+}
+
 @media (min-width: 700px) {
   .application-shell {
     max-width: 320px;
