@@ -524,6 +524,24 @@
 }
 
 /* Lecture Detail: text visibility overrides */
+.lecture-back,
+.share-lecture-button,
+.lecture-detail-tabs a,
+.lecture-tasks-link,
+.lecture-bottom-back,
+.transcript-section input,
+.concept-details summary {
+  min-height: 44px;
+}
+
+.lecture-tasks-link,
+.lecture-bottom-back,
+.concept-details summary {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Lecture Detail: text visibility overrides */
 .app-light .lecture-demo-label,
 .app-light .lecture-course-line,
 .app-light .lecture-meta-line,

@@ -208,7 +208,7 @@
 
 .processing-secondary-action {
   display: flex;
-  min-height: 40px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   color: var(--primary-container);

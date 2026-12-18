@@ -1,4 +1,25 @@
 /* KognitPod Batch 2 shared page styles */
+.batch2-detail-grid a,
+.topic-details summary,
+.topic-details a,
+.chat-citation,
+.search-result,
+.mock-upload-preview button,
+.batch2-chip-row a,
+.connected-link {
+  min-height: 44px;
+}
+
+.batch2-detail-grid a,
+.topic-details a,
+.topic-details summary,
+.chat-citation,
+.batch2-chip-row a,
+.connected-link {
+  display: inline-flex;
+  align-items: center;
+}
+
 .batch2-shell { padding-bottom: 12px; }
 .batch2-main { min-width: 0; }
 .batch2-heading-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -14,7 +35,7 @@
 .batch2-card h2,.batch2-card h3 { margin: 0; font-size: 13px; }
 .batch2-card p { margin: 4px 0 0; color: var(--app-muted, var(--outline)); font-size: 10px; line-height: 1.35; }
 .batch2-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.batch2-chip { min-height: 44px; padding: 0 11px; border: 1px solid var(--app-border, var(--outline-soft)); border-radius: 22px; color: var(--app-text, var(--primary)); background: var(--app-card, #fff); font-size: 11px; }
+  .batch2-chip { min-height: 44px; padding: 0 11px; border: 1px solid var(--app-border, var(--outline-soft)); border-radius: 22px; color: var(--app-text, var(--primary)); background: var(--app-card, #fff); font-size: 11px; }
 .batch2-chip[aria-pressed="true"] { border-color: var(--success); color: #fff; background: var(--success); }
 .batch2-progress { height: 7px; margin-top: 9px; overflow: hidden; border-radius: 5px; background: var(--app-raised, var(--surface-container)); }
 .batch2-progress span { display:block; height:100%; border-radius:5px; background:var(--success); }

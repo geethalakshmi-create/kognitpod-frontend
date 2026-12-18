@@ -206,6 +206,7 @@
 .text-action {
   display: inline-flex;
   margin-top: 6px;
+  min-height: 44px;
   padding: 3px 0;
   border: 0;
   color: var(--primary-container);

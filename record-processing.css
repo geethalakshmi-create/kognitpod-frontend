@@ -4,15 +4,15 @@
 
 .record-header {
   display: grid;
-  min-height: 28px;
-  grid-template-columns: 30px minmax(0, 1fr) 30px;
+  min-height: 44px;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
   text-align: center;
 }
 
 .record-close {
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
 }
 
 .record-header-title {

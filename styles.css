@@ -203,6 +203,17 @@ h1 {
   padding-right: 52px;
 }
 
+kognitpod-brand .brand,
+.bottom-bar a {
+  min-height: 44px;
+}
+
+kognitpod-brand .brand,
+.bottom-bar a {
+  display: inline-flex;
+  align-items: center;
+}
+
 .password-toggle {
   position: absolute;
   top: 50%;

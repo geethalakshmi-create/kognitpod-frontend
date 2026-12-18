@@ -44,7 +44,7 @@
 }
 
 .task-tabs button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 4px;
   border: 1px solid transparent;
   border-radius: 4px;
@@ -162,7 +162,7 @@
 
 .task-page-copy a {
   display: inline-flex;
-  min-height: 36px;
+  min-height: 44px;
   align-items: center;
   color: var(--primary-container);
   font-size: 9px;

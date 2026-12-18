@@ -349,6 +349,20 @@ kognitpod-bottom-nav {
 }
 
 /* Shared touch-target and fixed-navigation corrections */
+kognitpod-brand .brand,
+.bottom-bar a,
+.batch2-label,
+.batch2-card,
+.app-description {
+  min-height: 44px;
+}
+
+kognitpod-brand .brand,
+.batch2-label {
+  display: inline-flex;
+  align-items: center;
+}
+
 .app-icon-button,
 .app-button,
 .batch2-button,
@@ -434,6 +448,62 @@ kognitpod-bottom-nav {
   .lecture-detail-shell {
     max-width: 1080px;
   }
+}
+
+/* Final touch-target safeguards against page-local height overrides */
+.brand,
+.app-icon-button,
+.app-button,
+.app-chip,
+.batch2-button,
+.batch2-chip,
+.batch2-icon-button,
+.theme-choice,
+.dialog-button,
+.preference-card select,
+.export-data-button,
+.delete-data-button,
+.local-recording-delete,
+.connected-link,
+.today-primary-action,
+.today-secondary-action,
+.attention-action,
+.text-action,
+.task-tabs button,
+.task-page-copy a,
+.lecture-detail-tabs a,
+.share-lecture-button,
+.lecture-back,
+.lecture-tasks-link,
+.lecture-bottom-back,
+.transcript-section input,
+.card-page-button,
+.recall-option,
+.clear-lecture-filters,
+.search-input,
+.record-button,
+.record-source,
+.record-secondary-button,
+.record-doubt-button,
+.start-recording-button,
+.end-recording-button,
+.processing-secondary-action,
+.pair-connect,
+.consent-action,
+.import-method-tab,
+.schedule-class-actions button,
+.add-class-button,
+.cancel-edit-button,
+.remove-file-button {
+  min-height: 44px !important;
+}
+
+.app-icon-button,
+.lecture-back,
+.review-close,
+.review-menu-button,
+.record-close {
+  min-width: 44px !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

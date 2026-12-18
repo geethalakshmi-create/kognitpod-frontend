@@ -391,7 +391,7 @@
 .schedule-class-actions button {
   display: grid;
   min-width: 38px;
-  min-height: 38px;
+  min-height: 44px;
   place-items: center;
   padding: 3px;
   border: 0;
