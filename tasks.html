@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F9FAF7" />
+    <title>Tasks | KognitPod</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="application.css?v=2" />
+    <link rel="stylesheet" href="product-pages.css" />
+    <link rel="stylesheet" href="tasks.css" />
+    <link rel="stylesheet" href="batch2.css?v=1" />
+    <script src="brand.js" defer></script>
+    <script src="app-navigation.js?v=2" defer></script>
+    <script src="app-theme.js?v=2" defer></script>
+    <script type="module" src="tasks.js?v=2"></script>
+  </head>
+  <body class="application-page app-light">
+    <main class="application-shell tasks-shell">
+      <header class="app-header tasks-header">
+        <kognitpod-brand href="today.html"></kognitpod-brand>
+        <span class="tasks-sample-label">Sample tasks · local-only</span>
+      </header>
+
+      <section class="app-main tasks-main" aria-labelledby="tasks-title">
+        <h1 class="app-heading" id="tasks-title">Tasks</h1>
+        <p class="tasks-intro">Your study follow-ups, saved in this browser only.</p>
+        <nav class="batch2-chip-row" aria-label="Planning shortcuts">
+          <a class="batch2-chip" href="calendar.html">Calendar</a>
+          <a class="batch2-chip" href="insights.html">Insights</a>
+        </nav>
+
+        <div class="task-tabs" role="tablist" aria-label="Task categories">
+          <button type="button" role="tab" data-task-filter="today" aria-selected="true">Today</button>
+          <button type="button" role="tab" data-task-filter="upcoming" aria-selected="false">Upcoming</button>
+          <button type="button" role="tab" data-task-filter="done" aria-selected="false">Done</button>
+        </div>
+
+        <p class="tasks-local-notice">Sample tasks · Completion does not sync to an account.</p>
+        <div class="task-page-list" id="task-page-list" role="tabpanel" aria-live="polite"></div>
+        <div class="task-empty-state" id="task-empty-state" hidden>
+          <p id="task-empty-message">No tasks here yet.</p>
+          <a href="today.html">Back to Today</a>
+        </div>
+        <p class="tasks-feedback" id="tasks-feedback" role="status" aria-live="polite"></p>
+      </section>
+
+      <kognitpod-bottom-nav active="tasks"></kognitpod-bottom-nav>
+    </main>
+  </body>
+</html>

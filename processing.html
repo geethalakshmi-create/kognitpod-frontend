@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F9FAF7" />
+    <title>Processing | KognitPod</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:wght@400;500;600&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="application.css" />
+    <link rel="stylesheet" href="product-pages.css" />
+    <link rel="stylesheet" href="record-processing.css" />
+    <link rel="stylesheet" href="processing.css" />
+    <script src="app-theme.js?v=2" defer></script>
+    <script type="module" src="processing.js"></script>
+  </head>
+  <body class="application-page app-light">
+    <main class="application-shell processing-shell">
+      <header class="app-header processing-header">
+        <a class="app-icon-button" href="lectures.html" aria-label="Back to Lectures">
+          <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#chevron-right" transform="rotate(180 12 12)" /></svg>
+        </a>
+        <span class="processing-header-title">Lecture processing</span>
+        <span class="processing-header-space" aria-hidden="true"></span>
+      </header>
+
+      <section class="processing-main" aria-labelledby="processing-title">
+        <p class="processing-kicker">LOCAL RECORDING · DEMO STATES</p>
+        <h1 class="processing-title" id="processing-title">Preparing your lecture</h1>
+        <p class="processing-lecture-title" id="processing-lecture-title">Loading local recording…</p>
+        <p class="processing-state" id="processing-state" role="status" aria-live="polite">Checking this device for the recording.</p>
+        <div class="processing-demo-controls" aria-label="Demo processing state">
+          <button type="button" data-processing-state="processing">Processing demo</button>
+          <button type="button" data-processing-state="failed">Failed demo</button>
+          <button type="button" data-processing-state="completed">Completed demo</button>
+        </div>
+
+        <section class="processing-steps app-card" aria-label="Processing stages">
+          <ol id="processing-step-list">
+            <li data-stage="uploaded"><span class="stage-marker" aria-hidden="true"></span><span class="stage-name">Uploaded</span><span class="stage-state">Not started</span></li>
+            <li data-stage="transcribing"><span class="stage-marker" aria-hidden="true"></span><span class="stage-name">Transcribing</span><span class="stage-state">Waiting</span></li>
+            <li data-stage="reading-photos"><span class="stage-marker" aria-hidden="true"></span><span class="stage-name">Reading photos</span><span class="stage-state">Waiting</span></li>
+            <li data-stage="writing-notes"><span class="stage-marker" aria-hidden="true"></span><span class="stage-name">Writing notes</span><span class="stage-state">Waiting</span></li>
+            <li data-stage="checking"><span class="stage-marker" aria-hidden="true"></span><span class="stage-name">Checking</span><span class="stage-state">Waiting</span></li>
+            <li data-stage="making-cards"><span class="stage-marker" aria-hidden="true"></span><span class="stage-name">Making cards</span><span class="stage-state">Waiting</span></li>
+          </ol>
+        </section>
+
+        <section class="local-recording-card app-card" id="local-recording-card" hidden>
+          <h2>Recording saved on this device</h2>
+          <p id="local-recording-details"></p>
+          <audio id="local-recording-audio" controls preload="metadata"></audio>
+          <a class="app-button local-download-button" id="download-local-recording" download>Download audio</a>
+          <button class="delete-local-recording" id="delete-local-recording" type="button">Delete local audio</button>
+        </section>
+
+        <p class="processing-integrity-note">No upload, transcription, photo analysis, or card generation has started. Processing services are not configured. State controls below are frontend demos only.</p>
+        <button class="delete-local-recording" id="retry-processing" type="button" hidden>Retry processing demo</button>
+        <div class="processing-actions">
+          <a class="app-button processing-primary-action" href="lectures.html">Back to Lectures</a>
+          <a class="processing-secondary-action" href="record-processing.html">Record another lecture</a>
+        </div>
+      </section>
+    </main>
+
+    <dialog class="app-dialog" id="delete-local-dialog" aria-labelledby="delete-local-title" aria-describedby="delete-local-description">
+      <h2 id="delete-local-title">Delete this local recording?</h2>
+      <p id="delete-local-description">This removes the audio stored in this browser. It is not sent to or deleted from a server.</p>
+      <div class="dialog-actions">
+        <button class="dialog-button" id="cancel-delete-local" type="button">Keep recording</button>
+        <button class="dialog-button" id="confirm-delete-local" type="button">Delete audio</button>
+      </div>
+    </dialog>
+  </body>
+</html>

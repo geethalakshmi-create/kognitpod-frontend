@@ -1,0 +1,315 @@
+:root {
+  --app-dark-bg: #101310;
+  --app-dark-card: #181D1A;
+  --app-dark-raised: #202722;
+  --app-dark-line: #303833;
+  --app-dark-text: #F3F5F2;
+  --app-dark-muted: #A0AAA4;
+}
+
+.application-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  color: var(--primary);
+  background: var(--surface);
+}
+
+.application-shell {
+  display: flex;
+  width: 100%;
+  max-width: 320px;
+  min-height: 100vh;
+  min-height: 100svh;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: 18px 12px 0;
+}
+
+.app-header {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.app-header .brand-name {
+  font-size: 15px;
+}
+
+.app-header-end {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-main {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.app-heading {
+  margin: 16px 0 0;
+  color: var(--app-text, var(--primary));
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.08;
+}
+
+.app-description {
+  margin: 7px 0 0;
+  color: var(--app-muted, var(--outline));
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.app-section-label {
+  margin: 14px 0 7px;
+  color: var(--app-muted, var(--outline));
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.app-card {
+  border: 1px solid var(--app-border, var(--outline-soft));
+  border-radius: 8px;
+  color: var(--app-text, var(--primary));
+  background: var(--app-card, #fff);
+}
+
+.app-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.app-icon-small {
+  width: 14px;
+  height: 14px;
+}
+
+.app-button {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: var(--surface);
+  background: var(--primary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.app-button:hover {
+  background: var(--primary-container);
+}
+
+.app-button:focus-visible,
+.app-icon-button:focus-visible,
+.app-chip:focus-visible,
+.app-nav-item:focus-visible,
+.skip-link:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 3px;
+}
+
+.app-icon-button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: var(--app-text, var(--primary));
+  background: transparent;
+  cursor: pointer;
+}
+
+.app-icon-button:hover {
+  background: var(--app-raised, var(--surface-container));
+}
+
+kognitpod-bottom-nav {
+  display: block;
+}
+
+.app-desktop-sidebar {
+  display: none;
+}
+
+.app-bottom-nav {
+  display: grid;
+  min-height: 56px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  gap: 2px;
+  margin-top: auto;
+  border-top: 1px solid var(--app-border, var(--outline-soft));
+  background: var(--app-bg, var(--surface));
+}
+
+.app-nav-item {
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 1px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--app-muted, var(--outline));
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 9px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.app-nav-item .app-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.app-nav-item[aria-current="page"] {
+  color: var(--success);
+}
+
+.app-nav-status {
+  position: fixed;
+  z-index: 5;
+  right: 12px;
+  bottom: 66px;
+  left: 12px;
+  width: fit-content;
+  max-width: min(390px, calc(100vw - 24px));
+  margin: 0 auto;
+  padding: 8px 12px;
+  border: 1px solid var(--outline-soft);
+  border-radius: 6px;
+  color: var(--primary);
+  background: var(--surface);
+  font-size: 12px;
+}
+
+.app-nav-status[hidden] {
+  display: none;
+}
+
+.app-dark {
+  --app-bg: var(--app-dark-bg);
+  --app-card: var(--app-dark-card);
+  --app-raised: var(--app-dark-raised);
+  --app-border: var(--app-dark-line);
+  --app-text: var(--app-dark-text);
+  --app-muted: var(--app-dark-muted);
+  min-height: 100vh;
+  min-height: 100svh;
+  color: var(--app-dark-text);
+  background: var(--app-dark-bg);
+}
+
+.app-dark .brand {
+  color: var(--app-dark-text);
+}
+
+.app-dark .app-bottom-nav {
+  background: var(--app-dark-bg);
+}
+
+.app-dark .app-nav-item[aria-current="page"] {
+  color: #A4D7C2;
+}
+
+.app-dark .app-nav-status {
+  border-color: var(--app-dark-line);
+  color: var(--app-dark-text);
+  background: var(--app-dark-raised);
+}
+
+.app-light {
+  --app-bg: var(--surface);
+  --app-card: #fff;
+  --app-raised: var(--surface-container);
+  --app-border: var(--outline-soft);
+  --app-text: var(--primary);
+  --app-muted: var(--outline);
+  min-height: 100vh;
+  min-height: 100svh;
+  color: var(--primary);
+  background: var(--surface);
+}
+
+@media (min-width: 700px) {
+  .application-shell {
+    max-width: 320px;
+  }
+}
+
+@media (min-width: 768px) {
+  kognitpod-bottom-nav .app-bottom-nav {
+    display: none;
+  }
+
+  kognitpod-bottom-nav .app-desktop-sidebar {
+    display: flex;
+    position: fixed;
+    z-index: 20;
+    top: 18px;
+    left: 18px;
+    width: 160px;
+    height: calc(100vh - 36px);
+    flex-direction: column;
+    gap: 4px;
+    padding: 64px 10px 10px;
+    border-right: 1px solid var(--app-border, var(--outline-soft));
+    background: var(--app-bg, var(--surface));
+  }
+
+  kognitpod-bottom-nav .app-desktop-sidebar a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 10px;
+    border-radius: 7px;
+    color: var(--app-text, var(--primary));
+    font-size: 12px;
+    text-decoration: none;
+  }
+
+  kognitpod-bottom-nav .app-desktop-sidebar a[aria-current="page"] {
+    background: var(--app-raised, var(--surface-container));
+    font-weight: 600;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101310" />
+    <title>Settings &amp; Privacy | KognitPod</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="application.css?v=2" />
+    <link rel="stylesheet" href="product-pages.css?v=3" />
+    <script src="brand.js" defer></script>
+    <script src="app-navigation.js?v=2" defer></script>
+    <script src="app-theme.js?v=3" defer></script>
+    <script type="module" src="settings.js?v=2"></script>
+  </head>
+  <body class="application-page app-dark">
+    <main class="application-shell">
+      <header class="app-header">
+        <kognitpod-brand></kognitpod-brand>
+        <span class="sample-user">Devon Patel · Sample</span>
+      </header>
+
+      <section class="app-main settings-main" aria-labelledby="settings-title">
+        <h1 class="app-heading" id="settings-title">Settings &amp; privacy</h1>
+
+        <section class="setting-section" aria-labelledby="audio-section-title">
+          <h2 class="setting-section-label" id="audio-section-title">Audio &amp; Privacy</h2>
+          <div class="audio-setting-card app-card">
+            <div>
+              <h3>Keep raw audio after transcription</h3>
+              <p>Intended default: off. Audio-retention behavior is not connected to a backend in this preview.</p>
+              <p class="preference-note" id="audio-preference-note">Frontend preference only · Not connected to server-side audio retention.</p>
+            </div>
+            <input class="audio-toggle" id="keep-raw-audio" type="checkbox" role="switch" aria-label="Keep raw audio after transcription" aria-checked="false" />
+          </div>
+        </section>
+
+        <section class="setting-section" aria-labelledby="language-section-title">
+          <h2 class="setting-section-label" id="language-section-title">Note preferences</h2>
+          <div class="preference-card app-card">
+            <label for="notes-language">Language for notes</label>
+            <select id="notes-language">
+              <option value="en">English</option>
+              <option value="es">Español</option>
+              <option value="ta">தமிழ்</option>
+            </select>
+            <label for="notes-timezone">Timezone</label>
+            <select id="notes-timezone">
+              <option value="local">Device timezone</option>
+              <option value="UTC">UTC</option>
+              <option value="America/Los_Angeles">Pacific Time</option>
+              <option value="America/New_York">Eastern Time</option>
+              <option value="Asia/Calcutta">India Standard Time</option>
+            </select>
+            <p class="setting-local-note" id="settings-preference-feedback" role="status" aria-live="polite">Preferences are stored in this browser only.</p>
+          </div>
+        </section>
+
+        <section class="setting-section" aria-labelledby="consent-setting-title">
+          <h2 class="setting-section-label" id="consent-setting-title">Consent</h2>
+          <div class="consent-setting-card app-card">
+            <div><h3>Recording policy consent</h3><p>This local preference does not grant recording permission or update a server account.</p></div>
+            <input id="recording-consent-setting" class="audio-toggle" type="checkbox" role="switch" aria-label="Recording policy consent stored in this browser" aria-checked="false" />
+          </div>
+        </section>
+
+        <section class="setting-section" aria-labelledby="reading-section-title">
+          <h2 class="setting-section-label" id="reading-section-title">Reading comfort</h2>
+          <div class="theme-card app-card" role="group" aria-label="Color theme">
+            <button class="theme-choice" type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+            <button class="theme-choice" type="button" data-theme-choice="dark" aria-pressed="true">Dark</button>
+            <button class="theme-choice" type="button" data-theme-choice="system" aria-pressed="false">System</button>
+          </div>
+        </section>
+
+        <section class="setting-section" aria-labelledby="connected-section-title">
+          <h2 class="setting-section-label" id="connected-section-title">Connected</h2>
+          <article class="connected-card app-card">
+            <div><h3>No pendant paired</h3><p>Battery and firmware details unavailable.</p></div>
+            <a class="connected-link" href="pair-pendant.html">Pair</a>
+          </article>
+          <article class="connected-card app-card">
+            <div><h3>No calendar subscription</h3><p>Subscription sync is not configured.</p></div>
+            <a class="connected-link" href="import-timetable.html">Import</a>
+          </article>
+        </section>
+
+        <section class="setting-section" aria-labelledby="local-recordings-title">
+          <h2 class="setting-section-label" id="local-recordings-title">Local recordings</h2>
+          <p class="setting-local-note" id="local-recordings-empty">No audio recordings are stored in this browser.</p>
+          <div class="local-recordings-list" id="local-recordings-list"></div>
+          <p class="setting-local-note" id="local-recordings-feedback" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="setting-section delete-section" aria-label="Data management">
+          <button class="export-data-button" id="export-data" type="button">Export all my data</button>
+          <button class="delete-data-button" id="delete-data" type="button">Delete my account</button>
+        </section>
+      </section>
+
+      <kognitpod-bottom-nav active="me"></kognitpod-bottom-nav>
+    </main>
+
+    <dialog class="app-dialog" id="settings-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-description"></p>
+      <div class="dialog-actions">
+        <button class="dialog-button" id="close-dialog" type="button">Close</button>
+      </div>
+    </dialog>
+    <dialog class="app-dialog" id="delete-recording-dialog" aria-labelledby="delete-recording-title" aria-describedby="delete-recording-description">
+      <h2 id="delete-recording-title">Delete local recording?</h2>
+      <p id="delete-recording-description">This removes the audio file from this browser only.</p>
+      <div class="dialog-actions">
+        <button class="dialog-button" id="cancel-delete-recording" type="button">Cancel</button>
+        <button class="dialog-button" id="confirm-delete-recording" type="button">Delete</button>
+      </div>
+    </dialog>
+  </body>
+</html>

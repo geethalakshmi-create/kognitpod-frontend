@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F9FAF7" />
+    <title>Create your KognitPod account</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Code+Pro:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="brand.js" defer></script>
+    <script src="app.js?v=2" defer></script>
+  </head>
+  <body>
+    <main class="welcome-page">
+      <header class="topbar" aria-label="KognitPod">
+        <kognitpod-brand></kognitpod-brand>
+        <p class="step-indicator" aria-label="Step 1 of 4"><span>1</span><span class="step-divider">/</span><span>4</span></p>
+      </header>
+
+      <section class="welcome-content" aria-labelledby="welcome-title">
+        <div class="intro">
+          <p class="welcome-promise">Never miss a lecture point again.</p>
+          <h1 id="welcome-title">Listen in class.<br class="mobile-break" /> Study with clarity later.</h1>
+          <p class="description">Your pendant captures spoken explanations while KognitPod aligns them with board photos and flags anything uncertain.</p>
+        </div>
+
+        <form class="signup-form" id="signup-form" novalidate>
+          <div class="field-group">
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" autocomplete="name" placeholder="Your name" aria-describedby="name-error" required />
+            <p class="field-error" id="name-error"></p>
+          </div>
+          <div class="field-group">
+            <label for="email">University email</label>
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@university.edu" aria-describedby="email-error" required />
+            <p class="field-error" id="email-error"></p>
+          </div>
+
+          <div class="field-group">
+            <label for="password">Password</label>
+            <div class="password-wrap">
+              <input id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 10 characters" minlength="10" aria-describedby="password-error" required />
+              <button class="password-toggle" id="password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+                <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.7" /></svg>
+              </button>
+            </div>
+            <p class="field-error" id="password-error"></p>
+          </div>
+
+          <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+
+          <button class="button button-primary" id="create-account" type="submit">
+            <span>Create account</span>
+          </button>
+          <button class="button button-secondary" id="sso-button" type="button">
+            <span>Continue with university SSO</span>
+          </button>
+          <button class="button button-secondary" id="demo-mode-button" type="button">
+            <span>Continue in demo mode</span>
+          </button>
+        </form>
+      </section>
+
+      <footer class="bottom-bar">
+        <p>Already have an account? <a href="#sign-in" id="sign-in-link">Sign in</a></p>
+      </footer>
+    </main>
+  </body>
+</html>

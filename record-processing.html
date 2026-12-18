@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F9FAF7" />
+    <title>Record &amp; Processing | KognitPod</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Code+Pro:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="application.css" />
+    <link rel="stylesheet" href="product-pages.css" />
+    <link rel="stylesheet" href="record-processing.css?v=3" />
+    <script src="app-theme.js" defer></script>
+    <script type="module" src="record-processing.js?v=3"></script>
+  </head>
+  <body class="application-page app-light">
+    <main class="application-shell record-shell">
+      <header class="record-header">
+        <a class="app-icon-button record-close" id="record-close" href="lectures.html" aria-label="Close recording">
+          <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#close" /></svg>
+        </a>
+        <span class="record-header-title">Record</span>
+        <span class="record-header-space" aria-hidden="true"></span>
+      </header>
+
+      <p class="record-preview-note" id="record-preview-note" role="status" aria-live="polite">Microphone is off. Start recording to request access.</p>
+
+      <label class="record-course-label" for="record-course">Subject</label>
+      <select class="record-course-select" id="record-course">
+        <option value="" selected>Select a subject</option>
+        <option value="econ-204">ECON 204 - Game Theory</option>
+        <option value="chem-241">CHEM 241 - Organic Chemistry</option>
+      </select>
+      <p class="record-subject-note" id="record-subject-note">Subject is required before recording.</p>
+
+      <label class="record-course-label record-title-label" for="lecture-title">Lecture title</label>
+      <input class="record-title-input" id="lecture-title" type="text" maxlength="100" placeholder="Add a lecture title" />
+
+      <div class="record-source-switch" role="group" aria-label="Recording source">
+        <button class="record-source" type="button" data-source="pendant" aria-pressed="false">Pendant</button>
+        <button class="record-source is-selected" type="button" data-source="microphone" aria-pressed="true">Phone / Laptop mic</button>
+      </div>
+      <p class="record-source-note" id="record-source-note">Microphone permission is requested only when recording starts.</p>
+
+      <div class="recording-status-pill" id="recording-status-pill" data-state="ready"><span class="status-dot" id="recording-status-dot" aria-hidden="true"></span><span id="recording-status">Ready · No audio captured</span></div>
+      <p class="record-privacy-note">Phone / Laptop mic captures microphone input only, not system or tab audio. Audio stays on this device until deleted.</p>
+
+      <section class="record-timer-section" aria-label="Recording timer">
+        <p class="record-timer" id="recording-timer" aria-live="off">00:00:00</p>
+        <p class="record-timer-note" id="recording-timer-note">Timer starts after microphone permission.</p>
+        <div class="audio-level-meter" role="meter" aria-label="Microphone audio level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <section class="marked-moments app-card" aria-labelledby="moments-heading">
+        <h2 id="moments-heading">Marked moments (<span id="moment-count">0</span>)</h2>
+        <ul class="moment-list" id="moment-list"></ul>
+        <p class="moment-preview-note" id="moment-empty">No moments marked yet.</p>
+      </section>
+
+      <div class="record-actions">
+        <button class="record-secondary-button" id="mark-moment" type="button" disabled>
+          <svg class="app-icon app-icon-small" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#bookmark" /></svg>
+          <span>Mark this</span>
+        </button>
+        <button class="record-doubt-button" id="mark-doubt" type="button" disabled>
+          <svg class="app-icon app-icon-small" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#doubt" /></svg>
+          <span>Doubt</span>
+        </button>
+      </div>
+      <p class="record-action-feedback" id="record-action-feedback" role="status" aria-live="polite"></p>
+
+      <div class="record-control-row">
+        <button class="app-button start-recording-button" id="start-recording" type="button" disabled>Start recording</button>
+        <button class="record-secondary-button" id="pause-recording" type="button" hidden>Pause</button>
+        <button class="record-secondary-button" id="resume-recording" type="button" hidden>Resume</button>
+        <button class="app-button end-recording-button" id="stop-recording" type="button" disabled>Stop recording</button>
+      </div>
+
+      <section class="record-summary app-card" id="record-summary" aria-labelledby="record-summary-title" hidden>
+        <h2 id="record-summary-title">Recording saved locally</h2>
+        <p id="record-summary-duration"></p>
+        <p id="record-summary-subject"></p>
+        <audio id="record-summary-player" controls preload="metadata"></audio>
+        <div class="record-summary-markers">
+          <h3>Marked moments</h3>
+          <ul id="record-summary-moment-list"></ul>
+        </div>
+        <button class="app-button continue-processing-button" id="continue-processing" type="button">Continue to Processing</button>
+      </section>
+    </main>
+
+    <dialog class="app-dialog" id="leave-recording-dialog" aria-labelledby="leave-dialog-title" aria-describedby="leave-dialog-description">
+      <h2 id="leave-dialog-title">Leave this recording?</h2>
+      <p id="leave-dialog-description">Your current microphone recording will stop and its unsaved audio will be discarded if you leave.</p>
+      <div class="dialog-actions">
+        <button class="dialog-button" id="stay-recording" type="button">Stay</button>
+        <button class="dialog-button" id="confirm-leave-recording" type="button">Stop and leave</button>
+      </div>
+    </dialog>
+  </body>
+</html>

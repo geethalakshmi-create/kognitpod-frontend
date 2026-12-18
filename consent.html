@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F9FAF7" />
+    <title>Consent &amp; Audio Privacy | KognitPod</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Code+Pro:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="consent.css" />
+    <script src="brand.js" defer></script>
+    <script src="consent.js" defer></script>
+  </head>
+  <body class="consent-screen">
+    <main class="consent-page">
+      <header class="topbar consent-topbar" aria-label="Consent step navigation">
+        <a class="consent-back" href="./index.html" aria-label="Back to Welcome and Sign-up">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7M8 12h11" /></svg>
+        </a>
+        <p class="step-indicator" aria-label="Step 2 of 4"><span>2</span><span class="step-divider">/</span><span>4</span></p>
+      </header>
+
+      <section class="consent-content" aria-labelledby="consent-title">
+        <div class="consent-intro">
+          <h1 class="consent-title" id="consent-title">How your lecture audio is handled</h1>
+          <p class="description">KognitPod is built for private academic study. Review how recordings are processed before pairing your pendant.</p>
+        </div>
+
+        <div class="privacy-list" aria-label="Audio privacy information">
+          <article class="privacy-card">
+            <svg class="privacy-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4" /></svg>
+            <div class="privacy-card-content">
+              <h2 data-copy="rawAudioTitle"></h2>
+              <p data-copy="rawAudioDescription"></p>
+            </div>
+          </article>
+
+          <article class="privacy-card">
+            <svg class="privacy-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
+            <div class="privacy-card-content">
+              <h2 data-copy="modelPrivacyTitle"></h2>
+              <p data-copy="modelPrivacyDescription"></p>
+            </div>
+          </article>
+
+          <section class="consent-confirmation" aria-label="Recording policy consent">
+            <label class="consent-option" for="recording-consent">
+              <input class="consent-checkbox" id="recording-consent" name="recording-consent" type="checkbox" />
+              <span class="consent-checkbox-box" aria-hidden="true">
+                <svg viewBox="0 0 16 16"><path d="m3.5 8.2 3 3 6-6.2" /></svg>
+              </span>
+              <span class="consent-copy" data-copy="consentStatement"></span>
+            </label>
+            <p class="privacy-availability-note">Export and account deletion require a backend and are not available in this preview. Review your institution's policy before recording.</p>
+          </section>
+        </div>
+      </section>
+
+      <footer class="consent-footer">
+        <button class="button button-primary consent-action" id="agree-pair" type="button" disabled>
+          <span>Agree &amp; pair pendant</span>
+        </button>
+      </footer>
+    </main>
+  </body>
+</html>

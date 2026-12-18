@@ -1,0 +1,119 @@
+import { listTasks, setTaskCompletion } from "./task-store.js";
+import { loadLocalTimetable } from "./timetable-store.js";
+
+const todayFeedback = document.querySelector("#today-feedback");
+const todayTaskList = document.querySelector("#today-task-list");
+const todayTaskEmpty = document.querySelector("#today-task-empty");
+const offlineBanner = document.querySelector("#today-offline-banner");
+
+function formatTime(value) {
+  const [hours, minutes] = value.split(":").map(Number);
+  const period = hours >= 12 ? "PM" : "AM";
+  return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${period}`;
+}
+
+function renderNextClass() {
+  const saved = loadLocalTimetable();
+  if (!saved?.classes.length) return;
+
+  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const now = new Date();
+  const todayName = days[now.getDay()];
+  const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const classes = saved.classes;
+  let nextClass = classes
+    .filter((entry) => entry.days.includes(todayName) && entry.end > currentTime)
+    .sort((left, right) => left.start.localeCompare(right.start))[0];
+  let label = "Today";
+
+  if (!nextClass) {
+    for (let offset = 1; offset <= 7 && !nextClass; offset += 1) {
+      const dayName = days[(now.getDay() + offset) % 7];
+      nextClass = classes.filter((entry) => entry.days.includes(dayName)).sort((left, right) => left.start.localeCompare(right.start))[0];
+      if (nextClass) label = dayName;
+    }
+  }
+
+  const sourceLabel = document.querySelector("#up-next-source-label");
+  const course = document.querySelector("#up-next-course");
+  const time = document.querySelector("#up-next-time");
+  const title = document.querySelector("#up-next-title");
+  const details = document.querySelector("#up-next-details");
+  const openLink = document.querySelector(".up-next-card .text-action");
+  sourceLabel.textContent = "Saved locally · not synced";
+
+  if (!nextClass) {
+    course.textContent = "Saved timetable";
+    time.textContent = "No upcoming class";
+    title.textContent = "You're clear for now";
+    details.textContent = "No future classes were found in this browser's saved timetable.";
+    openLink.hidden = true;
+    return;
+  }
+
+  course.textContent = nextClass.subject;
+  time.textContent = `${label} · ${formatTime(nextClass.start)}`;
+  title.textContent = nextClass.subject;
+  details.textContent = [nextClass.location, "Saved on this device only"].filter(Boolean).join(" · ");
+  const topic = nextClass.subject.toUpperCase().includes("ECON") ? "ECON 204" : "CHEM 241";
+  openLink.href = `lecture-detail.html?from=today&topic=${encodeURIComponent(topic)}&v=4`;
+  openLink.hidden = false;
+}
+
+function renderTodayTasks() {
+  const tasks = listTasks().filter((task) => task.dueGroup === "today");
+  todayTaskEmpty.hidden = tasks.length > 0;
+  todayTaskList.querySelectorAll(".task-row").forEach((row) => row.remove());
+
+  for (const task of tasks) {
+    const row = document.createElement("label");
+    row.className = "task-row";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.name = task.id;
+    checkbox.checked = task.completed;
+    const visual = document.createElement("span");
+    visual.className = "task-checkbox";
+    visual.setAttribute("aria-hidden", "true");
+    const check = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    check.setAttribute("viewBox", "0 0 16 16");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "m3.5 8.2 3 3 6-6.2");
+    check.append(path);
+    visual.append(check);
+    const copy = document.createElement("span");
+    copy.className = "task-copy";
+    const title = document.createElement("strong");
+    title.textContent = task.title;
+    const meta = document.createElement("small");
+    meta.textContent = `${task.course} · ${task.dueLabel} · sample`;
+    copy.append(title, meta);
+    row.append(checkbox, visual, copy);
+    checkbox.addEventListener("change", () => {
+      const saved = setTaskCompletion(task.id, checkbox.checked);
+      todayFeedback.textContent = saved
+        ? `${task.title} updated in this browser only.`
+        : "This browser could not save the task change. It has not synced to an account.";
+      todayFeedback.hidden = false;
+    });
+    todayTaskList.append(row);
+  }
+}
+
+renderTodayTasks();
+renderNextClass();
+
+function updateOfflineBanner() {
+  offlineBanner.hidden = navigator.onLine;
+}
+
+window.addEventListener("online", updateOfflineBanner);
+window.addEventListener("offline", updateOfflineBanner);
+updateOfflineBanner();
+
+document.querySelectorAll("[data-notice]").forEach((button) => {
+  button.addEventListener("click", () => {
+    todayFeedback.textContent = button.dataset.notice;
+    todayFeedback.hidden = false;
+  });
+});

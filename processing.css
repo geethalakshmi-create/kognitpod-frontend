@@ -1,0 +1,233 @@
+.processing-shell {
+  padding-top: 12px;
+  padding-bottom: 20px;
+}
+
+.processing-header {
+  min-height: 32px;
+}
+
+.processing-header-title {
+  justify-self: center;
+  color: var(--outline);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.processing-header-space {
+  width: 32px;
+  height: 1px;
+}
+
+.processing-main {
+  padding-bottom: 16px;
+}
+
+.processing-kicker {
+  margin: 20px 0 4px;
+  color: var(--outline);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.processing-title {
+  margin: 0;
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.processing-lecture-title {
+  margin: 5px 0 0;
+  color: var(--primary-container);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.processing-state {
+  margin: 9px 0 0;
+  padding: 9px;
+  border: 1px solid var(--warning);
+  border-radius: 6px;
+  color: var(--primary);
+  background: #fff;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.processing-steps {
+  margin-top: 11px;
+  padding: 3px 10px;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.processing-steps ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.processing-steps li {
+  display: grid;
+  min-height: 34px;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  color: var(--outline);
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.processing-steps li + li {
+  border-top: 1px solid var(--surface-container);
+}
+
+.stage-marker {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--outline);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.stage-state {
+  color: var(--outline);
+  font-size: 8px;
+  text-align: right;
+}
+
+.processing-steps li[data-state="complete"] {
+  color: var(--success);
+}
+
+.processing-steps li[data-state="complete"] .stage-marker {
+  border-color: var(--success);
+  background: var(--success);
+}
+
+.processing-steps li[data-state="in-progress"] {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.processing-steps li[data-state="in-progress"] .stage-marker {
+  border: 2px solid var(--primary-container);
+}
+
+.processing-steps li[data-state="failed"] {
+  color: var(--error);
+}
+
+.processing-steps li[data-state="failed"] .stage-marker {
+  border-color: var(--error);
+  background: var(--error);
+}
+
+.local-recording-card {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.local-recording-card[hidden] {
+  display: none;
+}
+
+.local-recording-card h2 {
+  margin: 0;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.local-recording-card p {
+  margin: 4px 0 8px;
+  color: var(--outline);
+  font-size: 9px;
+  line-height: 1.3;
+}
+
+.local-recording-card audio {
+  display: block;
+  width: 100%;
+  height: 36px;
+}
+
+.local-download-button {
+  min-height: 40px;
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+.delete-local-recording {
+  display: block;
+  min-height: 40px;
+  margin: 5px auto 0;
+  padding: 3px 8px;
+  border: 0;
+  color: var(--error);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.delete-local-recording[hidden] {
+  display: none;
+}
+
+.processing-integrity-note {
+  margin: 10px 0 0;
+  padding: 8px;
+  border-radius: 6px;
+  color: var(--outline);
+  background: var(--surface-container);
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.processing-actions {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.processing-primary-action {
+  width: 100%;
+  min-height: 44px;
+}
+
+.processing-secondary-action {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-container);
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.processing-secondary-action:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.processing-demo-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-top:8px; }
+.processing-demo-controls button { min-height:44px; padding:4px; border:1px solid var(--outline-soft); border-radius:6px; color:var(--primary); background:#fff; font-size:9px; font-weight:600; cursor:pointer; }
+.processing-demo-controls button:hover { border-color:var(--primary-container); }
+
+@media (max-width: 360px) {
+  .processing-title {
+    font-size: 23px;
+  }
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F9FAF7" />
+    <title>Pair Your KognitPod Pendant | KognitPod</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Code+Pro:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="consent.css" />
+    <link rel="stylesheet" href="pair-pendant.css" />
+    <script type="module" src="pair-pendant.js?v=2"></script>
+  </head>
+  <body class="pair-screen">
+    <main class="consent-page pair-page">
+      <header class="topbar consent-topbar" aria-label="Pendant pairing navigation">
+        <a class="consent-back" href="./consent.html" aria-label="Back to Consent and Audio Privacy">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7M8 12h11" /></svg>
+        </a>
+        <p class="step-indicator" aria-label="Step 3 of 4"><span>3</span><span class="step-divider">/</span><span>4</span></p>
+      </header>
+
+      <section class="pair-content" aria-labelledby="pair-title">
+        <h1 class="pair-heading" id="pair-title">Pair your KognitPod pendant</h1>
+        <p class="pair-instruction">Hold the side button for 3 seconds until the status LED glows steady forest green.</p>
+
+        <details class="pair-code-entry">
+          <summary>Enter a pairing code</summary>
+          <form id="pair-code-form" novalidate>
+            <label for="pairing-code">Pairing code</label>
+            <input id="pairing-code" name="pairing-code" type="text" inputmode="text" autocomplete="off" placeholder="Enter code from your pendant" />
+            <button class="button button-secondary" type="submit">Check code</button>
+          </form>
+          <p class="pair-code-feedback" id="pair-code-feedback" role="status" aria-live="polite"></p>
+        </details>
+
+        <section class="pairing-card" aria-label="Pendant pairing">
+          <div class="bluetooth-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2v20l6-5-6-5 6-5-6-5M6 7l12 10M6 17 18 7" /></svg>
+          </div>
+          <p class="pair-device-name" id="device-name">No pendant connected</p>
+          <p class="pair-device-meta" id="device-meta" role="status" aria-live="polite"></p>
+          <button class="button button-primary pair-connect" id="connect-pendant" type="button">
+            <span>Connect pendant</span>
+          </button>
+          <p class="pairing-feedback" id="pairing-feedback" role="status" aria-live="polite"></p>
+        </section>
+      </section>
+
+      <aside class="pair-info" aria-label="Recording without your pendant">
+        <svg class="pair-info-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" /><path d="M8 7.25v4M8 4.75h.01" /></svg>
+        <p>Don't have your pendant with you? You can still record using your phone or laptop microphone.</p>
+      </aside>
+
+      <footer class="pair-footer">
+        <a class="skip-link" href="./screen-4.html">Skip for now</a>
+      </footer>
+    </main>
+  </body>
+</html>

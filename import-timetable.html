@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F9FAF7" />
+    <title>Import your class timetable | KognitPod</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="application.css" />
+    <link rel="stylesheet" href="product-pages.css" />
+    <link rel="stylesheet" href="import-timetable.css" />
+    <script src="brand.js" defer></script>
+    <script src="app-theme.js?v=2" defer></script>
+    <script type="module" src="import-timetable.js?v=3"></script>
+  </head>
+  <body class="application-page app-light">
+    <main class="application-shell timetable-shell">
+      <header class="app-header timetable-header">
+        <a class="app-back" href="pair-pendant.html" aria-label="Back to Pair Pendant">
+          <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#chevron-right" transform="rotate(180 12 12)" /></svg>
+        </a>
+        <kognitpod-brand href="today.html"></kognitpod-brand>
+        <p class="step-indicator app-progress" aria-label="Step 4 of 4"><span>4</span><span class="step-divider">/</span><span>4</span></p>
+      </header>
+
+      <section class="timetable-main" aria-labelledby="import-title">
+        <p class="timetable-step-label">STEP 4 OF 4</p>
+        <h1 id="import-title">Let's set up your timetable</h1>
+        <p class="timetable-intro">Add your class schedule so KognitPod can prepare for your lectures and keep track of what's coming next.</p>
+
+        <div class="import-method-tabs" role="tablist" aria-label="Choose a timetable import method">
+          <button class="import-method-tab is-active" id="tab-calendar" type="button" role="tab" aria-selected="true" aria-controls="calendar-panel" data-method="calendar">
+            <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#calendar-upload" /></svg><span>Calendar</span>
+          </button>
+          <button class="import-method-tab" id="tab-photo" type="button" role="tab" aria-selected="false" aria-controls="photo-panel" data-method="photo" tabindex="-1">
+            <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4Z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photo</span>
+          </button>
+          <button class="import-method-tab" id="tab-manual" type="button" role="tab" aria-selected="false" aria-controls="manual-panel" data-method="manual" tabindex="-1">
+            <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Manual</span>
+          </button>
+        </div>
+
+        <section class="import-panel" id="calendar-panel" role="tabpanel" aria-labelledby="tab-calendar" data-panel="calendar">
+          <h2>Upload calendar</h2>
+          <p class="panel-description">Import your existing college timetable.</p>
+          <label class="calendar-file-drop" for="calendar-file">
+            <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#calendar-upload" /></svg>
+            <span id="upload-label">Choose .ics file</span>
+            <input class="visually-hidden" id="calendar-file" name="calendar-file" type="file" accept=".ics,text/calendar" aria-describedby="calendar-file-feedback" />
+          </label>
+          <button class="remove-file-button" id="remove-calendar-file" type="button" hidden>Remove file</button>
+          <p class="timetable-status" id="calendar-file-feedback" role="status" aria-live="polite"></p>
+
+          <div class="calendar-url-field">
+            <label for="calendar-url">Or add a calendar subscription URL</label>
+            <input id="calendar-url" name="calendar-url" type="url" inputmode="url" placeholder="https://calendar.example.edu/feed.ics" aria-describedby="calendar-url-feedback" />
+            <p class="timetable-status" id="calendar-url-feedback" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="import-panel" id="photo-panel" role="tabpanel" aria-labelledby="tab-photo" data-panel="photo" hidden>
+          <h2>Upload timetable photo</h2>
+          <p class="panel-description">Take a photo or upload an image of your class timetable.</p>
+          <label class="calendar-file-drop photo-file-drop" for="timetable-photo">
+            <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <span id="photo-upload-label">Take a photo or choose an image</span>
+            <input class="visually-hidden" id="timetable-photo" name="timetable-photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" aria-describedby="photo-feedback" />
+          </label>
+          <div class="photo-preview" id="photo-preview" hidden>
+            <img id="photo-preview-image" alt="Selected timetable preview" />
+            <button class="remove-file-button" id="remove-timetable-photo" type="button">Remove image</button>
+          </div>
+          <p class="timetable-status" id="photo-feedback" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="import-panel" id="manual-panel" role="tabpanel" aria-labelledby="tab-manual" data-panel="manual" hidden>
+          <h2>Add classes manually</h2>
+          <p class="panel-description">Enter your weekly class schedule.</p>
+          <form id="manual-class-form" novalidate>
+            <input id="editing-class-id" type="hidden" />
+            <div class="manual-field">
+              <label for="class-subject">Subject / course name</label>
+              <input id="class-subject" name="subject" type="text" autocomplete="off" placeholder="e.g. CHEM 241 Organic Chemistry" required />
+            </div>
+            <div class="manual-form-row">
+              <div class="manual-field">
+                <label for="class-day">Day</label>
+                <select id="class-day" name="day" required>
+                  <option value="">Choose day</option>
+                  <option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+                </select>
+              </div>
+              <div class="manual-field">
+                <label for="class-start">Start time</label>
+                <input id="class-start" name="start" type="time" required />
+              </div>
+              <div class="manual-field">
+                <label for="class-end">End time</label>
+                <input id="class-end" name="end" type="time" required />
+              </div>
+            </div>
+            <div class="manual-form-row optional-fields">
+              <div class="manual-field">
+                <label for="class-location">Classroom or location <span>Optional</span></label>
+                <input id="class-location" name="location" type="text" autocomplete="off" placeholder="Room 204" />
+              </div>
+              <div class="manual-field">
+                <label for="class-teacher">Teacher name <span>Optional</span></label>
+                <input id="class-teacher" name="teacher" type="text" autocomplete="off" placeholder="Name" />
+              </div>
+            </div>
+            <p class="timetable-status manual-form-status" id="manual-form-feedback" role="status" aria-live="polite"></p>
+            <div class="manual-form-actions">
+              <button class="add-class-button" id="manual-submit" type="submit">Add class</button>
+              <button class="cancel-edit-button" id="cancel-edit-class" type="button" hidden>Cancel edit</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="schedule-review" id="schedule-review" aria-labelledby="schedule-heading">
+          <div class="schedule-review-heading">
+            <div><h2 id="schedule-heading">Review your timetable</h2><p id="schedule-summary"></p></div>
+            <span class="review-required-label">Review before saving</span>
+          </div>
+          <p class="schedule-empty" id="schedule-empty" hidden>No classes yet. Upload a calendar, choose a photo, or add a class manually.</p>
+          <div class="schedule-class-list" id="schedule-class-list"></div>
+          <p class="timetable-status schedule-validation" id="schedule-feedback" role="status" aria-live="polite"></p>
+        </section>
+      </section>
+
+      <footer class="timetable-footer">
+        <p class="offline-notice" id="offline-notice" role="status" aria-live="polite" hidden>You are offline. Changes are only kept in this page and cannot be saved.</p>
+        <p class="timetable-status save-feedback" id="save-feedback" role="status" aria-live="polite"></p>
+        <button class="app-button save-timetable-button" id="save-timetable" type="button" disabled>Save timetable</button>
+      </footer>
+    </main>
+  </body>
+</html>

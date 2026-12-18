@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F9FAF7" />
+    <title>Lecture 14: Chirality &amp; Optical Activity | KognitPod</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:wght@400;500;600&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="application.css" />
+    <link rel="stylesheet" href="lecture-detail.css?v=3" />
+    <script src="brand.js" defer></script>
+    <script src="app-theme.js?v=2" defer></script>
+    <script src="lecture-detail.js?v=4" defer></script>
+  </head>
+  <body class="application-page app-light">
+    <main class="application-shell lecture-detail-shell">
+      <header class="lecture-detail-header">
+        <a class="app-icon-button lecture-back" id="lecture-back" href="lectures.html" aria-label="Back to Lectures">
+          <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#chevron-right" transform="rotate(180 12 12)" /></svg>
+        </a>
+        <kognitpod-brand href="today.html"></kognitpod-brand>
+        <button class="share-lecture-button" id="share-lecture" type="button" aria-haspopup="dialog" aria-controls="lecture-share-sheet" aria-expanded="false">
+          <svg class="app-icon app-icon-small" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 13v7h14v-7" /></svg>
+          <span>Share</span>
+        </button>
+      </header>
+
+      <section class="lecture-title-block" aria-labelledby="lecture-title">
+        <p class="lecture-demo-label">SAMPLE LECTURE · NOT A VERIFIED TRANSCRIPT</p>
+        <div class="lecture-title-line">
+          <h1 id="lecture-title">Lecture 14: Chirality &amp; Optical Activity</h1>
+        </div>
+        <p class="lecture-course-line" id="lecture-course-line">CHEM 241 · Organic Chemistry</p>
+        <p class="lecture-meta-line" id="lecture-meta-line">Sample lecture · Date and duration unavailable</p>
+      </section>
+
+      <nav class="lecture-detail-tabs" aria-label="Lecture sections">
+        <a href="#overview" aria-current="location">Overview</a>
+        <a href="#concepts">Concepts</a>
+        <a href="#board-capture">Board</a>
+        <a href="#marked-moments">Moments</a>
+        <a href="#transcript">Transcript</a>
+      </nav>
+
+      <section class="lecture-overview-section" id="overview" aria-labelledby="overview-heading">
+        <div class="detail-section-heading"><h2 id="overview-heading">Overview</h2><span class="sample-timestamp">Sample summary</span></div>
+        <p class="lecture-summary-text" id="lecture-summary-text">This sample lesson introduces how substituent priorities determine stereochemical configuration, then connects molecular symmetry to chirality.</p>
+        <h3 class="lecture-subsection-label">Key points</h3>
+        <ul class="key-points-list" id="key-points-list">
+          <li>Rank substituents by atomic number at the first point of difference.</li>
+          <li>Read 1 → 2 → 3 with the lowest-priority group pointing away.</li>
+          <li>Check for an internal plane of symmetry when identifying meso compounds.</li>
+        </ul>
+        <article class="uncertainty-card lecture-formula-card">
+          <h3>Formula / rule</h3>
+          <p id="lecture-formula"><strong>R/S rule:</strong> 1 → 2 → 3 clockwise = R, counterclockwise = S, with priority 4 away.</p>
+        </article>
+      </section>
+
+      <div class="lecture-detail-layout">
+        <section class="board-section" id="board-capture" aria-labelledby="board-heading">
+          <div class="detail-section-heading">
+            <h2 id="board-heading">Board capture</h2>
+            <span class="sample-timestamp">Sample · timestamp unverified</span>
+          </div>
+          <button class="board-image-button" id="open-board-image" type="button" aria-label="View sample board image larger">
+            <img class="board-image" src="assets/sample-board.svg" alt="Sample classroom board showing stereochemistry notes and a Cahn–Ingold–Prelog priority diagram. Not an actual lecture photo." />
+          </button>
+          <p class="board-caption">Sample board image · Not captured from a real lecture</p>
+          <p class="board-unavailable" id="board-unavailable" hidden>No sample board image is available for this topic.</p>
+        </section>
+
+        <section class="concepts-section" id="concepts" aria-labelledby="concepts-heading">
+          <div class="detail-section-heading concepts-heading-row">
+            <h2 id="concepts-heading">Concepts</h2>
+            <span class="sample-timestamp">Sample explanations</span>
+          </div>
+
+          <article class="concept-card app-card" data-concept="first">
+            <div class="concept-card-top">
+              <span class="concept-index">01</span>
+              <span class="verify-badge">Sample · verify</span>
+            </div>
+            <h3 id="concept-one-title">Cahn–Ingold–Prelog R/S Rules</h3>
+            <p id="concept-one-summary">Rank substituents by atomic number. With the lowest-priority group pointing away, trace 1 → 2 → 3: clockwise is (R), and counterclockwise is (S).</p>
+            <details class="concept-details">
+              <summary>Read full explanation</summary>
+              <p id="concept-one-detail">If substituent #4 points toward you, reverse the result. Compare the atoms attached at the first point of difference when priorities are tied. This is sample study content and has not been verified against a real transcript.</p>
+            </details>
+            <p class="concept-source" id="concept-one-source">Source: Lecture 14 · Sample context</p>
+          </article>
+
+          <article class="concept-card app-card" data-concept="second">
+            <div class="concept-card-top">
+              <span class="concept-index">02</span>
+              <span class="verify-badge">Sample · verify</span>
+            </div>
+            <h3 id="concept-two-title">Meso Compounds</h3>
+            <p id="concept-two-summary">A meso compound has stereocenters but is achiral because an internal plane of symmetry makes its mirror image superimposable.</p>
+            <details class="concept-details">
+              <summary>Read full explanation</summary>
+              <p id="concept-two-detail">Check for an internal plane of symmetry after assigning the stereocenters. Opposite configurations may cancel the molecule's overall chirality when the molecule remains superimposable on its mirror image. Sample content for review.</p>
+            </details>
+            <p class="concept-source" id="concept-two-source">Source: Lecture 14 · Sample context</p>
+          </article>
+        </section>
+      </div>
+
+      <section class="lecture-extra-section" id="marked-moments" aria-labelledby="moments-heading">
+        <div class="detail-section-heading"><h2 id="moments-heading">Marked moments</h2><span class="sample-timestamp">Local session data unavailable</span></div>
+        <div class="lecture-empty-state">No student-marked moments are linked to this sample lecture.</div>
+      </section>
+
+      <section class="lecture-extra-section" id="doubts" aria-labelledby="doubts-heading">
+        <div class="detail-section-heading"><h2 id="doubts-heading">Doubts</h2></div>
+        <div class="lecture-empty-state">No student doubts are synced for this sample. If a question is not answered in your lecture, ask your teacher.</div>
+      </section>
+
+      <section class="lecture-extra-section" id="check-this" aria-labelledby="check-this-heading">
+        <div class="detail-section-heading"><h2 id="check-this-heading">Check this</h2><span class="verify-badge">Please verify</span></div>
+        <article class="uncertainty-card">
+          <h3>Sample uncertainty · Not AI output</h3>
+          <p id="check-this-text">Verify the lowest-priority substituent orientation before relying on an R/S assignment. This is an example review prompt, not a result from your recording.</p>
+        </article>
+      </section>
+
+      <section class="lecture-extra-section" id="lecture-tasks" aria-labelledby="lecture-tasks-heading">
+        <div class="detail-section-heading"><h2 id="lecture-tasks-heading">Tasks</h2></div>
+        <div class="lecture-empty-state"><strong>Sample deadline:</strong> Review R/S configuration · Tomorrow, 6:00 PM</div>
+        <a class="lecture-tasks-link" href="tasks.html">View Tasks</a>
+      </section>
+
+      <section class="lecture-extra-section transcript-section" id="transcript" aria-labelledby="transcript-heading">
+        <details>
+          <summary id="transcript-heading">Transcript · unavailable</summary>
+          <p>Transcription is not configured, so no lecture transcript is available. Sample text is not shown as recorded speech.</p>
+          <label for="transcript-search">Search transcript</label>
+          <input id="transcript-search" type="search" placeholder="Transcript unavailable" disabled />
+        </details>
+      </section>
+
+      <p class="lecture-detail-feedback" id="lecture-detail-feedback" role="status" aria-live="polite"></p>
+      <a class="lecture-bottom-back" href="lectures.html">Back to Lectures</a>
+    </main>
+
+    <dialog class="board-image-dialog" id="board-image-dialog" aria-label="Sample board capture">
+      <button class="app-icon-button board-dialog-close" id="close-board-image" type="button" aria-label="Close board image">
+        <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#close" /></svg>
+      </button>
+      <img src="assets/sample-board.svg" alt="Sample stereochemistry board image. Not an actual lecture photo." />
+      <p>Sample board image · Not captured from a real lecture</p>
+    </dialog>
+
+    <dialog class="lecture-share-dialog" id="lecture-share-sheet" aria-labelledby="share-sheet-title" aria-describedby="share-sheet-status">
+      <h2 id="share-sheet-title">Share lecture</h2>
+      <p id="share-sheet-status" role="status">Lecture sharing is not configured. No public link has been created.</p>
+      <label class="share-option"><input id="share-read-only" type="checkbox" checked /><span>Share a read-only link</span></label>
+      <label class="share-option"><input id="share-photos" type="checkbox" /><span>Include photos</span></label>
+      <p class="share-exclusion-note">Transcript, doubts, AI verification flags, and tasks are not shared.</p>
+      <div class="dialog-actions">
+        <button class="dialog-button" id="copy-share-link" type="button">Copy demo link</button>
+        <button class="dialog-button" id="stop-sharing" type="button">Stop demo sharing</button>
+        <a class="dialog-button" href="shared-view.html" style="text-decoration:none">Open sample shared view</a>
+        <button class="dialog-button" id="close-share-sheet" type="button">Close</button>
+      </div>
+    </dialog>
+  </body>
+</html>

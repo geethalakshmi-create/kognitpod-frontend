@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F9FAF7" />
+    <title>Cards Review | KognitPod</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="application.css" />
+    <link rel="stylesheet" href="cards-review.css" />
+    <script src="app-theme.js?v=2" defer></script>
+    <script src="cards-review.js?v=2" defer></script>
+  </head>
+  <body class="application-page app-light">
+    <main class="application-shell cards-review-shell">
+      <header class="cards-review-header">
+        <a class="app-icon-button review-close" href="lectures.html" aria-label="Close card review">
+          <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#close" /></svg>
+        </a>
+        <div class="review-course-heading">
+          <p>CHEM 241 · Stereochemistry</p>
+          <span id="card-progress" aria-live="polite">7 of 32</span>
+        </div>
+        <div class="review-menu-wrap">
+          <button class="app-icon-button review-menu-button" id="review-menu-button" type="button" aria-label="Open card menu" aria-expanded="false" aria-controls="review-menu">
+            <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#more-vertical" /></svg>
+          </button>
+          <div class="review-menu" id="review-menu" hidden>
+            <a href="lectures.html">Return to lectures</a>
+          </div>
+        </div>
+      </header>
+
+      <p class="review-demo-note">Sample flashcard · Review intervals are illustrative</p>
+
+      <article class="flashcard app-card" aria-labelledby="card-question">
+        <div class="flashcard-topline">
+          <span class="flashcard-label">Prompt</span>
+          <span class="verify-badge">AI-solved, verify</span>
+        </div>
+        <h1 class="flashcard-question" id="card-question"></h1>
+        <div class="flashcard-divider"></div>
+        <button class="flashcard-flip" id="flashcard-flip" type="button" aria-expanded="false">Show answer</button>
+        <div class="flashcard-answer-side" id="flashcard-answer-side" hidden>
+          <h2 class="flashcard-label answer-label">Answer</h2>
+          <p class="flashcard-answer" id="card-answer"></p>
+          <p class="flashcard-source" id="card-source"></p>
+        </div>
+      </article>
+
+      <section class="recall-section" aria-labelledby="recall-heading">
+        <h2 id="recall-heading">How well did you recall this?</h2>
+        <div class="recall-options" role="group" aria-label="Rate recall">
+          <button class="recall-option again" type="button" data-rating="Again" aria-pressed="false"><span>Again</span><small>1m</small></button>
+          <button class="recall-option hard" type="button" data-rating="Hard" aria-pressed="false"><span>Hard</span><small>12h</small></button>
+          <button class="recall-option good" type="button" data-rating="Good" aria-pressed="false"><span>Good</span><small>1d</small></button>
+          <button class="recall-option easy" type="button" data-rating="Easy" aria-pressed="false"><span>Easy</span><small>4d</small></button>
+        </div>
+        <p class="recall-feedback" id="recall-feedback" role="status" aria-live="polite"></p>
+      </section>
+
+      <nav class="card-pagination" aria-label="Card navigation">
+        <button class="card-page-button" id="previous-card" type="button" aria-label="Previous sample card">
+          <svg class="app-icon app-icon-small" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#chevron-right" transform="rotate(180 12 12)" /></svg>
+          <span>Previous</span>
+        </button>
+        <button class="card-page-button" id="next-card" type="button" aria-label="Next sample card" disabled>
+          <span>Next</span>
+          <svg class="app-icon app-icon-small" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#chevron-right" /></svg>
+        </button>
+      </nav>
+
+      <section class="cards-all-done app-card" id="cards-all-done" hidden>
+        <h2>Today's sample cards are complete</h2>
+        <p>You reviewed the available demo cards. No real study schedule was changed.</p>
+        <a class="app-button" href="lectures.html">Back to Lectures</a>
+      </section>
+    </main>
+  </body>
+</html>

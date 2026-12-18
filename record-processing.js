@@ -1,0 +1,381 @@
+import { BrowserAudioCapture } from "./browser-audio-capture.js";
+import { deleteLocalRecording, saveLocalRecording } from "./local-recording-store.js";
+
+const courseSelect = document.querySelector("#record-course");
+const subjectNote = document.querySelector("#record-subject-note");
+const titleInput = document.querySelector("#lecture-title");
+const sourceButtons = [...document.querySelectorAll("[data-source]")];
+const sourceNote = document.querySelector("#record-source-note");
+const sourceStatus = document.querySelector("#record-preview-note");
+const statusPill = document.querySelector("#recording-status-pill");
+const statusText = document.querySelector("#recording-status");
+const statusDot = document.querySelector("#recording-status-dot");
+const timer = document.querySelector("#recording-timer");
+const timerNote = document.querySelector("#recording-timer-note");
+const meter = document.querySelector(".audio-level-meter");
+const meterBars = [...meter.querySelectorAll("span")];
+const startButton = document.querySelector("#start-recording");
+const pauseButton = document.querySelector("#pause-recording");
+const resumeButton = document.querySelector("#resume-recording");
+const stopButton = document.querySelector("#stop-recording");
+const markerButtons = [document.querySelector("#mark-moment"), document.querySelector("#mark-doubt")];
+const momentList = document.querySelector("#moment-list");
+const momentCount = document.querySelector("#moment-count");
+const momentEmpty = document.querySelector("#moment-empty");
+const actionFeedback = document.querySelector("#record-action-feedback");
+const closeLink = document.querySelector("#record-close");
+const leaveDialog = document.querySelector("#leave-recording-dialog");
+const stayButton = document.querySelector("#stay-recording");
+const leaveButton = document.querySelector("#confirm-leave-recording");
+const summaryPanel = document.querySelector("#record-summary");
+const summaryDuration = document.querySelector("#record-summary-duration");
+const summarySubject = document.querySelector("#record-summary-subject");
+const summaryPlayer = document.querySelector("#record-summary-player");
+const summaryMomentList = document.querySelector("#record-summary-moment-list");
+const continueButton = document.querySelector("#continue-processing");
+const capture = new BrowserAudioCapture();
+let state = "idle";
+let activeSource = "microphone";
+let elapsedMilliseconds = 0;
+let segmentStartedAt = 0;
+let timerInterval = null;
+let markers = [];
+let finishing = false;
+let savedRecordingId = null;
+let savedAudioUrl = null;
+
+function renderTimer() {
+  const totalSeconds = Math.floor(elapsedMilliseconds / 1000);
+  const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
+  const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+  const seconds = String(totalSeconds % 60).padStart(2, "0");
+  timer.textContent = `${hours}:${minutes}:${seconds}`;
+}
+
+function updateElapsed() {
+  if (state !== "recording") return;
+  elapsedMilliseconds += performance.now() - segmentStartedAt;
+  segmentStartedAt = performance.now();
+  renderTimer();
+}
+
+function setLevel(level) {
+  const activeBars = Math.round((level / 100) * meterBars.length);
+  meter.setAttribute("aria-valuenow", String(level));
+  meterBars.forEach((bar, index) => bar.classList.toggle("is-active", index < activeBars));
+}
+
+function subjectIsSelected() {
+  return Boolean(courseSelect.value);
+}
+
+function renderSubjectState() {
+  if (subjectIsSelected()) {
+    subjectNote.dataset.state = "success";
+    subjectNote.textContent = `Selected: ${courseSelect.selectedOptions[0].textContent}`;
+  } else {
+    subjectNote.removeAttribute("data-state");
+    subjectNote.textContent = "Subject is required before recording.";
+  }
+  if (["idle", "error", "stopped"].includes(state)) {
+    startButton.disabled = !subjectIsSelected();
+  }
+}
+
+function setState(nextState, message) {
+  state = nextState;
+  statusPill.dataset.state = nextState;
+  statusText.textContent = message;
+  const recording = nextState === "recording";
+  const paused = nextState === "paused";
+  const active = recording || paused || nextState === "saving";
+
+  startButton.hidden = active || nextState === "saved";
+  pauseButton.hidden = !recording;
+  resumeButton.hidden = !paused;
+  stopButton.disabled = !recording && !paused;
+  markerButtons.forEach((button) => { button.disabled = !recording; });
+  if (!recording) setLevel(0);
+  courseSelect.disabled = active;
+  titleInput.disabled = active;
+  renderSubjectState();
+}
+
+function renderMarkers() {
+  momentList.replaceChildren();
+  momentCount.textContent = String(markers.length);
+  momentEmpty.hidden = markers.length > 0;
+
+  for (const marker of markers) {
+    const row = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = marker.kind === "doubt" ? `Doubt · ${marker.note}` : marker.note;
+    const time = document.createElement("time");
+    time.dateTime = `PT${marker.seconds}S`;
+    time.textContent = marker.timestamp;
+    row.append(label, time);
+    momentList.append(row);
+  }
+}
+
+function stopTimer() {
+  if (timerInterval !== null) window.clearInterval(timerInterval);
+  timerInterval = null;
+}
+
+function formatTimestamp(milliseconds) {
+  const totalSeconds = Math.floor(milliseconds / 1000);
+  return `${String(Math.floor(totalSeconds / 60)).padStart(2, "0")}:${String(totalSeconds % 60).padStart(2, "0")}`;
+}
+
+function microphoneErrorMessage(error) {
+  if (error.name === "NotAllowedError" || error.name === "PermissionDeniedError") {
+    return "Microphone permission was denied. Allow microphone access in browser settings, then try again.";
+  }
+  if (error.name === "NotFoundError" || error.name === "DevicesNotFoundError") {
+    return "No microphone was found. Connect a microphone or choose another recording device.";
+  }
+  if (error.name === "NotReadableError" || error.name === "TrackStartError") {
+    return "The microphone is busy or unavailable. Close other recording apps and try again.";
+  }
+  return error.message || "The microphone could not be started. Check browser permissions and try again.";
+}
+
+courseSelect.addEventListener("change", () => {
+  renderSubjectState();
+});
+
+sourceButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    if (["recording", "paused", "saving"].includes(state)) return;
+    activeSource = button.dataset.source;
+    sourceButtons.forEach((item) => {
+      const selected = item === button;
+      item.classList.toggle("is-selected", selected);
+      item.setAttribute("aria-pressed", String(selected));
+    });
+    if (activeSource === "pendant") {
+      sourceNote.dataset.state = "error";
+      sourceNote.textContent = "Pendant recording is unavailable: firmware pairing is not configured.";
+      startButton.disabled = true;
+    } else {
+      sourceNote.removeAttribute("data-state");
+      sourceNote.textContent = "Microphone permission is requested only when recording starts. System/tab audio is not captured.";
+      startButton.disabled = !subjectIsSelected();
+    }
+  });
+});
+
+startButton.addEventListener("click", async () => {
+  if (["recording", "paused", "saving"].includes(state) || finishing) return;
+  if (!subjectIsSelected()) {
+    subjectNote.dataset.state = "error";
+    subjectNote.textContent = "Select a subject before starting the recording.";
+    courseSelect.focus();
+    return;
+  }
+  if (activeSource !== "microphone") {
+    sourceNote.textContent = "Pendant recording is unavailable: firmware pairing is not configured.";
+    return;
+  }
+  if (!BrowserAudioCapture.isSupported()) {
+    setState("error", "Microphone recording is not supported in this browser.");
+    sourceStatus.textContent = "No audio was captured. Return to Lectures or try a supported browser.";
+    return;
+  }
+
+  startButton.disabled = true;
+  startButton.textContent = "Requesting microphone…";
+  sourceStatus.textContent = "Waiting for microphone permission.";
+  actionFeedback.textContent = "";
+
+  try {
+    await capture.start({
+      onLevel: setLevel,
+      onState: (nextState) => {
+        if (nextState === "paused") setState("paused", "Paused · Microphone capture stopped temporarily");
+        if (nextState === "recording") setState("recording", "Recording · Microphone active on this device");
+      }
+    });
+    elapsedMilliseconds = 0;
+    segmentStartedAt = performance.now();
+    timerInterval = window.setInterval(updateElapsed, 250);
+    timerNote.textContent = "Elapsed recording time · Stored locally only";
+    sourceStatus.textContent = "Microphone permission granted · Recording stays on this device.";
+    setState("recording", "Recording · Microphone active on this device");
+  } catch (error) {
+    capture.releaseResources();
+    setState("error", microphoneErrorMessage(error));
+    sourceStatus.textContent = "No audio was captured. Review the message and try again.";
+  } finally {
+    startButton.textContent = "Start recording";
+    startButton.disabled = activeSource !== "microphone";
+  }
+});
+
+pauseButton.addEventListener("click", () => {
+  if (state !== "recording") return;
+  updateElapsed();
+  stopTimer();
+  capture.pause();
+});
+
+resumeButton.addEventListener("click", () => {
+  if (state !== "paused") return;
+  capture.resume();
+  segmentStartedAt = performance.now();
+  timerInterval = window.setInterval(updateElapsed, 250);
+});
+
+markerButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    if (state !== "recording") return;
+    updateElapsed();
+    const doubt = button.id === "mark-doubt";
+    markers.push({
+      id: `${Date.now()}-${markers.length}`,
+      kind: doubt ? "doubt" : "mark",
+      note: doubt ? "Question to review" : "Marked moment",
+      timestamp: formatTimestamp(elapsedMilliseconds),
+      seconds: Math.floor(elapsedMilliseconds / 1000)
+    });
+    renderMarkers();
+    actionFeedback.textContent = `${doubt ? "Doubt" : "Mark this"} added at ${formatTimestamp(elapsedMilliseconds)}.`;
+  });
+});
+
+async function finishRecording({ discard = false } = {}) {
+  if (finishing) return null;
+  if (state !== "recording" && state !== "paused") return null;
+  finishing = true;
+  updateElapsed();
+  stopTimer();
+  setState("saving", discard ? "Stopping microphone…" : "Saving recording on this device…");
+  startButton.disabled = true;
+  stopButton.disabled = true;
+  markerButtons.forEach((button) => { button.disabled = true; });
+
+  if (discard) {
+    await capture.discard();
+    finishing = false;
+    setState("stopped", "Recording stopped · Audio discarded");
+    sourceStatus.textContent = "No recording was saved.";
+    renderSubjectState();
+    return null;
+  }
+
+  try {
+    const audioBlob = await capture.stop();
+    if (!audioBlob.size) throw new Error("The browser returned an empty recording. Nothing was saved.");
+
+    const id = globalThis.crypto?.randomUUID?.() || `recording-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const storedId = await saveLocalRecording({
+      id,
+      audioBlob,
+      metadata: {
+        title: titleInput.value.trim() || `Lecture · ${courseSelect.selectedOptions[0].textContent}`,
+        course: courseSelect.value,
+        subjectLabel: courseSelect.selectedOptions[0].textContent,
+        source: "browser-microphone",
+        mimeType: audioBlob.type,
+        durationMilliseconds: elapsedMilliseconds,
+        markers,
+        recordedAt: new Date().toISOString()
+      }
+    });
+
+    try {
+      sessionStorage.setItem("kognitpod-pending-recording-id", storedId || id);
+      sessionStorage.setItem("kognitpod-pending-recording-duration", String(elapsedMilliseconds));
+    } catch {
+      try {
+        sessionStorage.removeItem("kognitpod-pending-recording-id");
+        sessionStorage.removeItem("kognitpod-pending-recording-duration");
+      } catch {
+        // Session cleanup is best-effort; the recording cleanup below is still required.
+      }
+      try {
+        await deleteLocalRecording(storedId || id);
+      } catch {
+        throw new Error("This browser blocked the private session handoff. The recording remains in Settings for local deletion.");
+      }
+      throw new Error("This browser blocked the private session handoff. The local recording was removed.");
+    }
+    savedRecordingId = storedId || id;
+    finishing = false;
+    setState("saved", "Recording saved locally · Not uploaded");
+    sourceStatus.textContent = "Audio is stored only on this device. Processing is still unavailable.";
+
+    if (savedAudioUrl) URL.revokeObjectURL(savedAudioUrl);
+    savedAudioUrl = URL.createObjectURL(audioBlob);
+    summaryDuration.textContent = `Duration: ${formatTimestamp(elapsedMilliseconds)} recorded`;
+    summarySubject.textContent = `Subject: ${courseSelect.selectedOptions[0].textContent}`;
+    summaryPlayer.src = savedAudioUrl;
+    summaryMomentList.replaceChildren();
+    if (markers.length === 0) {
+      const empty = document.createElement("li");
+      empty.textContent = "No marks or doubts added.";
+      summaryMomentList.append(empty);
+    } else {
+      for (const marker of markers) {
+        const row = document.createElement("li");
+        row.textContent = `${marker.kind === "doubt" ? "Doubt" : "Mark this"} · ${marker.timestamp}`;
+        summaryMomentList.append(row);
+      }
+    }
+    summaryPanel.hidden = false;
+    return savedRecordingId;
+  } catch (error) {
+    finishing = false;
+    capture.releaseResources();
+    setState("error", `Recording couldn't be saved locally: ${error.message}`);
+    sourceStatus.textContent = "No upload or transcription occurred. Review the error before trying again.";
+    startButton.hidden = false;
+    startButton.disabled = false;
+    return null;
+  }
+}
+
+stopButton.addEventListener("click", () => {
+  if (!finishing) finishRecording();
+});
+
+continueButton.addEventListener("click", () => {
+  if (!savedRecordingId) return;
+  try {
+    sessionStorage.setItem("kognitpod-pending-recording-id", savedRecordingId);
+    sessionStorage.setItem("kognitpod-pending-recording-duration", String(elapsedMilliseconds));
+  } catch {
+    actionFeedback.textContent = "The browser blocked the session handoff. The local recording remains in Settings.";
+    return;
+  }
+  window.location.assign("./processing.html");
+});
+
+closeLink.addEventListener("click", (event) => {
+  if (state !== "recording" && state !== "paused") return;
+  event.preventDefault();
+  leaveDialog.showModal();
+});
+
+stayButton.addEventListener("click", () => leaveDialog.close());
+
+leaveButton.addEventListener("click", async () => {
+  leaveDialog.close();
+  await finishRecording({ discard: true });
+  window.location.assign(closeLink.href);
+});
+
+window.addEventListener("beforeunload", (event) => {
+  if (state !== "recording" && state !== "paused") return;
+  event.preventDefault();
+  event.returnValue = "";
+});
+
+window.addEventListener("pagehide", () => {
+  stopTimer();
+  if (state === "recording" || state === "paused") capture.discard();
+});
+
+renderMarkers();
+setState("idle", "Ready · No audio captured");
