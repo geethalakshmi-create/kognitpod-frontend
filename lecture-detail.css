@@ -454,6 +454,50 @@
   line-height: 1.2;
 }
 
+  .share-icon-action {
+  display: flex;
+  min-width: 44px;
+  width: 44px;
+  min-height: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #023727;
+  border-radius: 50%;
+  color: #023727;
+  background: #FFFFFF;
+  -webkit-text-fill-color: #023727;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.share-icon-action .app-icon {
+  width: 20px;
+  height: 20px;
+  color: #023727;
+  stroke: currentColor;
+}
+
+.app-dark .share-icon-action {
+  border-color: #A4D7C2;
+  color: #A4D7C2;
+  background: #202722;
+  -webkit-text-fill-color: #A4D7C2;
+}
+
+.app-dark .share-icon-action .app-icon {
+  color: #A4D7C2;
+}
+
+.lecture-share-dialog .share-icon-actions {
+  display: flex;
+  grid-template-columns: none;
+  justify-content: center;
+  gap: 10px;
+}
+
 .lecture-share-dialog .dialog-actions > a {
   -webkit-text-fill-color: #023727;
   text-decoration: none;

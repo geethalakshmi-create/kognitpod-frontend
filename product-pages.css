@@ -593,6 +593,19 @@
   text-align: left;
 }
 
+.settings-insights-link {
+  grid-template-columns: minmax(0, 1fr) 44px;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.settings-insights-link > .app-icon {
+  width: 20px;
+  height: 20px;
+  justify-self: end;
+  color: var(--app-text, #023727);
+}
+
 .connected-link {
   color: #A4D7C2;
   font-size: 10px;
@@ -859,6 +872,54 @@
   -webkit-text-fill-color: #F3F5F2;
   color: #F3F5F2;
   background-color: #202722;
+}
+
+.lectures-main [data-course-filter] {
+  -webkit-text-fill-color: #023727;
+  color: #023727;
+  background-color: #FFFFFF;
+}
+
+.lectures-main [data-course-filter]:hover,
+.lectures-main [data-course-filter]:focus-visible {
+  -webkit-text-fill-color: #023727;
+  color: #023727;
+  background-color: #EDEEEB;
+}
+
+.lectures-main [data-course-filter][aria-pressed="true"] {
+  -webkit-text-fill-color: #FFFFFF;
+  color: #FFFFFF;
+  background-color: #023727;
+}
+
+.app-dark .lectures-main [data-course-filter] {
+  -webkit-text-fill-color: #F3F5F2;
+  color: #F3F5F2;
+  background-color: #202722;
+}
+
+.app-dark .lectures-main [data-course-filter]:hover,
+.app-dark .lectures-main [data-course-filter]:focus-visible {
+  -webkit-text-fill-color: #F3F5F2;
+  color: #F3F5F2;
+  background-color: #303833;
+}
+
+.app-dark .lectures-main [data-course-filter][aria-pressed="true"] {
+  -webkit-text-fill-color: #F3F5F2;
+  color: #F3F5F2;
+  background-color: #1F4E3D;
+}
+
+.lectures-main .clear-lecture-filters {
+  -webkit-text-fill-color: #39443E;
+  color: #39443E;
+}
+
+.app-dark .lectures-main .clear-lecture-filters {
+  -webkit-text-fill-color: #C5CDC8;
+  color: #C5CDC8;
 }
 
 @media (min-width: 700px) {
