@@ -269,6 +269,48 @@ kognitpod-bottom-nav {
   }
 }
 
+@media (min-width: 600px) and (max-width: 767px) {
+  .application-shell:not(.record-shell):not(.lecture-detail-shell):not(.batch2-shell) {
+    max-width: 820px;
+  }
+
+  kognitpod-bottom-nav .app-bottom-nav {
+    width: 100%;
+  }
+}
+
+@media (min-width: 768px) {
+  .application-shell:not(.record-shell):not(.lecture-detail-shell):not(.batch2-shell) {
+    max-width: 820px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .application-shell:not(.record-shell):not(.lecture-detail-shell):not(.batch2-shell) {
+    max-width: 1180px;
+  }
+}
+
+@media (max-width: 767px) {
+  .application-shell {
+    padding-bottom: 68px;
+  }
+
+  kognitpod-bottom-nav {
+    position: fixed;
+    z-index: 30;
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+
+  kognitpod-bottom-nav .app-bottom-nav {
+    width: min(320px, 100vw);
+    min-height: 56px;
+    margin: 0 auto;
+  }
+}
+
 @media (min-width: 768px) {
   kognitpod-bottom-nav .app-bottom-nav {
     display: none;
@@ -303,6 +345,94 @@ kognitpod-bottom-nav {
   kognitpod-bottom-nav .app-desktop-sidebar a[aria-current="page"] {
     background: var(--app-raised, var(--surface-container));
     font-weight: 600;
+  }
+}
+
+/* Shared touch-target and fixed-navigation corrections */
+.app-icon-button,
+.app-button,
+.batch2-button,
+.batch2-icon-button,
+.app-chip,
+.batch2-chip,
+.theme-choice,
+.dialog-button,
+.connected-link,
+.export-data-button,
+.delete-data-button,
+.local-recording-delete,
+.record-secondary-button,
+.record-doubt-button,
+.start-recording-button,
+.end-recording-button,
+.recall-option,
+.card-page-button,
+.task-tabs button,
+.clear-lecture-filters,
+.import-method-tab,
+.add-class-button,
+.cancel-edit-button,
+.remove-file-button,
+.processing-secondary-action,
+.share-lecture-button,
+.lecture-detail-tabs a,
+.lecture-tasks-link,
+.lecture-bottom-back,
+.transcript-section input,
+.record-source,
+.record-button {
+  min-height: 44px;
+}
+
+.connected-link {
+  display: inline-flex;
+  align-items: center;
+}
+
+.processing-shell,
+.cards-review-shell,
+.settings-main + kognitpod-bottom-nav,
+.settings-main {
+  max-width: 820px;
+}
+
+@media (min-width: 1200px) {
+  .processing-shell,
+  .cards-review-shell,
+  .settings-main {
+    max-width: 820px;
+  }
+}
+
+@media (min-width: 600px) {
+  .lectures-shell,
+  .settings-shell,
+  .cards-review-shell,
+  .processing-shell {
+    width: 100%;
+    max-width: 820px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .lectures-shell,
+  .settings-shell,
+  .cards-review-shell,
+  .processing-shell {
+    max-width: 820px;
+  }
+}
+
+@media (min-width: 768px) {
+  .lecture-detail-shell {
+    width: 100%;
+    max-width: 820px;
+  }
+}
+
+@media (min-width: 900px) {
+  .lecture-detail-shell {
+    max-width: 1080px;
   }
 }
 

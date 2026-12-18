@@ -128,13 +128,17 @@
   display: flex;
   width: 100%;
   max-width: 456px;
-  height: 20px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   margin: 0 auto;
 }
 
 .skip-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
   padding: 2px 6px;
   border-radius: 3px;
   color: var(--primary-container);

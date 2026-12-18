@@ -36,7 +36,7 @@
 
 .share-lecture-button {
   display: inline-flex;
-  min-height: 28px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 4px;
@@ -431,13 +431,22 @@
 }
 
 .lecture-share-dialog .dialog-actions {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
   margin-top: 9px;
 }
 
-.lecture-share-dialog .dialog-button {
-  min-height: 40px;
+.lecture-share-dialog .dialog-actions > * {
+  min-width: 0;
+  min-height: 44px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
 }
+
+.lecture-share-dialog .dialog-button {
+  min-height: 44px;
 
 .lecture-share-dialog .dialog-button:disabled {
   cursor: not-allowed;
@@ -594,6 +603,17 @@
 
 .app-dark .verify-badge {
   color: #8C4F16;
+}
+
+@media (min-width: 768px) and (max-width: 899px) {
+  .lecture-detail-shell {
+    max-width: 820px;
+    width: 100%;
+  }
+
+  .lecture-detail-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 360px) {
