@@ -469,6 +469,7 @@
   color: #023727;
   background: #FFFFFF;
   -webkit-text-fill-color: #023727;
+  fill: none;
   cursor: pointer;
   text-decoration: none;
 }
@@ -477,6 +478,7 @@
   width: 20px;
   height: 20px;
   color: #023727;
+  fill: none;
   stroke: currentColor;
 }
 
@@ -497,6 +499,17 @@
   justify-content: center;
   gap: 10px;
 }
+
+.lecture-share-dialog .share-icon-action {
+  border: 1px solid #023727;
+  border-radius: 50%;
+  overflow: visible;
+}
+
+.app-dark .lecture-share-dialog .share-icon-action {
+  border-color: #A4D7C2;
+}
+
 
 .lecture-share-dialog .dialog-actions > a {
   -webkit-text-fill-color: #023727;

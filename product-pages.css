@@ -447,12 +447,16 @@
   display: block;
 }
 
-.record-button {
+  .record-button {
   display: flex;
-  min-height: 38px;
+  min-height: 44px;
+  height: 44px;
+  width: fit-content;
+  max-width: 100%;
+  flex: none;
   align-items: center;
   gap: 7px;
-  margin: auto 0 10px auto;
+  margin: auto 12px 10px auto;
   padding: 0 12px;
   border: 0;
   border-radius: 20px;
