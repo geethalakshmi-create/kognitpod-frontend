@@ -279,7 +279,7 @@
 }
 
 .lecture-date-filter-row .search-input {
-  height: 28px;
+  height: 44px;
   font-size: 10px;
 }
 
@@ -333,7 +333,7 @@
 
 .app-chip {
   display: inline-flex;
-  min-height: 23px;
+  min-height: 44px;
   flex: none;
   align-items: center;
   justify-content: center;
@@ -803,6 +803,34 @@
   .application-shell {
     max-width: 320px;
   }
+}
+
+.lecture-date-filter-row .search-input,
+.clear-lecture-filters,
+.app-chip,
+.record-button,
+.app-icon-button,
+.theme-choice,
+.preference-card select,
+.export-data-button,
+.delete-data-button,
+.local-recording-delete,
+.connected-link,
+.today-primary-action,
+.today-secondary-action,
+.attention-action,
+.text-action,
+.task-tabs button,
+.task-page-copy a {
+  min-height: 44px;
+}
+
+.connected-link,
+.attention-action,
+.text-action,
+.task-page-copy a {
+  display: inline-flex;
+  align-items: center;
 }
 
 /* Settings and Lectures: text visibility overrides */
