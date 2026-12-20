@@ -543,3 +543,22 @@ body.app-dark .batch2-shell .batch2-feedback.success {
   stroke-linejoin: round;
   stroke-width: 2;
 }
+
+@media (max-width: 767px) {
+  .batch2-shell:has(#calendar-grid) .batch2-main,
+  .study-plan-shell .study-plan-main {
+    padding-left: var(--space-2);
+  }
+
+  .batch2-shell:has(#calendar-grid) a.back-link,
+  .study-plan-shell a.back-link {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .batch2-shell:has(#calendar-grid) a.back-link span,
+  .study-plan-shell a.back-link span {
+    display: none;
+  }
+}

@@ -10,12 +10,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="application.css?v=8" />
-    <link rel="stylesheet" href="today.css?v=20" />
+    <link rel="stylesheet" href="today.css?v=21" />
     <link rel="stylesheet" href="batch2.css?v=4" />
     <script src="brand.js" defer></script>
     <script src="app-navigation.js?v=2" defer></script>
     <script src="app-theme.js?v=2" defer></script>
-    <script type="module" src="today.js?v=2"></script>
+    <script type="module" src="today.js?v=4"></script>
   </head>
   <body class="application-page app-light tight-page">
     <main class="application-shell today-shell">
@@ -39,24 +39,32 @@
           </div>
         </div>
         <div class="today-dashboard-grid">
-        <section class="today-section" aria-labelledby="digest-heading">
+        <section class="today-section" aria-labelledby="up-next-heading">
           <div class="today-section-heading">
-            <h2 id="digest-heading">Daily digest</h2>
+            <h2 id="up-next-heading">Up next</h2>
+            <span class="today-count-label" id="up-next-source-label" hidden></span>
           </div>
-          <article class="preclass-card app-card">
-            <p><strong>Review focus</strong><span>Check stereochemistry priority and one sample ECON payoff matrix.</span></p>
-            <p><strong>Next step</strong><span>Complete a short card session, then open your next class.</span></p>
+          <article class="up-next-card app-card">
+            <div class="up-next-top"><span id="up-next-course">CHEM 241</span><time id="up-next-time">Today · 10:30 AM</time></div>
+            <h3 id="up-next-title">Chirality &amp; Optical Activity</h3>
+            <p id="up-next-details">Organic Chemistry · Course schedule</p>
+            <a class="text-action" href="lecture-detail.html?from=today&amp;v=4">Open lecture</a>
           </article>
         </section>
 
-
-        <section class="today-section" aria-labelledby="study-blocks-heading">
+        <section class="today-section" aria-labelledby="check-heading">
           <div class="today-section-heading">
-            <h2 id="study-blocks-heading">Today's study blocks</h2>
+            <h2 id="check-heading">Needs your check</h2>
+            <span class="today-count-label">1 item</span>
           </div>
-          <div class="tomorrow-list app-card" id="today-study-blocks">
-            <div class="tomorrow-row"><span class="tomorrow-mark" aria-hidden="true"></span><p><strong>CHEM 241 · Stereochemistry</strong><small>18:00–19:00 · Personal study block</small></p></div>
-          </div>
+          <article class="attention-card app-card">
+            <div class="attention-card-top">
+              <span class="attention-course">CHEM 241</span>
+            </div>
+            <h3>C-3 Substituent Priority</h3>
+            <p>Chalkboard glare obscured the dashed bond at 18:42; AI inferred (S) configuration from spoken context.</p>
+            <a class="attention-action" href="cards-review.html?from=today">Review</a>
+          </article>
         </section>
 
         <section class="due-summary" aria-labelledby="due-heading">
@@ -77,6 +85,15 @@
           </a>
         </section>
 
+        <section class="today-section tasks-section" aria-labelledby="tasks-heading">
+          <div class="today-section-heading">
+            <h2 id="tasks-heading">Tasks due</h2>
+          </div>
+          <div class="task-list app-card" id="today-task-list" aria-label="Today's sample tasks">
+            <p class="task-list-empty" id="today-task-empty" hidden>No sample tasks are scheduled for today.</p>
+          </div>
+        </section>
+
         <section class="today-section" aria-labelledby="preclass-heading">
           <div class="today-section-heading">
             <h2 id="preclass-heading">Pre-class brief</h2>
@@ -87,41 +104,21 @@
           </article>
         </section>
 
-        <section class="today-section" aria-labelledby="check-heading">
+        <section class="today-section" aria-labelledby="study-blocks-heading">
           <div class="today-section-heading">
-            <h2 id="check-heading">Needs your check</h2>
-            <span class="today-count-label">1 item</span>
+            <h2 id="study-blocks-heading">Today's study blocks</h2>
           </div>
-          <article class="attention-card app-card">
-            <div class="attention-card-top">
-              <span class="attention-course">CHEM 241</span>
-            </div>
-            <h3>C-3 Substituent Priority</h3>
-            <p>Chalkboard glare obscured the dashed bond at 18:42; AI inferred (S) configuration from spoken context.</p>
-            <a class="attention-action" href="cards-review.html?from=today">Review</a>
-          </article>
+          <div class="tomorrow-list app-card" id="today-study-blocks"></div>
         </section>
 
-        <section class="today-section" aria-labelledby="up-next-heading">
+        <section class="today-section" aria-labelledby="digest-heading">
           <div class="today-section-heading">
-            <h2 id="up-next-heading">Up next</h2>
-            <span class="today-count-label" id="up-next-source-label" hidden></span>
+            <h2 id="digest-heading">Daily digest</h2>
           </div>
-          <article class="up-next-card app-card">
-            <div class="up-next-top"><span id="up-next-course">CHEM 241</span><time id="up-next-time">Today · 10:30 AM</time></div>
-            <h3 id="up-next-title">Chirality &amp; Optical Activity</h3>
-            <p id="up-next-details">Organic Chemistry · Course schedule</p>
-            <a class="text-action" href="lecture-detail.html?from=today&amp;v=4">Open lecture</a>
+          <article class="preclass-card app-card">
+            <p><strong>Review focus</strong><span>Check stereochemistry priority and one sample ECON payoff matrix.</span></p>
+            <p><strong>Next step</strong><span>Complete a short card session, then open your next class.</span></p>
           </article>
-        </section>
-
-        <section class="today-section tasks-section" aria-labelledby="tasks-heading">
-          <div class="today-section-heading">
-            <h2 id="tasks-heading">Tasks due</h2>
-          </div>
-          <div class="task-list app-card" id="today-task-list" aria-label="Today's sample tasks">
-            <p class="task-list-empty" id="today-task-empty" hidden>No sample tasks are scheduled for today.</p>
-          </div>
         </section>
 
         <section class="today-section tomorrow-section" aria-labelledby="tomorrow-heading">

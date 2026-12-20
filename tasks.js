@@ -1,4 +1,7 @@
 import { listTasks, setTaskCompletion, addManualTask } from "./task-store.js";
+import { api } from "./src/api/client.js";
+import { useAccountTasks, listAccountTasks, createAccountTask } from "./src/api/task-data.js";
+import { ApiError } from "./src/api/kognitpod-api.js";
 
 const filterButtons = [...document.querySelectorAll("[data-task-filter]")];
 const taskList = document.querySelector("#task-page-list");
@@ -6,9 +9,11 @@ const emptyState = document.querySelector("#task-empty-state");
 const emptyMessage = document.querySelector("#task-empty-message");
 const feedback = document.querySelector("#tasks-feedback");
 let activeFilter = "today";
+let accountMode = false;
+let accountTasks = [];
 
 function renderTasks() {
-  const allTasks = listTasks();
+  const allTasks = accountMode ? accountTasks : listTasks();
   const visibleTasks = activeFilter === "done"
     ? allTasks.filter((task) => task.completed)
     : allTasks.filter((task) => !task.completed && task.dueGroup === activeFilter);
@@ -17,8 +22,8 @@ function renderTasks() {
   emptyState.hidden = visibleTasks.length > 0;
   if (!visibleTasks.length) {
     emptyMessage.textContent = activeFilter === "done"
-      ? "No sample tasks completed yet. Check one off when you finish it."
-      : `No sample tasks due ${activeFilter === "today" ? "today" : "upcoming"}.`;
+      ? `No ${accountMode ? "" : "sample "}tasks completed yet. Check one off when you finish it.`
+      : `No ${accountMode ? "" : "sample "}tasks due ${activeFilter === "today" ? "today" : "upcoming"}.`;
   }
 
   for (const task of visibleTasks) {
@@ -46,14 +51,31 @@ function renderTasks() {
     const title = document.createElement("h2");
     title.textContent = task.title;
     const due = document.createElement("p");
-    due.textContent = `${task.course} · ${task.dueLabel} · ${task.type || "reminder"}${task.sample ? " · Sample task" : " · Manual task"}`;
-    const source = document.createElement("a");
-    source.href = `lecture-detail.html?from=tasks&topic=${encodeURIComponent(task.course)}&v=4`;
-    source.textContent = `Source lecture: ${task.sourceTitle}`;
-    copy.append(title, due, source);
+    due.textContent = `${task.course} · ${task.dueLabel} · ${task.type || "reminder"}${accountMode ? "" : task.sample ? " · Sample task" : " · Manual task"}`;
+    copy.append(title, due);
+    if (!accountMode && task.sourceTitle) {
+      const source = document.createElement("a");
+      source.href = `lecture-detail.html?from=tasks&topic=${encodeURIComponent(task.course)}&v=4`;
+      source.textContent = `Source lecture: ${task.sourceTitle}`;
+      copy.append(source);
+    }
     row.append(control, copy);
 
-    checkbox.addEventListener("change", () => {
+    checkbox.addEventListener("change", async () => {
+      if (accountMode) {
+        checkbox.disabled = true;
+        try {
+          await api.tasks.update(task.id, { done: checkbox.checked });
+          task.completed = checkbox.checked;
+          feedback.textContent = "Task updated.";
+          renderTasks();
+        } catch (error) {
+          checkbox.checked = task.completed;
+          checkbox.disabled = false;
+          feedback.textContent = error instanceof ApiError || error instanceof Error ? error.message : "Could not update the task.";
+        }
+        return;
+      }
       const saved = setTaskCompletion(task.id, checkbox.checked);
       feedback.textContent = saved
         ? "Task completion saved in this browser only; it is not synced to an account."
@@ -87,19 +109,45 @@ cancelTaskButton?.addEventListener("click", () => {
   manualTaskForm.reset();
   manualTaskFeedback.textContent = "";
 });
-manualTaskForm?.addEventListener("submit", (event) => {
+manualTaskForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const title = document.querySelector("#manual-task-title").value.trim();
   if (!title) {
     manualTaskFeedback.textContent = "Enter a task title.";
     return;
   }
-  const added = addManualTask({
+  const task = {
     title,
     course: document.querySelector("#manual-task-course").value.trim(),
     type: document.querySelector("#manual-task-type").value,
     dueDate: document.querySelector("#manual-task-date").value
-  });
+  };
+  if (accountMode) {
+    const submit = manualTaskForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    manualTaskFeedback.textContent = "Saving task…";
+    try {
+      const { warning } = await createAccountTask(task);
+      manualTaskForm.reset();
+      manualTaskForm.hidden = true;
+      feedback.textContent = warning || "Task saved. Its course is stored in this browser only.";
+    } catch (error) {
+      manualTaskFeedback.textContent = error instanceof ApiError || error instanceof Error ? error.message : "Could not save the task.";
+      submit.disabled = false;
+      return;
+    }
+    try {
+      accountTasks = await listAccountTasks();
+      renderTasks();
+    } catch (error) {
+      const message = error instanceof ApiError || error instanceof Error ? error.message : "Could not refresh tasks.";
+      feedback.textContent = `${feedback.textContent} Could not refresh the list: ${message}`;
+    } finally {
+      submit.disabled = false;
+    }
+    return;
+  }
+  const added = addManualTask(task);
   if (!added) {
     manualTaskFeedback.textContent = "This browser could not save the task.";
     return;
@@ -110,4 +158,26 @@ manualTaskForm?.addEventListener("submit", (event) => {
   renderTasks();
 });
 
-renderTasks();
+async function initializeTasks() {
+  try {
+    accountMode = useAccountTasks();
+    if (accountMode) {
+      document.querySelector(".tasks-sample-label").textContent = "Your tasks";
+      document.querySelector(".tasks-intro").textContent = "Your study follow-ups.";
+      document.querySelector(".tasks-local-notice").textContent = "Task courses are stored in this browser only and do not sync.";
+      feedback.textContent = "Loading tasks…";
+      addTaskButton.disabled = true;
+      accountTasks = await listAccountTasks();
+      feedback.textContent = "";
+      addTaskButton.disabled = false;
+    }
+    renderTasks();
+  } catch (error) {
+    taskList.replaceChildren();
+    emptyState.hidden = true;
+    addTaskButton.disabled = true;
+    feedback.textContent = error instanceof ApiError || error instanceof Error ? error.message : "Could not load tasks.";
+  }
+}
+
+initializeTasks();

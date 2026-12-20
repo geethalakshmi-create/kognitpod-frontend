@@ -1,4 +1,5 @@
 import { deleteLocalRecording, listLocalRecordings } from "./local-recording-store.js?v=2";
+import { api } from "./src/api/client.js";
 
 const audioPreference = document.querySelector("#keep-raw-audio");
 const audioPreferenceNote = document.querySelector("#audio-preference-note");
@@ -13,6 +14,21 @@ const recordingsList = document.querySelector("#local-recordings-list");
 const recordingsEmpty = document.querySelector("#local-recordings-empty");
 const recordingsFeedback = document.querySelector("#local-recordings-feedback");
 const deleteRecordingDialog = document.querySelector("#delete-recording-dialog");
+const signOutButton = document.querySelector("#sign-out");
+signOutButton.hidden = !api.loggedIn;
+signOutButton.addEventListener("click", () => {
+  api.logout();
+  try {
+    if (!api.isTokenPersisted()) {
+      openSettingsDialog("Could not sign out", "This browser could not remove your saved session. Please try again.");
+      return;
+    }
+  } catch (error) {
+    openSettingsDialog("Could not sign out", `This browser could not verify that your session was removed: ${error.message}`);
+    return;
+  }
+  window.location.assign("./index.html#sign-in");
+});
 let pendingDeleteId = null;
 
 function readLocalPreference(key, fallback) {

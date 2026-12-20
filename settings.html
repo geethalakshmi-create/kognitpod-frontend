@@ -14,7 +14,7 @@
     <script src="brand.js" defer></script>
     <script src="app-navigation.js?v=2" defer></script>
     <script src="app-theme.js?v=3" defer></script>
-    <script type="module" src="settings.js?v=2"></script>
+    <script type="module" src="settings.js?v=4"></script>
   </head>
   <body class="application-page app-dark">
     <main class="application-shell settings-shell">
@@ -138,6 +138,7 @@
         </section>
 
         <section class="setting-section delete-section" aria-label="Data management">
+          <button class="export-data-button" id="sign-out" type="button" hidden>Sign out</button>
           <button class="export-data-button" id="export-data" type="button">Export all my data</button>
           <button class="delete-data-button" id="delete-data" type="button">Delete my account</button>
         </section>

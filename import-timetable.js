@@ -1,4 +1,7 @@
 import { loadLocalTimetable, saveLocalTimetable } from "./timetable-store.js";
+import { api } from "./src/api/client.js";
+import { isAccountMode } from "./src/api/screen-mode.js";
+import { ApiError } from "./src/api/kognitpod-api.js";
 
 const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
@@ -29,10 +32,41 @@ const offlineNotice = document.querySelector("#offline-notice");
 const manualFormFeedback = document.querySelector("#manual-form-feedback");
 const manualSubmit = document.querySelector("#manual-submit");
 const cancelEditButton = document.querySelector("#cancel-edit-class");
-const savedTimetable = loadLocalTimetable();
+let accountMode = api.loggedIn;
+let accountUser;
+let accountSubjects = [];
+let accountSlots = [];
+let teacherLabels = {};
+let loadError = null;
+try {
+  accountMode = isAccountMode();
+  if (accountMode) {
+    saveButton.disabled = true;
+    scheduleReview.hidden = true;
+    saveFeedback.textContent = "Loading your timetable…";
+    [accountUser, accountSubjects, accountSlots] = await Promise.all([api.me(), api.subjects.list(), api.timetable.list()]);
+    teacherLabels = JSON.parse(localStorage.getItem("kognitpod-timetable-teachers-v1") || "{}");
+    if (!teacherLabels || typeof teacherLabels !== "object" || Array.isArray(teacherLabels)) throw new Error("Saved teacher labels have an unrecognised format.");
+  }
+} catch (error) {
+  loadError = error;
+}
+const savedTimetable = accountMode
+  ? { classes: accountSlots.map((slot) => ({
+    id: slot.id,
+    subject: slot.subject.name,
+    subjectId: slot.subject_id,
+    days: [weekdays[(slot.weekday + 1) % 7]],
+    start: slot.start_time,
+    end: slot.end_time,
+    location: slot.room,
+    teacher: teacherLabels[accountUser?.id]?.[slot.id] || "",
+    source: "manual"
+  })) }
+  : loadLocalTimetable();
 const replaceTimetable = document.querySelector("#replace-timetable");
 const replaceTimetableWrap = document.querySelector("#replace-timetable-wrap");
-const isReimport = Boolean(savedTimetable) || new URLSearchParams(location.search).has("reimport");
+const isReimport = (accountMode ? Boolean(savedTimetable?.classes.length) : Boolean(savedTimetable)) || new URLSearchParams(location.search).has("reimport");
 
 if (replaceTimetableWrap) replaceTimetableWrap.hidden = !isReimport;
 if (replaceTimetable) replaceTimetable.checked = isReimport;
@@ -43,7 +77,7 @@ if (isReimport) {
 }
 
 const state = {
-  classes: savedTimetable?.classes.map((entry, index) => ({ ...entry, id: `saved-${index}` })) || [],
+  classes: savedTimetable?.classes.map((entry, index) => ({ ...entry, id: accountMode ? entry.id : `saved-${index}` })) || [],
   nextId: (savedTimetable?.classes.length || 0) + 1,
   showReview: true,
   editingId: null,
@@ -54,6 +88,16 @@ const state = {
   photoUrl: null
 };
 
+if (accountMode) {
+  calendarFileInput.disabled = true;
+  photoInput.disabled = true;
+  setStatus(calendarFileFeedback, "Timetable file import is currently unavailable for account data.", "warning");
+  setStatus(photoFeedback, "Timetable photo import is currently unavailable for account data.", "warning");
+  setStatus(calendarUrlFeedback, "Calendar URL sync is not supported.", "warning");
+  document.querySelector('label[for="class-teacher"]').append(" · Saved in this browser only; not synced");
+  document.querySelector('label[for="class-subject"]').append(" · New names create a subject in your account");
+  replaceTimetableWrap.hidden = true;
+}
 uploadLabel.textContent = state.calendarFileName || "Choose .ics file";
 removeCalendarFileButton.hidden = !state.calendarFileName;
 
@@ -235,7 +279,7 @@ function renderSchedule() {
   scheduleEmpty.hidden = hasClasses;
   scheduleList.replaceChildren();
   scheduleSummary.textContent = hasClasses
-    ? `${state.classes.length} class${state.classes.length === 1 ? "" : "es"} · ${state.saved ? "Saved on this browser" : "Review before saving"}`
+    ? `${state.classes.length} class${state.classes.length === 1 ? "" : "es"} · ${state.saved ? (accountMode ? "Saved to account" : "Saved on this browser") : "Review before saving"}`
     : "No classes to review yet";
 
   for (const entry of state.classes) {
@@ -277,9 +321,9 @@ function renderSchedule() {
 }
 
 function updateSaveButton() {
-  saveButton.disabled = state.classes.length === 0 || state.isParsing || state.isSaving || Boolean(findScheduleOverlap(state.classes));
+  saveButton.disabled = Boolean(loadError) || (!accountMode && state.classes.length === 0) || state.isParsing || state.isSaving || Boolean(findScheduleOverlap(state.classes));
   saveButton.textContent = state.isSaving
-    ? "Saving locally…"
+    ? (accountMode ? "Saving…" : "Saving locally…")
     : isReimport ? "Save changes" : "Save timetable";
 }
 
@@ -461,6 +505,10 @@ removeCalendarFileButton.addEventListener("click", () => {
 });
 
 calendarUrlInput.addEventListener("change", () => {
+  if (accountMode) {
+    setStatus(calendarUrlFeedback, "Calendar URL sync is not supported.", "warning");
+    return;
+  }
   const value = calendarUrlInput.value.trim();
   setStatus(calendarUrlFeedback, "");
   calendarUrlInput.removeAttribute("aria-invalid");
@@ -523,15 +571,85 @@ removePhotoButton.addEventListener("click", () => {
   setStatus(photoFeedback, "Image removed from this page.", "info");
 });
 
-saveButton.addEventListener("click", () => {
+saveButton.addEventListener("click", async () => {
   if (state.isSaving) return;
-  if (!state.classes.length || state.isParsing || findScheduleOverlap(state.classes)) {
+  if (loadError || (!accountMode && !state.classes.length) || state.isParsing || findScheduleOverlap(state.classes)) {
     setStatus(saveFeedback, "Add valid classes and resolve any overlapping times before continuing.", "error");
     return;
   }
 
   state.isSaving = true;
   updateSaveButton();
+  if (accountMode) {
+    setStatus(saveFeedback, "Saving timetable…", "warning");
+    try {
+      const byName = new Map();
+      for (const subject of accountSubjects) {
+        const key = subject.name.trim().toLowerCase();
+        byName.set(key, [...(byName.get(key) || []), subject]);
+      }
+      const desired = state.classes.map((entry) => {
+        const matches = byName.get(entry.subject.trim().toLowerCase()) || [];
+        const existing = matches.find((subject) => subject.id === entry.subjectId);
+        const subject = existing || (matches.length === 1 ? matches[0] : null);
+        if (!subject && matches.length) throw new Error(`"${entry.subject}" matches more than one subject. Use a unique subject name.`);
+        return { entry, subject, fields: {
+          weekday: (weekdays.indexOf(entry.days[0]) + 6) % 7,
+          start_time: entry.start,
+          end_time: entry.end,
+          room: entry.location
+        } };
+      });
+      const userLabels = { ...(teacherLabels[accountUser.id] || {}) };
+      const persistLabels = () => {
+        teacherLabels[accountUser.id] = userLabels;
+        localStorage.setItem("kognitpod-timetable-teachers-v1", JSON.stringify(teacherLabels));
+      };
+      for (const item of desired) {
+        const { entry, fields } = item;
+        if (!item.subject) {
+          const key = entry.subject.trim().toLowerCase();
+          const existing = byName.get(key);
+          if (existing?.length) item.subject = existing[0];
+          else {
+            item.subject = await api.subjects.create({ name: entry.subject });
+            accountSubjects.push(item.subject);
+            byName.set(key, [item.subject]);
+          }
+        }
+        fields.subject_id = item.subject.id;
+        const original = accountSlots.find((slot) => slot.id === entry.id);
+        let id = original?.id;
+        if (original) {
+          if (Object.entries(fields).some(([key, value]) => original[key] !== value)) {
+            await api.timetable.updateSlot(id, fields);
+            Object.assign(original, fields);
+          }
+        } else {
+          const created = await api.timetable.addSlot(fields);
+          id = created.id;
+          entry.id = id;
+          accountSlots.push(created);
+        }
+        userLabels[id] = entry.teacher;
+        persistLabels();
+      }
+      for (const slot of [...accountSlots]) {
+        if (state.classes.some((entry) => entry.id === slot.id)) continue;
+        await api.timetable.removeSlot(slot.id);
+        accountSlots = accountSlots.filter((item) => item.id !== slot.id);
+        delete userLabels[slot.id];
+        persistLabels();
+      }
+      window.location.assign("./calendar.html");
+    } catch (error) {
+      const reason = error instanceof ApiError || error instanceof Error ? error.message : "The request failed.";
+      setStatus(saveFeedback, `Could not finish saving: ${reason} Some changes may already be saved; review and retry.`, "error");
+      state.isSaving = false;
+      updateSaveButton();
+    }
+    return;
+  }
   setStatus(saveFeedback, "Saving timetable in this browser…", "warning");
   const saved = saveLocalTimetable(state.classes);
   state.isSaving = false;
@@ -549,7 +667,7 @@ function updateOfflineNotice() {
   offlineNotice.hidden = navigator.onLine;
   offlineNotice.textContent = navigator.onLine
     ? ""
-    : "You're offline. Timetable changes can still be saved on this device, but won't sync to an account.";
+    : accountMode ? "You're offline. Account timetable changes cannot be saved until you reconnect." : "You're offline. Timetable changes can still be saved on this device, but won't sync to an account.";
 }
 
 window.addEventListener("online", updateOfflineNotice);
@@ -557,3 +675,8 @@ window.addEventListener("offline", updateOfflineNotice);
 updateOfflineNotice();
 updateSaveButton();
 renderSchedule();
+if (loadError) {
+  saveButton.disabled = true;
+  classForm.querySelectorAll("input, select, button").forEach((element) => { element.disabled = true; });
+  setStatus(saveFeedback, loadError instanceof Error ? loadError.message : "Could not load the timetable.", "error");
+}

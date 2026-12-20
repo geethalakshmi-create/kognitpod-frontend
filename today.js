@@ -1,5 +1,8 @@
 import { listTasks, setTaskCompletion } from "./task-store.js";
 import { loadLocalTimetable } from "./timetable-store.js";
+import { api } from "./src/api/client.js";
+import { useAccountTasks, listAccountTasks } from "./src/api/task-data.js";
+import { ApiError } from "./src/api/kognitpod-api.js";
 
 const todayFeedback = document.querySelector("#today-feedback");
 const todayTaskList = document.querySelector("#today-task-list");
@@ -60,8 +63,23 @@ function renderNextClass() {
   openLink.hidden = false;
 }
 
-function renderTodayTasks() {
-  const tasks = listTasks().filter((task) => task.dueGroup === "today");
+async function renderTodayTasks() {
+  let accountMode;
+  let tasks;
+  try {
+    accountMode = useAccountTasks();
+    if (accountMode) {
+      todayTaskEmpty.hidden = false;
+      todayTaskEmpty.textContent = "Loading tasks…";
+    }
+    tasks = (accountMode ? await listAccountTasks() : listTasks()).filter((task) => task.dueGroup === "today");
+  } catch (error) {
+    todayTaskList.querySelectorAll(".task-row").forEach((row) => row.remove());
+    todayTaskEmpty.hidden = false;
+    todayTaskEmpty.textContent = error instanceof ApiError || error instanceof Error ? error.message : "Could not load tasks.";
+    return;
+  }
+  if (accountMode) todayTaskEmpty.textContent = "No tasks due today.";
   todayTaskEmpty.hidden = tasks.length > 0;
   todayTaskList.querySelectorAll(".task-row").forEach((row) => row.remove());
 
@@ -89,7 +107,22 @@ function renderTodayTasks() {
     meta.textContent = `${task.course} · ${task.dueLabel}`;
     copy.append(title, meta);
     row.append(checkbox, visual, copy);
-    checkbox.addEventListener("change", () => {
+    checkbox.addEventListener("change", async () => {
+      if (accountMode) {
+        checkbox.disabled = true;
+        try {
+          await api.tasks.update(task.id, { done: checkbox.checked });
+          task.completed = checkbox.checked;
+          todayFeedback.textContent = `${task.title} updated.`;
+        } catch (error) {
+          checkbox.checked = task.completed;
+          todayFeedback.textContent = error instanceof ApiError || error instanceof Error ? error.message : "Could not update the task.";
+        } finally {
+          checkbox.disabled = false;
+          todayFeedback.hidden = false;
+        }
+        return;
+      }
       const saved = setTaskCompletion(task.id, checkbox.checked);
       todayFeedback.textContent = saved
         ? `${task.title} updated in this browser only.`
@@ -106,13 +139,21 @@ renderNextClass();
 function renderStudyBlocks() {
   const container = document.querySelector("#today-study-blocks");
   if (!container) return;
+  const section = container.closest(".today-section");
+  const grid = document.querySelector(".today-dashboard-grid");
   let blocks = [];
   try {
     const stored = JSON.parse(localStorage.getItem("kognitpod-study-plan-v1") || "null");
     blocks = Array.isArray(stored?.blocks) ? stored.blocks : [];
-  } catch {}
+  } catch (error) {
+    console.error("Could not load today's study blocks:", error);
+    container.textContent = "Study blocks could not be loaded from this browser.";
+    return;
+  }
   const todayName = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date().getDay()];
-  const todayBlocks = blocks.filter((block) => block.day === todayName && ["planned", "moved"].includes(block.status));
+  const todayBlocks = blocks.filter((block) => block && block.day === todayName && ["planned", "moved"].includes(block.status));
+  grid.classList.toggle("has-study-blocks", todayBlocks.length > 0);
+  if (todayBlocks.length) grid.insertBefore(section, grid.querySelector(".due-summary"));
   if (!todayBlocks.length) {
     const empty = document.createElement("p");
     empty.className = "task-list-empty";

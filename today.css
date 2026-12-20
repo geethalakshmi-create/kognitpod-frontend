@@ -591,13 +591,23 @@
     min-width: 0;
     grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
     grid-template-areas:
-      "review upnext"
-      "check preclass"
-      "digest tasks"
+      "upnext check"
+      "review tasks"
+      "preclass blocks"
+      "digest ."
       "tomorrow .";
     align-content: start;
     gap: var(--space-4) var(--space-5);
     margin-top: 0;
+  }
+
+  .today-dashboard-grid.has-study-blocks {
+    grid-template-areas:
+      "upnext check"
+      "blocks review"
+      "tasks preclass"
+      "digest ."
+      "tomorrow .";
   }
 
   .today-kicker {
@@ -627,10 +637,8 @@
   .today-dashboard-grid > .today-section[aria-labelledby="digest-heading"]  { grid-area: digest; }
   .today-dashboard-grid > .today-section[aria-labelledby="preclass-heading"] { grid-area: preclass; }
   .today-dashboard-grid > .today-section[aria-labelledby="up-next-heading"] { grid-area: upnext; }
-  .today-dashboard-grid > .today-section[aria-labelledby="check-heading"]   {
-    grid-area: check;
-    margin-top: calc(var(--space-4) * -0.5);
-  }
+  .today-dashboard-grid > .today-section[aria-labelledby="check-heading"] { grid-area: check; }
+  .today-dashboard-grid > .today-section[aria-labelledby="study-blocks-heading"] { grid-area: blocks; }
   .today-dashboard-grid > .tasks-section    { grid-area: tasks; }
   .today-dashboard-grid > .tomorrow-section { grid-area: tomorrow; }
 
@@ -644,7 +652,6 @@
     grid-area: review;
     align-self: start;
     margin: 0;
-    margin-bottom: calc(var(--space-4) * -0.5);
   }
 
   .today-section-heading {

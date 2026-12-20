@@ -16,7 +16,7 @@
     <script src="brand.js" defer></script>
     <script src="app-navigation.js?v=3" defer></script>
     <script src="app-theme.js?v=2" defer></script>
-    <script src="app.js?v=2" defer></script>
+    <script type="module" src="app.js?v=4"></script>
   </head>
   <body>
     <main class="welcome-page">
@@ -33,21 +33,23 @@
         </div>
 
         <form class="signup-form" id="signup-form" novalidate>
-          <div class="field-group">
-            <label for="name">Full name</label>
-            <input id="name" name="name" type="text" autocomplete="name" placeholder="Your name" aria-describedby="name-error" required />
-            <p class="field-error" id="name-error"></p>
+          <div id="name-group">
+            <div class="field-group">
+              <label for="name">Full name</label>
+              <input id="name" name="name" type="text" autocomplete="name" placeholder="Your name" maxlength="120" aria-describedby="name-error" required />
+              <p class="field-error" id="name-error"></p>
+            </div>
           </div>
           <div class="field-group">
             <label for="email">University email</label>
-            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@university.edu" aria-describedby="email-error" required />
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@university.edu" maxlength="255" aria-describedby="email-error" required />
             <p class="field-error" id="email-error"></p>
           </div>
 
           <div class="field-group">
             <label for="password">Password</label>
             <div class="password-wrap">
-              <input id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 10 characters" minlength="10" aria-describedby="password-error" required />
+              <input id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" maxlength="200" aria-describedby="password-error" required />
               <button class="password-toggle" id="password-toggle" type="button" aria-label="Show password" aria-pressed="false">
                 <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.7" /></svg>
               </button>
@@ -70,7 +72,7 @@
       </section>
 
       <footer class="bottom-bar">
-        <p>Already have an account? <a href="#sign-in" id="sign-in-link">Sign in</a></p>
+        <p><span id="auth-switch-prompt">Already have an account?</span> <a href="#sign-in" id="sign-in-link">Sign in</a></p>
       </footer>
     </main>
   </body>
