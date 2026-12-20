@@ -1,0 +1,62 @@
+.study-plan-shell { padding-bottom: 24px; }
+.study-plan-main { min-width: 0; }
+.study-plan-grid { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+.study-plan-card { padding: var(--space-4); border-radius: var(--radius-4); }
+.study-plan-card-heading,
+.study-plan-section > .study-plan-card-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.study-plan-card h2,
+.study-plan-section h2,
+.schedule-column h3 { margin: 0; font-family: var(--font-display); }
+.study-plan-card label { display: block; margin-top: var(--space-3); font-size: 12px; font-weight: 600; }
+.study-plan-card input,
+.study-plan-card select,
+.study-plan-add-form input,
+.study-plan-add-form select { min-height: 44px; width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--app-border); border-radius: var(--radius-3); color: var(--app-text); background: var(--app-card); }
+.study-plan-card input[type="number"] { max-width: 120px; }
+.subject-plan-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); align-items: end; margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--app-border); }
+.subject-plan-row h3 { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.subject-plan-row p { margin: 4px 0 0; color: var(--app-muted); font-size: 12px; }
+.subject-plan-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.subject-plan-fields > div, .subject-plan-fields input, .subject-plan-fields select { min-width: 0; }
+.subject-plan-fields label { margin: 0 0 4px; }
+.free-window-list { display: grid; gap: var(--space-2); margin: var(--space-3) 0; }
+.free-window-row { display: grid; grid-template-columns: 78px repeat(2, minmax(0, 1fr)); gap: var(--space-2); align-items: center; }
+.free-window-row strong { font-size: 12px; }
+.free-window-row input { min-height: 44px; }
+.study-plan-section { margin-top: var(--space-5); }
+.study-plan-add-form { margin: var(--space-3) 0; padding: var(--space-4); }
+.study-plan-form-row { display: grid; grid-template-columns: minmax(100px, 1fr) repeat(2, minmax(90px, 0.7fr)); gap: var(--space-2); }
+.study-plan-schedule-grid { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
+.schedule-column { min-height: 120px; }
+.schedule-item { margin-top: var(--space-2); padding: var(--space-3); border: 1px solid var(--app-border); border-radius: var(--radius-4); background: var(--app-raised); }
+.schedule-item.is-yours { border-style: dashed; }
+.schedule-item h4 { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.schedule-item p { margin: 4px 0 0; color: var(--app-muted); font-size: 12px; }
+.schedule-item-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.schedule-item-actions button,
+.move-block-form button { min-height: 44px; padding: 0 10px; border: 1px solid var(--app-border); border-radius: var(--radius-2); color: var(--app-text); background: var(--app-card); cursor: pointer; }
+.schedule-item-actions .danger-action { color: var(--error); }
+.move-block-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
+.move-block-form select,
+.move-block-form input { min-height: 44px; width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid var(--app-border); border-radius: var(--radius-3); color: var(--app-text); background: var(--app-card); }
+.move-block-form button { grid-column: span 1; }
+.study-plan-empty { margin-top: var(--space-4); text-align: center; }
+.study-plan-empty h2 { margin: 0; font-family: var(--font-display); }
+.study-plan-empty p { color: var(--app-muted); }
+.study-plan-empty .batch2-button { margin-top: var(--space-2); }
+
+@media (min-width: 768px) {
+  .study-plan-shell { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
+  .study-plan-main { grid-column: 1; }
+  .study-plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .study-plan-grid > :last-child { grid-column: 1 / -1; }
+  .study-plan-schedule-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 360px) {
+  .subject-plan-row { grid-template-columns: 1fr; }
+  .subject-plan-fields { grid-template-columns: 1fr; }
+  .free-window-row { grid-template-columns: 68px repeat(2, minmax(0, 1fr)); }
+  .study-plan-form-row { grid-template-columns: 1fr; }
+  .move-block-form { grid-template-columns: 1fr; }
+}

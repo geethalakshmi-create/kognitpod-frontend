@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="application.css?v=6" />
-    <link rel="stylesheet" href="product-pages.css?v=9" />
+    <link rel="stylesheet" href="application.css?v=8" />
+    <link rel="stylesheet" href="product-pages.css?v=13" />
     <script src="brand.js" defer></script>
     <script src="app-navigation.js?v=2" defer></script>
     <script src="app-theme.js?v=3" defer></script>
@@ -44,8 +44,38 @@
             <label for="notes-language">Language for notes</label>
             <select id="notes-language">
               <option value="en">English</option>
-              <option value="es">Español</option>
-              <option value="ta">தமிழ்</option>
+              <option value="es">Español (Spanish)</option>
+              <option value="fr">Français (French)</option>
+              <option value="de">Deutsch (German)</option>
+              <option value="it">Italiano (Italian)</option>
+              <option value="pt">Português (Portuguese)</option>
+              <option value="ru">Русский (Russian)</option>
+              <option value="ja">日本語 (Japanese)</option>
+              <option value="zh">中文 (Chinese)</option>
+              <option value="ko">한국어 (Korean)</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="ta">தமிழ் (Tamil)</option>
+              <option value="te">తెలుగు (Telugu)</option>
+              <option value="ml">മലയാളം (Malayalam)</option>
+              <option value="kn">ಕನ್ನಡ (Kannada)</option>
+              <option value="ar">العربية (Arabic)</option>
+              <option value="he">עברית (Hebrew)</option>
+              <option value="th">ไทย (Thai)</option>
+              <option value="vi">Tiếng Việt (Vietnamese)</option>
+              <option value="id">Bahasa Indonesia (Indonesian)</option>
+              <option value="ms">Bahasa Melayu (Malay)</option>
+              <option value="fil">Filipino (Tagalog)</option>
+              <option value="pl">Polski (Polish)</option>
+              <option value="tr">Türkçe (Turkish)</option>
+              <option value="el">Ελληνικά (Greek)</option>
+              <option value="hu">Magyar (Hungarian)</option>
+              <option value="cs">Čeština (Czech)</option>
+              <option value="ro">Română (Romanian)</option>
+              <option value="sv">Svenska (Swedish)</option>
+              <option value="da">Dansk (Danish)</option>
+              <option value="nl">Nederlands (Dutch)</option>
+              <option value="no">Norsk (Norwegian)</option>
+              <option value="fi">Suomi (Finnish)</option>
             </select>
             <label for="notes-timezone">Timezone</label>
             <select id="notes-timezone">
@@ -55,7 +85,7 @@
               <option value="America/New_York">Eastern Time</option>
               <option value="Asia/Calcutta">India Standard Time</option>
             </select>
-            <p class="setting-local-note" id="settings-preference-feedback" role="status" aria-live="polite">Preferences are stored in this browser only.</p>
+            <p class="setting-local-note" id="settings-preference-feedback" role="status" aria-live="polite">Preferences are stored in this browser only. Older lectures keep their original notes language until they are rewritten.</p>
           </div>
         </section>
 
@@ -92,8 +122,12 @@
           </article>
           <article class="connected-card app-card">
             <div><h3>No calendar subscription</h3><p>Subscription sync is not configured.</p></div>
-            <a class="connected-link" href="import-timetable.html">Import</a>
+            <a class="connected-link" href="import-timetable.html?reimport=1">Manage timetable</a>
           </article>
+          <a class="connected-card app-card settings-insights-link" href="study-plan.html">
+            <div><h3>Study plan</h3><p>Weekly hours and free windows will appear here.</p></div>
+            <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#calendar" /></svg>
+          </a>
         </section>
 
         <section class="setting-section" aria-labelledby="local-recordings-title">

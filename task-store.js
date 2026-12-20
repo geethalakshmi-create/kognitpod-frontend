@@ -1,4 +1,5 @@
 const storageKey = "kognitpod-sample-task-state-v1";
+const manualStorageKey = "kognitpod-manual-tasks-v1";
 
 export const taskDefinitions = [
   {
@@ -8,7 +9,8 @@ export const taskDefinitions = [
     dueGroup: "today",
     dueLabel: "Today",
     sourceTitle: "Nash Equilibrium & Dominant Strategies",
-    sourceTopic: "ECON 204"
+    sourceTopic: "ECON 204",
+    type: "homework"
   },
   {
     id: "rs-configuration",
@@ -17,7 +19,8 @@ export const taskDefinitions = [
     dueGroup: "today",
     dueLabel: "Today",
     sourceTitle: "Chirality & Optical Activity",
-    sourceTopic: "CHEM 241"
+    sourceTopic: "CHEM 241",
+    type: "reading"
   },
   {
     id: "marked-moments",
@@ -26,7 +29,8 @@ export const taskDefinitions = [
     dueGroup: "upcoming",
     dueLabel: "Tomorrow",
     sourceTitle: "Chirality & Optical Activity",
-    sourceTopic: "CHEM 241"
+    sourceTopic: "CHEM 241",
+    type: "reminder"
   },
   {
     id: "nash-revisit",
@@ -35,7 +39,8 @@ export const taskDefinitions = [
     dueGroup: "upcoming",
     dueLabel: "Tomorrow",
     sourceTitle: "Nash Equilibrium & Dominant Strategies",
-    sourceTopic: "ECON 204"
+    sourceTopic: "ECON 204",
+    type: "exam"
   }
 ];
 
@@ -49,14 +54,24 @@ function readCompletionState() {
 
 export function listTasks() {
   const completed = readCompletionState();
-  return taskDefinitions.map((task) => ({
+  let manual = [];
+  try { manual = JSON.parse(localStorage.getItem(manualStorageKey) || "[]"); } catch {}
+  const samples = taskDefinitions.map((task) => ({
     ...task,
     completed: completed[task.id] === true,
     sample: true
   }));
+  return [...manual, ...samples];
 }
 
 export function setTaskCompletion(taskId, isComplete) {
+  let manual = [];
+  try { manual = JSON.parse(localStorage.getItem(manualStorageKey) || "[]"); } catch {}
+  const manualTask = manual.find((task) => task.id === taskId);
+  if (manualTask) {
+    manualTask.completed = Boolean(isComplete);
+    try { localStorage.setItem(manualStorageKey, JSON.stringify(manual)); return true; } catch { return false; }
+  }
   const current = readCompletionState();
   current[taskId] = Boolean(isComplete);
   try {
@@ -65,4 +80,26 @@ export function setTaskCompletion(taskId, isComplete) {
   } catch {
     return false;
   }
+}
+
+export function addManualTask(task) {
+  let manual = [];
+  try { manual = JSON.parse(localStorage.getItem(manualStorageKey) || "[]"); } catch {}
+  const due = String(task.dueDate || "");
+  const isToday = due === new Date().toISOString().slice(0, 10);
+  const entry = {
+    id: `manual-${Date.now()}`,
+    title: String(task.title || "Untitled task"),
+    course: String(task.course || "Personal"),
+    dueGroup: isToday ? "today" : "upcoming",
+    dueLabel: due ? new Date(`${due}T12:00:00`).toLocaleDateString(undefined, { month:"short", day:"numeric" }) : "Upcoming",
+    dueDate: due,
+    type: ["homework","exam","deadline","reminder","reading"].includes(task.type) ? task.type : "reminder",
+    sourceTitle: "Created manually",
+    sourceTopic: String(task.course || "Personal"),
+    completed: false,
+    sample: false
+  };
+  manual.push(entry);
+  try { localStorage.setItem(manualStorageKey, JSON.stringify(manual)); return entry; } catch { return null; }
 }

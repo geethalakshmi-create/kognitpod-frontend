@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Study Plan | KognitPod</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:wght@400;500;600&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="application.css?v=8" />
+    <link rel="stylesheet" href="batch2.css?v=4" />
+    <link rel="stylesheet" href="batch2-polish.css?v=3" />
+    <link rel="stylesheet" href="study-plan.css?v=1" />
+    <script src="brand.js" defer></script>
+    <script src="app-theme.js?v=2" defer></script>
+    <script src="app-navigation.js?v=3" defer></script>
+    <script type="module" src="study-plan.js?v=1"></script>
+  </head>
+  <body class="application-page app-light tight-page">
+    <main class="application-shell batch2-shell study-plan-shell">
+      <header class="app-header">
+        <kognitpod-brand></kognitpod-brand>
+        <span class="batch2-label">Local study plan</span>
+      </header>
+
+      <section class="app-main batch2-main study-plan-main" aria-labelledby="study-plan-title">
+        <a class="back-link" href="tasks.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+          Back to Tasks
+        </a>
+
+        <div class="batch2-heading-row">
+          <h1 class="app-heading" id="study-plan-title">Study Plan</h1>
+          <button class="batch2-button secondary" id="replan-button" type="button">Re-plan</button>
+        </div>
+
+        <nav class="batch2-chip-row" aria-label="Planning shortcuts">
+        </nav>
+
+        <p class="batch2-note">Saved in this browser only. Subjects are managed in this plan and are not synced to the demo Subjects screen. Re-planning replaces planned app-generated blocks only; blocks marked “Yours” stay in place.</p>
+
+        <section class="study-plan-empty batch2-card app-card" id="study-plan-empty" hidden>
+          <h2>No subjects in your plan</h2>
+          <p>Add subjects to get suggested study time and a weekly schedule.</p>
+          <button class="batch2-button" id="add-first-subject" type="button">Add subjects</button>
+        </section>
+
+        <form class="study-plan-add-form batch2-card app-card" id="subject-form" hidden>
+          <h2>Add a subject</h2>
+          <div class="batch2-field"><label for="subject-name">Subject name</label><input id="subject-name" maxlength="100" required /></div>
+          <div class="study-plan-form-row">
+            <div class="batch2-field"><label for="subject-confidence">Confidence</label><select id="subject-confidence"><option value="">Not set</option><option value="1">1/5</option><option value="2">2/5</option><option value="3">3/5</option><option value="4">4/5</option><option value="5">5/5</option></select></div>
+            <div class="batch2-field"><label for="subject-exam">Exam date</label><input id="subject-exam" type="date" /></div>
+          </div>
+          <p class="batch2-feedback" id="subject-feedback" role="status"></p>
+          <div class="batch2-actions"><button class="batch2-button" type="submit">Add subject</button><button class="batch2-button secondary" id="cancel-subject" type="button">Cancel</button></div>
+        </form>
+
+        <section id="study-plan-content">
+          <div class="study-plan-grid">
+            <section class="study-plan-card batch2-card app-card" aria-labelledby="hours-heading">
+              <h2 id="hours-heading">Weekly study hours</h2>
+              <label for="weekly-hours">Hours available</label>
+              <input id="weekly-hours" type="number" min="1" max="80" step="0.5" />
+              <p class="batch2-note" id="weekly-hours-note"></p>
+            </section>
+
+            <section class="study-plan-card batch2-card app-card" aria-labelledby="subjects-heading">
+              <div class="study-plan-card-heading">
+                <h2 id="subjects-heading">Subjects</h2>
+                <button class="batch2-button secondary" id="add-subject" type="button">Add subject</button>
+              </div>
+              <div id="subject-plan-list"></div>
+            </section>
+
+            <section class="study-plan-card batch2-card app-card" aria-labelledby="free-heading">
+              <h2 id="free-heading">Free time windows</h2>
+              <p class="batch2-note">Evening availability starts at 18:00–21:00.</p>
+              <div class="free-window-list" id="free-window-list"></div>
+              <button class="batch2-button secondary" id="save-free-windows" type="button">Save availability</button>
+            </section>
+          </div>
+
+          <section class="study-plan-section" aria-labelledby="schedule-heading">
+            <div class="study-plan-card-heading">
+              <h2 id="schedule-heading">This week</h2>
+              <button class="batch2-button" id="add-block-button" type="button">Add study block</button>
+            </div>
+
+            <form class="study-plan-add-form batch2-card app-card" id="add-block-form" hidden>
+              <div class="batch2-field">
+                <label for="add-block-subject">Subject</label>
+                <select id="add-block-subject"></select>
+              </div>
+              <div class="study-plan-form-row">
+                <div class="batch2-field"><label for="add-block-day">Day</label><select id="add-block-day"></select></div>
+                <div class="batch2-field"><label for="add-block-start">Start</label><input id="add-block-start" type="time" value="18:00" required /></div>
+                <div class="batch2-field"><label for="add-block-end">End</label><input id="add-block-end" type="time" value="19:00" required /></div>
+              </div>
+              <p class="batch2-feedback" id="add-block-feedback" role="status"></p>
+              <div class="batch2-actions">
+                <button class="batch2-button" type="submit">Add block</button>
+                <button class="batch2-button secondary" id="cancel-add-block" type="button">Cancel</button>
+              </div>
+            </form>
+
+            <div class="study-plan-schedule-grid">
+              <section class="schedule-column batch2-card app-card" aria-labelledby="college-heading">
+                <h3 id="college-heading">College classes</h3>
+                <div id="college-class-list"></div>
+              </section>
+              <section class="schedule-column batch2-card app-card" aria-labelledby="blocks-heading">
+                <h3 id="blocks-heading">Personal study blocks</h3>
+                <div id="study-block-list"></div>
+              </section>
+            </div>
+          </section>
+        </section>
+
+        <p class="batch2-feedback" id="study-plan-feedback" role="status" aria-live="polite"></p>
+      </section>
+
+      <kognitpod-bottom-nav active="tasks"></kognitpod-bottom-nav>
+    </main>
+  </body>
+</html>

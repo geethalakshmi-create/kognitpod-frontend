@@ -9,13 +9,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Code+Pro:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="application.css?v=6" />
+    <link rel="stylesheet" href="application.css?v=8" />
     <link rel="stylesheet" href="product-pages.css" />
     <link rel="stylesheet" href="record-processing.css?v=6" />
+    <script src="brand.js" defer></script>
+    <script src="app-navigation.js?v=3" defer></script>
     <script src="app-theme.js" defer></script>
     <script type="module" src="record-processing.js?v=3"></script>
   </head>
-  <body class="application-page app-light">
+  <body class="application-page app-light tight-page">
     <main class="application-shell record-shell">
       <header class="record-header">
         <a class="app-icon-button record-close" id="record-close" href="lectures.html" aria-label="Close recording">
@@ -84,7 +86,8 @@
         <h2 id="record-summary-title">Recording saved locally</h2>
         <p id="record-summary-duration"></p>
         <p id="record-summary-subject"></p>
-        <audio id="record-summary-player" controls preload="metadata"></audio>
+        <audio id="record-summary-player" controls preload="metadata" hidden></audio>
+        <p id="record-summary-audio-unavailable" class="record-summary-unavailable">Audio playback is unavailable. Enable Keep audio in Settings only if retained audio is linked to this recording.</p>
         <div class="record-summary-markers">
           <h3>Marked moments</h3>
           <ul id="record-summary-moment-list"></ul>

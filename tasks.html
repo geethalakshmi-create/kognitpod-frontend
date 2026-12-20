@@ -9,16 +9,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="application.css?v=6" />
+    <link rel="stylesheet" href="application.css?v=8" />
     <link rel="stylesheet" href="product-pages.css" />
     <link rel="stylesheet" href="tasks.css?v=3?v=5" />
     <link rel="stylesheet" href="batch2.css?v=3" />
+    <link rel="stylesheet" href="readability.css?v=2" />
     <script src="brand.js" defer></script>
     <script src="app-navigation.js?v=2" defer></script>
     <script src="app-theme.js?v=2" defer></script>
     <script type="module" src="tasks.js?v=2"></script>
+
   </head>
-  <body class="application-page app-light">
+  <body class="application-page app-light tight-page">
     <main class="application-shell tasks-shell">
       <header class="app-header tasks-header">
         <kognitpod-brand href="today.html"></kognitpod-brand>
@@ -28,9 +30,18 @@
       <section class="app-main tasks-main" aria-labelledby="tasks-title">
         <h1 class="app-heading" id="tasks-title">Tasks</h1>
         <p class="tasks-intro">Your study follow-ups, saved in this browser only.</p>
+        <button class="batch2-button" id="add-task-button" type="button">Create task</button>
+        <form class="batch2-card app-card" id="manual-task-form" hidden style="margin-top:12px">
+          <div class="batch2-field"><label for="manual-task-title">Task</label><input id="manual-task-title" required maxlength="120" /></div>
+          <div class="batch2-field"><label for="manual-task-course">Subject or course</label><input id="manual-task-course" maxlength="80" /></div>
+          <div class="batch2-field"><label for="manual-task-type">Type</label><select id="manual-task-type"><option value="homework">Homework</option><option value="exam">Exam</option><option value="deadline">Deadline</option><option value="reminder">Reminder</option><option value="reading">Reading</option></select></div>
+          <div class="batch2-field"><label for="manual-task-date">Due date</label><input id="manual-task-date" type="date" /></div>
+          <p class="batch2-feedback" id="manual-task-feedback" role="status"></p>
+          <div class="batch2-actions"><button class="batch2-button" type="submit">Add task</button><button class="batch2-button secondary" id="cancel-task-button" type="button">Cancel</button></div>
+        </form>
         <nav class="batch2-chip-row" aria-label="Planning shortcuts">
           <a class="batch2-chip" href="calendar.html">Calendar</a>
-          <a class="batch2-chip" href="insights.html">Insights</a>
+          <a class="batch2-chip" href="study-plan.html">Study Plan</a>
         </nav>
 
         <div class="task-tabs" role="tablist" aria-label="Task categories">

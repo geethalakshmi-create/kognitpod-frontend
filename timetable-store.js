@@ -16,7 +16,8 @@ export function loadLocalTimetable() {
 export function saveLocalTimetable(classes) {
   try {
     localStorage.setItem(storageKey, JSON.stringify({
-      classes: classes.map((item) => ({
+      classes: classes.map(({ id, day, ...item }) => ({
+        ...item,
         subject: String(item.subject || ""),
         days: Array.isArray(item.days) ? item.days.filter((day) => typeof day === "string") : [],
         start: String(item.start || ""),

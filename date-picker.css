@@ -1,0 +1,355 @@
+/* ==========================================================================
+   KognitPod: date-picker.css
+   Centred modal date picker. Depends on tokens from styles.css / application.css.
+   Forest green accent: #1F4E3D in light mode, mint #A4D7C2 in dark mode.
+   ========================================================================== */
+
+.dp-backdrop {
+  --dp-accent: var(--primary-container, #1F4E3D);
+  --dp-on-accent: var(--surface, #F9FAF7);
+  --dp-text: var(--app-text, #023727);
+  --dp-muted: var(--app-muted, #4A544F);
+  --dp-surface: var(--app-card, #FFFFFF);
+  --dp-line: var(--app-border, rgb(109 117 113 / 35%));
+  --dp-hover: rgb(31 78 61 / 10%);
+
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 0%);
+  transition: background-color 180ms ease;
+}
+
+body.app-dark .dp-backdrop {
+  --dp-hover: rgb(164 215 194 / 14%);
+}
+
+.dp-backdrop.is-open {
+  background: rgb(0 0 0 / 42%);
+}
+
+.dp-backdrop [hidden] {
+  display: none !important;
+}
+
+/* ---------- Dialog ---------- */
+.dp-dialog {
+  width: min(344px, 100%);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border-radius: 24px;
+  color: var(--dp-text);
+  background: var(--dp-surface);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 20%), 0 2px 6px rgb(0 0 0 / 10%);
+  font-family: var(--font-body, system-ui, sans-serif);
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+  transition: opacity 180ms ease, transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dp-backdrop.is-open .dp-dialog {
+  opacity: 1;
+  transform: none;
+}
+
+.dp-dialog button {
+  font-family: inherit;
+}
+
+/* ---------- Header: the selected date ---------- */
+.dp-header {
+  padding: 20px 24px 12px;
+  border-bottom: 1px solid var(--dp-line);
+}
+
+.dp-title {
+  margin: 0 0 16px;
+  color: var(--dp-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.dp-selected {
+  min-height: 35px;
+  margin: 0;
+  color: var(--dp-text);
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+/* ---------- Month and year row ---------- */
+.dp-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px 0 24px;
+}
+
+.dp-month-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 0;
+  border: 0;
+  border-radius: 8px;
+  color: var(--dp-text);
+  background: transparent;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dp-month-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  transition: transform 180ms ease;
+}
+
+.dp-month-button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.dp-arrows {
+  display: flex;
+  gap: 0;
+}
+
+.dp-icon-button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: var(--dp-text);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.dp-icon-button svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.dp-icon-button:hover,
+.dp-month-button:hover {
+  background: var(--dp-hover);
+}
+
+/* ---------- Weekdays and days ---------- */
+.dp-body {
+  padding: 0 12px 4px;
+}
+
+.dp-weekdays,
+.dp-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.dp-weekdays span {
+  display: grid;
+  height: 40px;
+  place-items: center;
+  color: var(--dp-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dp-day {
+  position: relative;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  color: var(--dp-text);
+  background: transparent;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The circle */
+.dp-day::before {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  content: "";
+  transform: translate(-50%, -50%);
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.dp-day:hover::before {
+  background: var(--dp-hover);
+}
+
+.dp-day.is-today {
+  color: var(--dp-accent);
+  font-weight: 700;
+}
+
+.dp-day.is-today::before {
+  box-shadow: inset 0 0 0 1.5px var(--dp-accent);
+}
+
+.dp-day.is-selected {
+  color: var(--dp-on-accent);
+  font-weight: 600;
+}
+
+.dp-day.is-selected::before,
+.dp-day.is-selected:hover::before {
+  background: var(--dp-accent);
+  box-shadow: none;
+}
+
+.dp-day:focus-visible {
+  outline: none;
+}
+
+.dp-day:focus-visible::before {
+  box-shadow: 0 0 0 2px var(--dp-surface), 0 0 0 4px var(--dp-accent);
+}
+
+/* Small dot for days that have something on them */
+.dp-day.has-mark::after {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--dp-accent);
+  content: "";
+  transform: translateX(-50%);
+}
+
+.dp-day.is-selected.has-mark::after {
+  background: var(--dp-on-accent);
+}
+
+/* ---------- Year list ---------- */
+.dp-years {
+  position: relative;
+  display: grid;
+  max-height: 264px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 8px 0;
+  overflow-y: auto;
+}
+
+.dp-year {
+  min-height: 44px;
+  border: 0;
+  border-radius: 22px;
+  color: var(--dp-text);
+  background: transparent;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.dp-year:hover {
+  background: var(--dp-hover);
+}
+
+.dp-year.is-today {
+  box-shadow: inset 0 0 0 1.5px var(--dp-accent);
+  color: var(--dp-accent);
+}
+
+.dp-year[aria-pressed="true"] {
+  color: var(--dp-on-accent);
+  background: var(--dp-accent);
+  box-shadow: none;
+  font-weight: 600;
+}
+
+.dp-year:focus-visible,
+.dp-icon-button:focus-visible,
+.dp-month-button:focus-visible,
+.dp-btn:focus-visible {
+  outline: 3px solid var(--dp-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Cancel and OK ---------- */
+.dp-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 12px 12px;
+}
+
+.dp-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  color: var(--dp-accent);
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.dp-btn:hover:not(:disabled) {
+  background: var(--dp-hover);
+}
+
+.dp-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* ---------- Motion and small screens ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .dp-backdrop,
+  .dp-dialog,
+  .dp-day::before,
+  .dp-month-button svg {
+    transition: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .dp-header {
+    padding: 16px 20px 10px;
+  }
+
+  .dp-nav {
+    padding-left: 20px;
+  }
+
+  .dp-selected {
+    font-size: 27px;
+  }
+}

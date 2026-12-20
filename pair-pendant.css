@@ -104,7 +104,7 @@
   margin: auto auto 20px;
   padding: 8px;
   border-radius: 6px;
-  color: var(--outline);
+  color: var(--primary-container);
   background: var(--surface-container);
 }
 
@@ -239,4 +239,32 @@
 
 .pair-code-feedback:empty {
   display: none;
+}
+
+.app-dark .pairing-card,
+.app-dark .pair-code-entry form {
+  border-color: #303833;
+  color: #F3F5F2;
+  background: #181D1A;
+}
+
+.app-dark .pair-device-name,
+.app-dark .pair-code-entry label {
+  color: #F3F5F2;
+}
+
+.app-dark .pair-info {
+  color: #C5CDC8;
+  background: #202722;
+}
+
+.app-dark .pair-code-entry,
+.app-dark .pair-code-entry summary {
+  color: #A4D7C2;
+}
+
+.app-dark .pair-code-entry input {
+  border-color: #303833;
+  color: #F3F5F2;
+  background: #202722;
 }

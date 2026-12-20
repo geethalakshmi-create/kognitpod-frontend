@@ -1,0 +1,366 @@
+/* ==========================================================================
+   KognitPod: lectures.css  (Lectures list)
+   Load AFTER product-pages.css and batch2.css so these rules win.
+   Depends on: styles.css (tokens), application.css (--app-* tokens, shell width)
+   Type scale: 13 meta | 14-15 secondary | 16 body | 20 card title
+   ========================================================================== */
+
+/* ---------- Header ---------- */
+.lectures-shell .app-header-end {
+  gap: var(--space-3);
+}
+
+.lectures-shell .batch2-label {
+  color: var(--primary-container);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lectures-shell .sample-device {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-pill);
+  color: var(--app-muted);
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* The sidebar already shows the brand on desktop */
+@media (min-width: 768px) {
+  .lectures-shell .app-header kognitpod-brand {
+    display: none;
+  }
+
+  .lectures-shell .app-header {
+    justify-content: flex-end;
+  }
+}
+
+/* ---------- Search ---------- */
+.lectures-shell .lecture-search-field {
+  position: relative;
+  margin-top: var(--space-4);
+}
+
+.lectures-shell .lecture-search-field .app-icon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  left: auto;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  color: var(--app-muted);
+  pointer-events: none;
+}
+
+/* Extra right padding keeps typed text and the placeholder clear of the icon */
+.lectures-shell .lecture-search-field input.search-input {
+  width: 100%;
+  padding-right: 48px;
+  padding-left: var(--space-3);
+}
+
+/* ---------- Subject chips ---------- */
+.lectures-shell .course-filters {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-bottom: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lectures-shell .course-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.lectures-shell .app-chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  border: 1px solid var(--app-border);
+  color: var(--app-text);
+  background: var(--app-card);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lectures-shell .app-chip:hover {
+  background: var(--app-raised);
+}
+
+.lectures-shell .app-chip[aria-pressed="true"] {
+  border-color: transparent;
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+/* ---------- Date filter ---------- */
+.lectures-shell .lecture-date-filter-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.lectures-shell .lecture-date-label {
+  flex: none;
+  color: var(--app-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Date field: compact, same 36px height as the subject chips.
+   Press it (or its arrow) to open the calendar popup. */
+.lectures-shell .date-field {
+  position: relative;
+  display: inline-flex;
+  width: auto;
+  min-width: 0;
+  max-width: 220px;
+  min-height: 36px;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-2);
+  color: var(--app-text);
+  background: var(--app-card);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+/* Keeps a 44px tap area around the smaller box */
+.lectures-shell .date-field::before {
+  position: absolute;
+  inset: -4px 0;
+  content: "";
+}
+
+.lectures-shell .date-field:hover {
+  border-color: var(--outline);
+  background: var(--app-raised);
+}
+
+.lectures-shell .date-field[aria-expanded="true"] {
+  border-color: var(--primary-container);
+}
+
+.lectures-shell .date-field svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.lectures-shell .date-field-icon {
+  color: var(--app-muted);
+}
+
+.lectures-shell .date-field-value {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Arrow sits a little in from the right edge */
+.lectures-shell .date-field-arrow {
+  margin-left: 2px;
+  color: var(--app-muted);
+  transition: transform 180ms ease;
+}
+
+.lectures-shell .date-field[aria-expanded="true"] .date-field-arrow {
+  transform: rotate(180deg);
+}
+
+.lectures-shell .clear-lecture-filters {
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  border: 0;
+  color: var(--primary-container);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* ---------- List, grouped by day ---------- */
+.lectures-shell .lecture-list {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+}
+
+.lectures-shell .lecture-day-group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lectures-shell .lecture-day-group[hidden] {
+  display: none;
+}
+
+.lectures-shell .lecture-day-heading {
+  margin: 0;
+  color: var(--app-muted);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* ---------- Lecture card ---------- */
+.lectures-shell .lecture-card {
+  display: block;
+  padding: var(--space-4);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-3);
+  color: var(--app-text);
+  background: var(--app-card);
+  text-decoration: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.lectures-shell .lecture-card[hidden] {
+  display: none;
+}
+
+.lectures-shell .lecture-card:hover {
+  border-color: var(--outline);
+  background: var(--app-raised);
+}
+
+.lectures-shell .lecture-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.lectures-shell .lecture-course {
+  color: var(--app-muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.lectures-shell .lecture-card h3 {
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--app-text);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.lectures-shell .lecture-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--app-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* ---------- Status chips: ready, warning, flagged, processing, failed ---------- */
+.lectures-shell .lecture-status {
+  --chip-bg: #E3F0E9;
+  --chip-fg: #1F5E43;
+  flex: none;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--chip-fg);
+  background: var(--chip-bg);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.lectures-shell .lecture-status::before { display: inline-block; margin-right: 5px; font-family: var(--font-mono); }
+.lectures-shell .lecture-status.ready::before { content: "✓"; }
+.lectures-shell .lecture-status.processing::before { content: "◷"; }
+.lectures-shell .lecture-status.failed::before,
+.lectures-shell .lecture-status.flagged::before { content: "!"; }
+.lectures-shell .lecture-status.warning::before { content: "◇"; }
+
+.lectures-shell .lecture-status.warning {
+  --chip-bg: #FFDCCB;
+  --chip-fg: #6B3A0E;
+}
+
+.lectures-shell .lecture-status.flagged,
+.lectures-shell .lecture-status.failed {
+  --chip-bg: #FBE4E2;
+  --chip-fg: #93000A;
+}
+
+.lectures-shell .lecture-status.processing {
+  --chip-bg: var(--app-raised);
+  --chip-fg: var(--app-muted);
+}
+
+body.app-dark .lectures-shell .lecture-status.ready {
+  --chip-bg: #1F3A2E;
+  --chip-fg: #A4D7C2;
+}
+
+body.app-dark .lectures-shell .lecture-status.warning {
+  --chip-bg: #4D2320;
+  --chip-fg: #FFDCCB;
+}
+
+body.app-dark .lectures-shell .lecture-status.flagged,
+body.app-dark .lectures-shell .lecture-status.failed {
+  --chip-bg: #4D2320;
+  --chip-fg: #F0A5A0;
+}
+
+/* ---------- Empty state ---------- */
+.lectures-shell .empty-lectures {
+  display: none;
+  justify-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--app-border);
+  border-radius: var(--radius-3);
+  text-align: center;
+}
+
+.lectures-shell .empty-lectures.visible {
+  display: grid;
+}
+
+.lectures-shell .empty-lectures p {
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* ---------- Room for the floating Record button (phone) ---------- */
+@media (max-width: 767px) {
+  .lectures-main {
+    padding-bottom: 72px;
+  }
+}

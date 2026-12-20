@@ -9,12 +9,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="application.css?v=6" />
-    <link rel="stylesheet" href="cards-review.css?v=8" />
+    <link rel="stylesheet" href="application.css?v=8" />
+    <link rel="stylesheet" href="cards-review.css?v=9" />
+    <script src="brand.js" defer></script>
+    <script src="app-navigation.js?v=3" defer></script>
     <script src="app-theme.js?v=2" defer></script>
-    <script src="cards-review.js?v=2" defer></script>
+    <script src="cards-review.js?v=4" defer></script>
   </head>
-  <body class="application-page app-light">
+  <body class="application-page app-light tight-page">
     <main class="application-shell cards-review-shell">
       <header class="cards-review-header">
         <a class="app-icon-button review-close" href="lectures.html" aria-label="Close card review">
@@ -22,7 +24,10 @@
         </a>
         <div class="review-course-heading">
           <p>CHEM 241 · Stereochemistry</p>
-          <span id="card-progress" aria-live="polite">7 of 32</span>
+          <span id="card-progress" aria-live="polite">1 of 3</span>
+          <div class="review-progress">
+            <span class="review-progress-bar" id="progress-bar" style="width:0%"></span>
+          </div>
         </div>
         <div class="review-menu-wrap">
           <button class="app-icon-button review-menu-button" id="review-menu-button" type="button" aria-label="Open card menu" aria-expanded="false" aria-controls="review-menu">
@@ -34,24 +39,33 @@
         </div>
       </header>
 
+      <p class="review-demo-note">Read the question → think → flip the card → rate your recall. No typed answer is needed.</p>
       <p class="review-demo-note">Sample flashcard · Review intervals are illustrative</p>
 
-      <article class="flashcard app-card" aria-labelledby="card-question">
-        <div class="flashcard-topline">
-          <span class="flashcard-label">Prompt</span>
-          <span class="verify-badge">AI-solved, verify</span>
+      <div class="flashcard-scene">
+        <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-pressed="false" aria-label="Flashcard question. Press to reveal the answer.">
+          <div class="flashcard-inner">
+            <div class="flashcard-face flashcard-front" id="flashcard-front">
+              <div class="flashcard-topline">
+                <span class="flashcard-label">Prompt</span>
+                <span class="verify-badge">AI-solved, verify</span>
+              </div>
+              <h1 class="flashcard-question" id="card-question"></h1>
+              <p class="flashcard-instruction">Read the question, think of the answer, then flip.</p>
+            </div>
+            <div class="flashcard-face flashcard-back" id="flashcard-back" aria-hidden="true">
+              <div class="flashcard-topline">
+                <span class="flashcard-label">Answer</span>
+                <span class="verify-badge">AI-solved, verify</span>
+              </div>
+              <p class="flashcard-answer" id="card-answer"></p>
+              <p class="flashcard-source" id="card-source"></p>
+            </div>
+          </div>
         </div>
-        <h1 class="flashcard-question" id="card-question"></h1>
-        <div class="flashcard-divider"></div>
-        <button class="flashcard-flip" id="flashcard-flip" type="button" aria-expanded="false">Show answer</button>
-        <div class="flashcard-answer-side" id="flashcard-answer-side" hidden>
-          <h2 class="flashcard-label answer-label">Answer</h2>
-          <p class="flashcard-answer" id="card-answer"></p>
-          <p class="flashcard-source" id="card-source"></p>
-        </div>
-      </article>
+      </div>
 
-      <section class="recall-section" aria-labelledby="recall-heading">
+      <section class="recall-section" id="recall-section" aria-labelledby="recall-heading" hidden>
         <h2 id="recall-heading">How well did you recall this?</h2>
         <div class="recall-options" role="group" aria-label="Rate recall">
           <button class="recall-option again" type="button" data-rating="Again" aria-pressed="false"><span>Again</span><small>1m</small></button>

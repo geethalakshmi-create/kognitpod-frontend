@@ -1,47 +1,83 @@
+/* ==========================================================================
+   KognitPod: application.css
+   Shared layout and components for every signed-in screen.
+   Depends on: styles.css (design tokens, including body.app-dark values)
+   Order: tokens -> shell -> components -> navigation -> desktop layout
+          -> touch targets -> page-state colours
+   ========================================================================== */
+
+/* ---------- 1. Tokens ---------- */
 :root {
+  --sidebar-w: 220px;
+  --page-gutter: 24px; /* space between the sidebar and the page content */
+
+  /* Kept so other page stylesheets that still reference them keep working */
   --app-dark-bg: #101310;
   --app-dark-card: #181D1A;
   --app-dark-raised: #202722;
   --app-dark-line: #303833;
   --app-dark-text: #F3F5F2;
-  --app-dark-muted: #A0AAA4;
+  --app-dark-muted: #C5CDC8;
 }
 
+/* --app-* follow the base tokens from styles.css.
+   They are declared on body (not :root) so body.app-dark's values flow in. */
+body {
+  --app-bg: var(--surface);
+  --app-card: var(--card);
+  --app-raised: var(--surface-container);
+  --app-border: var(--outline-soft);
+  --app-text: var(--primary);
+  --app-muted: var(--outline);
+  --error-text: var(--error);
+  --nav-active: var(--success);
+}
+
+body.app-dark {
+  --error-text: #F0A5A0;
+  --nav-active: var(--primary-container);
+}
+
+/* ---------- 2. Shell ---------- */
 .application-page {
   min-height: 100vh;
   min-height: 100svh;
-  color: var(--primary);
-  background: var(--surface);
+  color: var(--app-text);
+  background: var(--app-bg);
 }
 
 .application-shell {
   display: flex;
   width: 100%;
-  max-width: 320px;
+  max-width: 460px;
   min-height: 100vh;
   min-height: 100svh;
   flex-direction: column;
   margin: 0 auto;
-  padding: 18px 12px 0;
+  padding:
+    max(18px, env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px))
+    0
+    max(16px, env(safe-area-inset-left, 0px));
 }
 
 .app-header {
   display: flex;
-  min-height: 30px;
+  min-height: 44px;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .app-header .brand-name {
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .app-header-end {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .app-main {
@@ -52,40 +88,54 @@
 }
 
 .app-heading {
-  margin: 16px 0 0;
-  color: var(--app-text, var(--primary));
+  margin: var(--space-5) 0 0;
+  color: var(--app-text);
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: clamp(26px, 5vw, 32px);
   font-weight: 600;
-  line-height: 1.08;
+  line-height: 1.12;
 }
 
 .app-description {
-  margin: 7px 0 0;
-  color: var(--app-muted, var(--outline));
-  font-size: 12px;
-  line-height: 1.4;
+  margin: var(--space-2) 0 0;
+  color: var(--app-muted);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .app-section-label {
-  margin: 14px 0 7px;
-  color: var(--app-muted, var(--outline));
-  font-size: 10px;
+  margin: var(--space-5) 0 var(--space-2);
+  color: var(--app-muted);
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
-.app-card {
-  border: 1px solid var(--app-border, var(--outline-soft));
-  border-radius: 8px;
-  color: var(--app-text, var(--primary));
-  background: var(--app-card, #fff);
+.app-section {
+  margin-block: var(--space-5);
 }
 
+.app-section-heading {
+  margin: 0 0 var(--space-3);
+  color: var(--app-text);
+  font-family: var(--font-display);
+}
+
+/* ---------- 3. Cards ---------- */
+.app-card,
+body.application-page main .app-card {
+  padding: var(--space-4);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-3);
+  color: var(--app-text);
+  background: var(--app-card);
+}
+
+/* ---------- 4. Icons ---------- */
 .app-icon {
   display: block;
-  width: 18px;
-  height: 18px;
+  width: var(--icon-size);
+  height: var(--icon-size);
   flex: none;
   fill: none;
   stroke: currentColor;
@@ -99,28 +149,174 @@
   height: 14px;
 }
 
+/* ---------- 5. Buttons ----------
+   Content-sized, 44px tall. Variants: --secondary, --tertiary / --text,
+   --destructive, --icon. Add .app-button--block for full width. */
 .app-button {
-  display: flex;
-  min-height: 40px;
+  display: inline-flex;
+  width: auto;
+  min-height: var(--control-height);
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 0 12px;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
   border: 1px solid transparent;
-  border-radius: 5px;
-  color: var(--surface);
+  border-radius: var(--radius-2);
+  color: var(--on-primary);
   background: var(--primary);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
+  line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.app-button:hover {
+.app-button--block {
+  display: flex;
+  width: 100%;
+}
+
+.app-button:hover:not(:disabled) {
   background: var(--primary-container);
 }
 
+.app-button:active:not(:disabled),
+.button:active:not(:disabled),
+.batch2-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.app-button:disabled,
+.button:disabled,
+.batch2-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.app-button--secondary,
+.batch2-button.secondary {
+  border-color: var(--app-border);
+  color: var(--app-text);
+  background: var(--app-card);
+}
+
+.app-button--secondary:hover:not(:disabled),
+.batch2-button.secondary:hover:not(:disabled) {
+  border-color: var(--outline);
+  color: var(--app-text);
+  background: var(--app-raised);
+}
+
+.app-button--tertiary,
+.app-button--text {
+  border-color: transparent;
+  color: var(--app-text);
+  background: transparent;
+}
+
+.app-button--tertiary:hover:not(:disabled),
+.app-button--text:hover:not(:disabled) {
+  color: var(--app-text);
+  background: var(--app-raised);
+}
+
+.app-button--destructive {
+  color: #fff;
+  background: var(--error);
+}
+
+.app-button--destructive:hover:not(:disabled) {
+  background: #991616;
+}
+
+.app-button--icon {
+  width: var(--control-height);
+  min-width: var(--control-height);
+  padding: 0;
+  border-radius: var(--radius-pill);
+}
+
+.app-icon-button {
+  display: grid;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--app-text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.app-icon-button:hover {
+  background: var(--app-raised);
+}
+
+.app-button .app-icon,
+.app-icon-button .app-icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+/* Chips: 36px visual height, 44px tap area via the pseudo-element */
+.app-chip,
+.batch2-chip {
+  position: relative;
+}
+
+.app-chip::before,
+.batch2-chip::before {
+  position: absolute;
+  inset: -4px 0;
+  content: "";
+}
+
+/* ---------- 6. Form controls ---------- */
+.app-input,
+.app-select,
+.app-textarea {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-2);
+  color: var(--app-text);
+  background: var(--app-card);
+  font: inherit;
+  font-size: 16px;
+}
+
+.app-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.app-input:focus-visible,
+.app-select:focus-visible,
+.app-textarea:focus-visible {
+  border-color: var(--primary-container);
+  outline: 3px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+.app-input:disabled,
+.app-select:disabled,
+.app-textarea:disabled {
+  color: var(--app-muted);
+  background: var(--app-raised);
+  cursor: not-allowed;
+}
+
+.app-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary-container);
+}
+
+/* ---------- 7. Focus ---------- */
 .app-button:focus-visible,
 .app-icon-button:focus-visible,
 .app-chip:focus-visible,
@@ -133,23 +329,7 @@ input:focus-visible {
   outline-offset: 3px;
 }
 
-.app-icon-button {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  color: var(--app-text, var(--primary));
-  background: transparent;
-  cursor: pointer;
-}
-
-.app-icon-button:hover {
-  background: var(--app-raised, var(--surface-container));
-}
-
+/* ---------- 8. Phone bottom navigation ---------- */
 kognitpod-bottom-nav {
   display: block;
 }
@@ -160,140 +340,75 @@ kognitpod-bottom-nav {
 
 .app-bottom-nav {
   display: grid;
-  min-height: 56px;
+  min-height: 60px;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: center;
   gap: 2px;
   margin-top: auto;
-  border-top: 1px solid var(--app-border, var(--outline-soft));
-  background: var(--app-bg, var(--surface));
+  border-top: 1px solid var(--app-border);
+  background: var(--app-bg);
 }
 
 .app-nav-item {
   display: flex;
   min-width: 0;
-  min-height: 48px;
+  min-height: 52px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 4px 1px;
+  gap: 4px;
+  padding: 4px 2px;
   border: 0;
-  border-radius: 5px;
-  color: var(--app-muted, var(--outline));
+  border-radius: var(--radius-1);
+  color: var(--app-muted);
   background: transparent;
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1;
   text-decoration: none;
   cursor: pointer;
 }
 
 .app-nav-item .app-icon {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
 }
 
 .app-nav-item[aria-current="page"] {
-  color: var(--success);
+  color: var(--nav-active);
+  font-weight: 600;
 }
 
 .app-nav-status {
   position: fixed;
   z-index: 5;
-  right: 12px;
-  bottom: 66px;
-  left: 12px;
+  right: var(--space-3);
+  bottom: 72px;
+  left: var(--space-3);
   width: fit-content;
-  max-width: min(390px, calc(100vw - 24px));
+  max-width: min(420px, calc(100vw - 24px));
   margin: 0 auto;
-  padding: 8px 12px;
-  border: 1px solid var(--outline-soft);
-  border-radius: 6px;
-  color: var(--primary);
-  background: var(--surface);
-  font-size: 12px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-2);
+  color: var(--app-text);
+  background: var(--app-raised);
+  font-size: 14px;
 }
 
 .app-nav-status[hidden] {
   display: none;
 }
 
-.app-dark {
-  --app-bg: var(--app-dark-bg);
-  --app-card: var(--app-dark-card);
-  --app-raised: var(--app-dark-raised);
-  --app-border: var(--app-dark-line);
-  --app-text: var(--app-dark-text);
-  --app-muted: var(--app-dark-muted);
-  min-height: 100vh;
-  min-height: 100svh;
-  color: var(--app-dark-text);
-  background: var(--app-dark-bg);
-}
-
-.app-dark .brand {
-  color: var(--app-dark-text);
-}
-
-.app-dark .app-bottom-nav {
-  background: var(--app-dark-bg);
-}
-
-.app-dark .app-nav-item[aria-current="page"] {
-  color: #A4D7C2;
-}
-
-.app-dark .app-nav-status {
-  border-color: var(--app-dark-line);
-  color: var(--app-dark-text);
-  background: var(--app-dark-raised);
-}
-
-.app-light {
-  --app-bg: var(--surface);
-  --app-card: #fff;
-  --app-raised: var(--surface-container);
-  --app-border: var(--outline-soft);
-  --app-text: var(--primary);
-  --app-muted: var(--outline);
-  min-height: 100vh;
-  min-height: 100svh;
-  color: var(--primary);
-  background: var(--surface);
-}
-
-@media (min-width: 700px) {
-  .application-shell {
-    max-width: 320px;
-  }
-}
-
-@media (min-width: 600px) and (max-width: 767px) {
-  .application-shell:not(.record-shell):not(.lecture-detail-shell):not(.batch2-shell) {
-    max-width: 820px;
-  }
-
-  kognitpod-bottom-nav .app-bottom-nav {
-    width: 100%;
-  }
-}
-
-@media (min-width: 768px) {
-  .application-shell:not(.record-shell):not(.lecture-detail-shell):not(.batch2-shell) {
-    max-width: 820px;
-  }
-}
-
-@media (min-width: 1200px) {
-  .application-shell:not(.record-shell):not(.lecture-detail-shell):not(.batch2-shell) {
-    max-width: 1180px;
-  }
-}
-
 @media (max-width: 767px) {
   .application-shell {
-    padding-bottom: 68px;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  main.welcome-page:has(> kognitpod-bottom-nav),
+  main.consent-page:has(> kognitpod-bottom-nav) {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   }
 
   kognitpod-bottom-nav {
@@ -302,100 +417,206 @@ kognitpod-bottom-nav {
     right: 0;
     bottom: 0;
     left: 0;
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    background: var(--app-bg);
   }
 
   kognitpod-bottom-nav .app-bottom-nav {
-    width: min(320px, 100vw);
-    min-height: 56px;
+    width: min(460px, 100%);
+    min-height: calc(60px + env(safe-area-inset-bottom, 0px));
     margin: 0 auto;
   }
 }
 
+/* ---------- 9. Tablet and desktop layout ----------
+   One rule decides every shell's width. Set --content-max per screen type.
+   Content is centred in the space to the right of the sidebar. */
+@media (min-width: 600px) {
+  .application-shell {
+    max-width: 820px;
+  }
+}
+
 @media (min-width: 768px) {
+  .global-top-nav {
+    display: none !important;
+  }
+
+  .application-shell:has(kognitpod-bottom-nav),
+  .batch2-shell:has(kognitpod-bottom-nav),
+  main.welcome-page:has(> kognitpod-bottom-nav),
+  main.consent-page:has(> kognitpod-bottom-nav) {
+    --content-max: 820px;
+  }
+
+  /* Every page starts at the same left edge: right beside the sidebar, 32px in.
+     Only the maximum width differs per screen. `body` raises specificity so
+     page-local stylesheets cannot move the content. */
+  body .application-shell:has(kognitpod-bottom-nav),
+  body .batch2-shell:has(kognitpod-bottom-nav),
+  body main.welcome-page:has(> kognitpod-bottom-nav),
+  body main.consent-page:has(> kognitpod-bottom-nav) {
+    width: min(var(--content-max), calc(100vw - var(--sidebar-w)));
+    max-width: var(--content-max);
+    margin-right: 0;
+    margin-left: var(--sidebar-w);
+    padding-right: var(--page-gutter);
+    padding-left: var(--page-gutter);
+  }
+
+  .record-shell:has(kognitpod-bottom-nav) {
+    --content-max: 620px;
+  }
+
+  .lecture-detail-shell:has(kognitpod-bottom-nav) {
+    --content-max: 1080px;
+  }
+
   kognitpod-bottom-nav .app-bottom-nav {
     display: none;
   }
 
+  /* Sidebar */
   kognitpod-bottom-nav .app-desktop-sidebar {
-    display: flex;
     position: fixed;
-    z-index: 20;
-    top: 18px;
-    left: 18px;
-    width: 160px;
-    height: calc(100vh - 36px);
+    z-index: 40;
+    top: 0;
+    left: 0;
+    display: flex;
+    width: var(--sidebar-w);
+    height: 100vh;
     flex-direction: column;
-    gap: 4px;
-    padding: 64px 10px 10px;
-    border-right: 1px solid var(--app-border, var(--outline-soft));
-    background: var(--app-bg, var(--surface));
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-3) var(--space-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-right: 1px solid var(--app-border);
+    background: var(--app-bg);
   }
 
-  kognitpod-bottom-nav .app-desktop-sidebar a {
+  kognitpod-bottom-nav .app-desktop-brand {
     display: flex;
-    min-height: 44px;
+    min-height: 56px;
     align-items: center;
-    padding: 0 10px;
-    border-radius: 7px;
-    color: var(--app-text, var(--primary));
-    font-size: 12px;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+    padding: 0 var(--space-3);
+    color: var(--app-text);
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
     text-decoration: none;
   }
 
-  kognitpod-bottom-nav .app-desktop-sidebar a[aria-current="page"] {
-    background: var(--app-raised, var(--surface-container));
+  kognitpod-bottom-nav .app-desktop-brand img {
+    flex: 0 0 28px;
+  }
+
+  /* Record is the primary action, so it gets the accent colour */
+  body kognitpod-bottom-nav a.app-desktop-record {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-5);
+    padding: 0 var(--space-4);
+    border: 1px solid transparent;
+    border-radius: var(--radius-2);
+    /* !important on purpose: global link colours used to turn this text invisible */
+    color: var(--on-primary, #F9FAF7) !important;
+    background: var(--primary, #023727) !important;
+    font-family: var(--font-body);
+    font-size: 15px;
     font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  body kognitpod-bottom-nav a.app-desktop-record:hover {
+    background: var(--primary-container, #1F4E3D) !important;
+  }
+
+  body kognitpod-bottom-nav a.app-desktop-record span {
+    color: inherit;
+  }
+
+  kognitpod-bottom-nav .app-desktop-record .app-icon {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+  }
+
+  kognitpod-bottom-nav .app-desktop-sidebar a:not(.app-desktop-brand):not(.app-desktop-record) {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-2);
+    color: var(--app-text);
+    font-size: 15px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  kognitpod-bottom-nav .app-desktop-sidebar a:not(.app-desktop-brand):not(.app-desktop-record):hover {
+    background: var(--app-raised);
+  }
+
+  kognitpod-bottom-nav .app-desktop-sidebar a[aria-current="page"] {
+    background: var(--app-raised);
+    font-weight: 600;
+  }
+
+  /* "Study tools" label and the items under it are built by app-navigation.js */
+  .app-desktop-group-label {
+    margin: var(--space-5) 0 var(--space-1);
+    padding: 0 var(--space-3);
+    color: var(--app-muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  kognitpod-bottom-nav .app-desktop-sidebar .app-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Sample profile footer. Replace with real user data from JS when available. */
+  .app-desktop-sidebar::after {
+    display: block;
+    margin-top: auto;
+    padding: var(--space-5) var(--space-3) var(--space-1);
+    border-top: 1px solid var(--app-border);
+    color: var(--app-text);
+    content: "Devon Patel\A Sophomore";
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: pre-line;
   }
 }
 
-/* Shared touch-target and fixed-navigation corrections */
-kognitpod-brand .brand,
-.bottom-bar a,
-.batch2-label,
-.batch2-card,
-.app-description {
-  min-height: 44px;
+@media (min-width: 1200px) {
+  .today-shell:has(kognitpod-bottom-nav),
+  .batch2-shell:has(kognitpod-bottom-nav) {
+    --content-max: 1180px;
+  }
 }
 
-kognitpod-brand .brand,
+/* ---------- 10. Touch targets (44px minimum) ----------
+   !important is kept on purpose: page-local files set smaller heights. */
 .batch2-label {
   display: inline-flex;
-  align-items: center;
-}
-
-.app-icon-button,
-.app-button,
-.batch2-button,
-.batch2-icon-button,
-.app-chip,
-.batch2-chip,
-.theme-choice,
-.dialog-button,
-.connected-link,
-.export-data-button,
-.delete-data-button,
-.local-recording-delete,
-.record-secondary-button,
-.record-doubt-button,
-.start-recording-button,
-.end-recording-button,
-.recall-option,
-.card-page-button,
-.task-tabs button,
-.clear-lecture-filters,
-.import-method-tab,
-.add-class-button,
-.cancel-edit-button,
-.remove-file-button,
-.processing-secondary-action,
-.share-lecture-button,
-.lecture-detail-tabs a,
-.lecture-tasks-link,
-.lecture-bottom-back,
-.transcript-section input,
-.record-source,
-.record-button {
   min-height: 44px;
+  align-items: center;
 }
 
 .connected-link {
@@ -403,60 +624,9 @@ kognitpod-brand .brand,
   align-items: center;
 }
 
-.processing-shell,
-.cards-review-shell,
-.settings-main + kognitpod-bottom-nav,
-.settings-main {
-  max-width: 820px;
-}
-
-@media (min-width: 1200px) {
-  .processing-shell,
-  .cards-review-shell,
-  .settings-main {
-    max-width: 820px;
-  }
-}
-
-@media (min-width: 600px) {
-  .lectures-shell,
-  .settings-shell,
-  .cards-review-shell,
-  .processing-shell {
-    width: 100%;
-    max-width: 820px;
-  }
-}
-
-@media (min-width: 1200px) {
-  .lectures-shell,
-  .settings-shell,
-  .cards-review-shell,
-  .processing-shell {
-    max-width: 820px;
-  }
-}
-
-@media (min-width: 768px) {
-  .lecture-detail-shell {
-    width: 100%;
-    max-width: 820px;
-  }
-}
-
-@media (min-width: 900px) {
-  .lecture-detail-shell {
-    max-width: 1080px;
-  }
-}
-
-/* Final touch-target safeguards against page-local height overrides */
-.brand,
 .app-icon-button,
 .app-button,
-.app-chip,
 .batch2-button,
-.batch2-chip,
 .batch2-icon-button,
 .theme-choice,
 .dialog-button,
@@ -506,6 +676,391 @@ kognitpod-brand .brand,
   min-width: 44px !important;
 }
 
+/* ---------- 11. Page-level components (scoped to application pages) ---------- */
+body.application-page main :is(
+  button:not(.app-icon-button):not(.batch2-icon-button):not(.review-close):not(.review-menu-button):not(.record-close):not(.card-page-button):not(.board-image-button):not(.date-field),
+  a.app-button,
+  a.batch2-button
+) {
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-2);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Primary */
+body.application-page main :is(
+  .app-button,
+  .batch2-button:not(.secondary),
+  .button-primary,
+  .today-primary-action,
+  .record-button,
+  .start-recording-button,
+  .end-recording-button,
+  .save-timetable-button,
+  .add-class-button,
+  .pair-connect,
+  .consent-action,
+  .processing-primary-action,
+  .local-download-button
+) {
+  border-color: transparent;
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+/* Secondary */
+body.application-page main :is(
+  .button-secondary,
+  .app-button--secondary,
+  .batch2-button.secondary,
+  .today-secondary-action,
+  .record-secondary-button,
+  .record-doubt-button,
+  .processing-secondary-action,
+  .dialog-button,
+  .clear-lecture-filters,
+  .import-method-tab,
+  .cancel-edit-button,
+  .remove-file-button,
+  .theme-choice,
+  .connected-link,
+  .export-data-button,
+  .recall-option,
+  .share-lecture-button,
+  .schedule-class-actions button
+) {
+  border: 1px solid var(--app-border);
+  color: var(--app-text);
+  background: var(--app-card);
+}
+
+/* Text links styled as actions */
+body.application-page main :is(
+  .app-button--tertiary,
+  .app-button--text,
+  .text-action,
+  .lecture-tasks-link,
+  .lecture-bottom-back
+) {
+  border-color: transparent;
+  color: var(--app-text);
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Destructive */
+body.application-page main :is(.delete-data-button, .local-recording-delete, .app-button--destructive) {
+  border-color: transparent;
+  color: #fff;
+  background: var(--error);
+}
+
+/* Icon buttons */
+body.application-page main :is(
+  .app-icon-button,
+  .batch2-icon-button,
+  .review-close,
+  .review-menu-button,
+  .record-close,
+  .card-page-button
+) {
+  display: inline-grid;
+  width: var(--control-height);
+  min-width: var(--control-height);
+  height: var(--control-height);
+  min-height: var(--control-height);
+  padding: 0;
+  place-items: center;
+  border-radius: var(--radius-pill);
+}
+
+/* Chips */
+body.application-page main :is(.app-chip, .batch2-chip) {
+  min-height: var(--control-height-sm);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Inputs */
+body.application-page main :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+  select,
+  textarea
+) {
+  min-height: var(--control-height);
+  padding-block: var(--space-2);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-2);
+  color: var(--app-text);
+  background: var(--app-card);
+  font-family: var(--font-body);
+  font-size: 16px;
+}
+
+body.application-page main textarea {
+  min-height: 96px;
+}
+
+body.application-page main :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--primary-container);
+}
+
+body.application-page main :is(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+body.application-page main :is(button, input, select, textarea):disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* ---------- 12. Per-screen state colours (token based) ---------- */
+body.application-page.app-dark main :is(h1, h2, h3, h4, label, strong) {
+  color: var(--app-text);
+}
+
+body.application-page.app-dark main :is(
+  p, li, small, time,
+  .batch2-note, .batch2-label, .app-description, .app-section-label
+) {
+  color: var(--app-muted);
+}
+
+/* :where() = zero specificity, so any component colour (buttons, sidebar, chips) wins */
+:where(body.application-page.app-dark main a:not(.app-button):not(.batch2-button)) {
+  color: var(--primary-container);
+}
+
+body.application-page.app-dark main :is(
+  .today-kicker,
+  .today-meta-chip,
+  .record-header-title,
+  .record-course-label,
+  .processing-header-title,
+  .processing-kicker,
+  .stage-name,
+  .stage-state,
+  .flashcard-label,
+  .review-demo-note,
+  .tasks-sample-label,
+  .timetable-step-label,
+  .today-count-label,
+  .attention-course,
+  .up-next-top > span,
+  .preclass-card span,
+  .review-course-heading span,
+  .record-source-note,
+  .record-privacy-note,
+  .record-subject-note,
+  .record-timer-note,
+  .task-row span,
+  .up-next-top span
+) {
+  color: var(--app-muted);
+}
+
+/* Warning / flagged */
+body.application-page.app-dark main :is(.today-meta-chip.device-unpaired, .review-required-label, .lecture-status.warning) {
+  border-color: #8C4F16;
+  color: #FFDCCB;
+  background: #4D2320;
+}
+
+body.application-page.app-dark main .record-preview-note {
+  color: #FFDCCB;
+}
+
+body.application-page.app-dark main .lecture-status.flagged {
+  color: var(--error-text);
+  background: #4D2320;
+}
+
+/* Success */
+body.application-page.app-dark main .lecture-status.ready,
+body.application-page.app-dark main .processing-steps li[data-state="complete"],
+body.application-page.app-dark main .record-source-note[data-state="success"] {
+  color: var(--primary-container);
+}
+
+/* Errors */
+body.application-page.app-dark main :is(
+  .batch2-feedback,
+  .field-error,
+  .form-message,
+  .pairing-feedback,
+  .processing-steps li[data-state="failed"],
+  .record-source-note[data-state="error"]
+) {
+  color: var(--error-text);
+}
+
+/* Surfaces */
+body.application-page.app-dark main :is(
+  .import-panel,
+  .schedule-review,
+  .schedule-class,
+  .due-summary,
+  .processing-steps,
+  .processing-integrity-note,
+  .record-source-switch,
+  .recording-status-pill,
+  .task-page-card,
+  .task-empty-state,
+  .task-tabs,
+  .flashcard,
+  .flashcard-flip
+) {
+  border-color: var(--app-border);
+  color: var(--app-text);
+  background: var(--app-card);
+}
+
+body.application-page.app-dark main .calendar-event {
+  color: var(--app-text);
+  background: var(--app-raised);
+}
+
+body.application-page.app-dark main .calendar-file-drop {
+  border-color: var(--app-muted);
+  color: var(--app-text);
+  background: var(--app-raised);
+}
+
+body.application-page.app-dark main .today-meta-chip {
+  border-color: var(--app-border);
+  color: var(--app-muted);
+  background: var(--app-raised);
+}
+
+body.application-page.app-dark main .today-record-action {
+  border-color: var(--app-border);
+  color: var(--primary-container);
+  background: var(--app-raised);
+}
+
+body.application-page.app-dark main .record-source {
+  color: var(--app-muted);
+  background: transparent;
+}
+
+body.application-page.app-dark main .record-source.is-selected {
+  border-color: var(--app-border);
+  color: var(--app-text);
+  background: var(--app-card);
+}
+
+body.application-page.app-dark main .processing-state {
+  border-color: var(--warning);
+  color: var(--app-text);
+  background: var(--app-raised);
+}
+
+body.application-page.app-dark main .stage-marker {
+  border-color: var(--app-muted);
+  background: var(--app-bg);
+}
+
+body.application-page.app-dark main .card-page-button {
+  color: var(--primary-container);
+}
+
+body.application-page.app-dark main .card-page-button:disabled {
+  color: var(--app-muted);
+}
+
+body.application-page.app-dark main .task-row strong {
+  color: var(--app-text);
+}
+
+body.application-page.app-dark main .task-tabs button {
+  border-color: transparent;
+  color: var(--app-muted);
+  background: transparent;
+}
+
+body.application-page.app-dark main .task-tabs button[aria-selected="true"] {
+  border-color: var(--app-border);
+  color: var(--app-text);
+  background: var(--app-raised);
+}
+
+body.application-page.app-dark main .uncertainty-card h3 {
+  color: var(--secondary);
+}
+
+body.application-page.app-dark main .uncertainty-card p {
+  color: var(--app-text);
+}
+
+body.application-page.app-dark main .lecture-formula-card strong {
+  color: var(--secondary);
+}
+
+/* Default horizontal padding for inputs at zero specificity,
+   so a page can add room for an icon without a fight */
+:where(body.application-page main) :where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+  select,
+  textarea
+) {
+  padding-inline: var(--space-3);
+}
+
+/* Browser-drawn clear button would sit on top of our own icons */
+body.application-page main input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* ---------- 12b. Floating Record button (phone, Today and Lectures only) ---------- */
+body a.app-fab-record {
+  position: fixed;
+  z-index: 29;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-5) 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  /* !important on purpose: global link colours used to override these */
+  color: var(--on-primary, #F9FAF7) !important;
+  background: var(--primary, #023727) !important;
+  box-shadow: none;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+body a.app-fab-record span {
+  color: inherit;
+}
+
+body a.app-fab-record:hover {
+  background: var(--primary-container, #1F4E3D) !important;
+}
+
+@media (min-width: 768px) {
+  body a.app-fab-record {
+    display: none;
+  }
+}
+
+/* ---------- 13. Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

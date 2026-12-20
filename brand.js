@@ -22,3 +22,64 @@ class KognitPodBrand extends HTMLElement {
 }
 
 customElements.define("kognitpod-brand", KognitPodBrand);
+
+function createGlobalNavLink(href, label, iconId, className) {
+  const link = document.createElement("a");
+  link.className = `global-nav-action ${className}`;
+  link.href = href;
+  link.setAttribute("aria-label", label);
+  if (className === "global-nav-search") link.title = label;
+
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.classList.add("global-nav-icon");
+  icon.setAttribute("viewBox", "0 0 24 24");
+  icon.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", `assets/app-icons.svg#${iconId}`);
+  icon.append(use);
+  link.append(icon);
+
+  if (className === "global-nav-subjects") {
+    const text = document.createElement("span");
+    text.textContent = label;
+    link.append(text);
+  }
+
+  return link;
+}
+
+function mountGlobalNavigation() {
+  const shell = document.querySelector("main.application-shell, main.welcome-page, main.consent-page");
+  if (!shell || shell.querySelector(":scope > .global-top-nav")) return;
+
+  const oldHeader = [...shell.querySelectorAll("header")]
+    .find((header) => header.querySelector("kognitpod-brand"));
+  let brand = oldHeader?.querySelector("kognitpod-brand") || document.createElement("kognitpod-brand");
+  const path = location.pathname.split("/").pop();
+  const home = !path || path === "index.html"
+    ? "./"
+    : ["consent.html", "pair-pendant.html"].includes(path)
+      ? "index.html"
+      : "today.html";
+  brand.setAttribute("href", home);
+
+  if (oldHeader) {
+    oldHeader.querySelectorAll('a[href="search.html"], a[href="subjects.html"]').forEach((link) => link.remove());
+    brand.remove();
+    if (!oldHeader.textContent.trim() && !oldHeader.querySelector("a, button, input")) oldHeader.remove();
+  }
+
+  const nav = document.createElement("header");
+  nav.className = "global-top-nav";
+  nav.setAttribute("aria-label", "Global navigation");
+  nav.append(
+    brand,
+    createGlobalNavLink("search.html", "Search", "search", "global-nav-search"),
+    createGlobalNavLink("subjects.html", "Subjects", "subjects", "global-nav-subjects")
+  );
+  shell.insertBefore(nav, shell.firstChild);
+
+  document.querySelectorAll('.app-desktop-sidebar a[href="subjects.html"]').forEach((link) => link.remove());
+}
+
+mountGlobalNavigation();

@@ -1,0 +1,151 @@
+/* ==========================================================================
+   KognitPod: readability.css
+   Larger, more readable text on the Tasks and Settings & Privacy pages.
+   Only font sizes and line heights change. Layout, colours and structure stay.
+   Load LAST, after every other stylesheet, in tasks.html and settings.html.
+
+   Scope: Tasks = a page containing .task-tabs.
+          Settings = a page containing .settings-main or .settings-shell.
+   The sidebar and bottom bar are excluded (main > :not(kognitpod-bottom-nav))
+   because they are shared with every other page.
+
+   Settings uses !important on font sizes ON PURPOSE: the Settings page's own
+   rules were not available to inspect, and they set very small sizes. Once the
+   page's CSS is known these can be turned into normal rules.
+   ========================================================================== */
+
+/* ======================= TASKS ======================= */
+/* Scale: 38 title | 24 section | 18-20 card title | 16 body | 15 labels | 14 meta */
+
+body:has(.task-tabs) main > :not(kognitpod-bottom-nav) :is(h1, .app-heading) {
+  font-size: clamp(30px, 5vw, 38px);
+  line-height: 1.12;
+}
+
+body:has(.task-tabs) main > :not(kognitpod-bottom-nav) h2 {
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+body:has(.task-tabs) main > :not(kognitpod-bottom-nav) :is(.app-card, [class*="card"]) h2 {
+  font-size: 20px;
+}
+
+body:has(.task-tabs) main > :not(kognitpod-bottom-nav) h3 {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+body:has(.task-tabs) main > :not(kognitpod-bottom-nav) :is(p, li, dd, dt, td, th) {
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+body:has(.task-tabs) main > :not(kognitpod-bottom-nav) :is(.app-description, .batch2-note, [class*="note"], [class*="hint"], [class*="description"]) {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+body:has(.task-tabs) main > :not(kognitpod-bottom-nav) :is(small, time, figcaption, [class*="meta"], [class*="sample-label"]) {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+body:has(.task-tabs) main > :not(kognitpod-bottom-nav) :is(label, legend, .app-section-label) {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+body:has(.task-tabs) main > :not(kognitpod-bottom-nav) :is(input, select, textarea, option, summary) {
+  font-size: 16px;
+}
+
+body:has(.task-tabs) main > :not(kognitpod-bottom-nav) :is(.task-row, .task-copy, .task-page-card) strong {
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+body:has(.task-tabs) main > :not(kognitpod-bottom-nav) :is(.task-row, .task-copy, .task-page-card) :is(span, small) {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+body:has(.task-tabs) main > :not(kognitpod-bottom-nav) .task-empty-state {
+  font-size: 16px;
+}
+
+/* ================= SETTINGS & PRIVACY ================= */
+/* Scale: 40 title | 24 section | 19-20 card title | 16 body, labels, options, controls | 15 meta */
+
+body:is(:has(.settings-main), :has(.settings-shell)) main > :not(kognitpod-bottom-nav) :is(h1, .app-heading) {
+  font-size: clamp(32px, 5vw, 40px) !important;
+  line-height: 1.12 !important;
+}
+
+/* Section headings */
+body:is(:has(.settings-main), :has(.settings-shell)) main > :not(kognitpod-bottom-nav) h2 {
+  font-size: 24px !important;
+  line-height: 1.25 !important;
+}
+
+/* Card titles */
+body:is(:has(.settings-main), :has(.settings-shell)) main > :not(kognitpod-bottom-nav) :is(.app-card, [class*="card"]) :is(h2, h3) {
+  font-size: 19px !important;
+  line-height: 1.3 !important;
+}
+
+body:is(:has(.settings-main), :has(.settings-shell)) main > :not(kognitpod-bottom-nav) h3 {
+  font-size: 19px !important;
+  line-height: 1.3 !important;
+}
+
+/* Descriptions and body text */
+body:is(:has(.settings-main), :has(.settings-shell)) main > :not(kognitpod-bottom-nav) :is(p, li, dd, dt, td, th, .app-description, .batch2-note, [class*="note"], [class*="hint"], [class*="description"]) {
+  font-size: 16px !important;
+  line-height: 1.55 !important;
+}
+
+/* Small secondary text: last seen, battery, helper lines */
+body:is(:has(.settings-main), :has(.settings-shell)) main > :not(kognitpod-bottom-nav) :is(small, time, figcaption, [class*="meta"], .preference-card span) {
+  font-size: 15px !important;
+  line-height: 1.45 !important;
+}
+
+/* Labels and settings options */
+body:is(:has(.settings-main), :has(.settings-shell)) main > :not(kognitpod-bottom-nav) :is(label, legend, .app-section-label, .theme-choice, .connected-link, summary) {
+  font-size: 16px !important;
+  line-height: 1.4 !important;
+}
+
+body:is(:has(.settings-main), :has(.settings-shell)) main > :not(kognitpod-bottom-nav) :is(label, legend, .app-section-label) {
+  font-weight: 600;
+}
+
+/* Form controls and the text on buttons */
+body:is(:has(.settings-main), :has(.settings-shell)) main > :not(kognitpod-bottom-nav) :is(input, select, textarea, option) {
+  font-size: 16px !important;
+}
+
+body:is(:has(.settings-main), :has(.settings-shell)) main > :not(kognitpod-bottom-nav) :is(button:not(.app-icon-button):not(.batch2-icon-button), a.app-button, a.batch2-button) {
+  font-size: 16px !important;
+}
+
+/* ================= SMALL PHONES ================= */
+@media (max-width: 380px) {
+  body:has(.task-tabs) main > :not(kognitpod-bottom-nav) :is(h1, .app-heading) {
+    font-size: 28px;
+  }
+
+  body:has(.task-tabs) main > :not(kognitpod-bottom-nav) h2 {
+    font-size: 22px;
+  }
+
+  body:is(:has(.settings-main), :has(.settings-shell)) main > :not(kognitpod-bottom-nav) :is(h1, .app-heading) {
+    font-size: 30px !important;
+  }
+
+  body:is(:has(.settings-main), :has(.settings-shell)) main > :not(kognitpod-bottom-nav) h2 {
+    font-size: 22px !important;
+  }
+}

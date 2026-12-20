@@ -86,7 +86,7 @@ function renderTodayTasks() {
     const title = document.createElement("strong");
     title.textContent = task.title;
     const meta = document.createElement("small");
-    meta.textContent = `${task.course} · ${task.dueLabel} · sample`;
+    meta.textContent = `${task.course} · ${task.dueLabel}`;
     copy.append(title, meta);
     row.append(checkbox, visual, copy);
     checkbox.addEventListener("change", () => {
@@ -102,6 +102,41 @@ function renderTodayTasks() {
 
 renderTodayTasks();
 renderNextClass();
+
+function renderStudyBlocks() {
+  const container = document.querySelector("#today-study-blocks");
+  if (!container) return;
+  let blocks = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem("kognitpod-study-plan-v1") || "null");
+    blocks = Array.isArray(stored?.blocks) ? stored.blocks : [];
+  } catch {}
+  const todayName = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date().getDay()];
+  const todayBlocks = blocks.filter((block) => block.day === todayName && ["planned", "moved"].includes(block.status));
+  if (!todayBlocks.length) {
+    const empty = document.createElement("p");
+    empty.className = "task-list-empty";
+    empty.textContent = "No study blocks planned for today.";
+    container.replaceChildren(empty);
+    return;
+  }
+  container.replaceChildren(...todayBlocks.map((block) => {
+    const row = document.createElement("div");
+    row.className = "tomorrow-row";
+    const mark = document.createElement("span");
+    mark.className = "tomorrow-mark";
+    mark.setAttribute("aria-hidden", "true");
+    const copy = document.createElement("p");
+    const title = document.createElement("strong");
+    title.textContent = block.subject || "Study";
+    const details = document.createElement("small");
+    details.textContent = `${block.start}–${block.end}${block.owner === "yours" ? " · Yours" : " · Personal study block"}`;
+    copy.append(title, details);
+    row.append(mark, copy);
+    return row;
+  }));
+}
+renderStudyBlocks();
 
 function updateOfflineBanner() {
   offlineBanner.hidden = navigator.onLine;

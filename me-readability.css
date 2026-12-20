@@ -1,0 +1,53 @@
+/* me-readability.css (v2) - Me / Settings screen
+   1) Add class "me-readable" to the <body> of settings.html
+   2) Link this file LAST in <head>:  <link rel="stylesheet" href="me-readability.css?v=2">
+   Scales every piece of text on the page, so the smallest text (about 12-13px) becomes 16px or more
+   and headings, sub headers and body text keep their order. */
+
+body.me-readable {
+  --me-zoom: 1.3;   /* raise (1.35) if any text is still under 16px; lower (1.25) if too big */
+}
+
+/* Everything in the shell except the sidebar */
+body.me-readable .application-shell > :not(kognitpod-bottom-nav) {
+  zoom: var(--me-zoom);
+}
+/* Keep the logo at its normal size */
+body.me-readable .application-shell > .app-header kognitpod-brand {
+  zoom: calc(1 / var(--me-zoom));
+}
+
+/* Text floor for form controls */
+body.me-readable select,
+body.me-readable input,
+body.me-readable textarea,
+body.me-readable button { font-size: max(16px, 1em); }
+
+/* Pair + Import buttons: side by side, equal width */
+body.me-readable :has(> [href*="pair" i]):has(> [href*="import" i]),
+body.me-readable :has(> [id*="pair" i]):has(> [id*="import" i]),
+body.me-readable :has(> [class*="pair" i]):has(> [class*="import" i]) {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  align-items: stretch;
+}
+body.me-readable [href*="pair" i], body.me-readable [href*="import" i],
+body.me-readable [id*="pair" i],   body.me-readable [id*="import" i] {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 52px; padding: 12px 16px; margin: 0;
+  position: static; float: none; transform: none;
+  white-space: normal; text-align: center; box-sizing: border-box;
+}
+@media (max-width: 420px) {
+  body.me-readable :has(> [href*="pair" i]):has(> [href*="import" i]) { grid-template-columns: 1fr; }
+}
+
+/* Back to Tasks (kept from the earlier version) */
+.back-to-tasks {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 48px; padding: 10px 16px; margin: 0 0 12px;
+  font-size: 17px; font-weight: 600; text-decoration: none;
+  border-radius: 12px; border: 1px solid currentColor;
+}

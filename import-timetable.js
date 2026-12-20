@@ -30,6 +30,17 @@ const manualFormFeedback = document.querySelector("#manual-form-feedback");
 const manualSubmit = document.querySelector("#manual-submit");
 const cancelEditButton = document.querySelector("#cancel-edit-class");
 const savedTimetable = loadLocalTimetable();
+const replaceTimetable = document.querySelector("#replace-timetable");
+const replaceTimetableWrap = document.querySelector("#replace-timetable-wrap");
+const isReimport = Boolean(savedTimetable) || new URLSearchParams(location.search).has("reimport");
+
+if (replaceTimetableWrap) replaceTimetableWrap.hidden = !isReimport;
+if (replaceTimetable) replaceTimetable.checked = isReimport;
+if (isReimport) {
+  document.querySelector(".timetable-header .app-back").remove();
+  document.querySelector(".timetable-header .app-progress").remove();
+  document.querySelector(".timetable-step-label").remove();
+}
 
 const state = {
   classes: savedTimetable?.classes.map((entry, index) => ({ ...entry, id: `saved-${index}` })) || [],
@@ -38,7 +49,7 @@ const state = {
   editingId: null,
   isParsing: false,
   isSaving: false,
-  saved: Boolean(savedTimetable),
+  saved: false,
   calendarFileName: savedTimetable?.classes.some((entry) => entry.source === "calendar") ? "Saved calendar entries" : "",
   photoUrl: null
 };
@@ -269,9 +280,7 @@ function updateSaveButton() {
   saveButton.disabled = state.classes.length === 0 || state.isParsing || state.isSaving || Boolean(findScheduleOverlap(state.classes));
   saveButton.textContent = state.isSaving
     ? "Saving locally…"
-    : state.saved
-      ? "Continue to Today"
-      : "Save timetable";
+    : isReimport ? "Save changes" : "Save timetable";
 }
 
 function clearManualForm() {
@@ -363,7 +372,7 @@ classForm.addEventListener("submit", (event) => {
 
   if (state.editingId) {
     state.classes = state.classes.map((existing) => existing.id === state.editingId
-      ? { ...existing, ...entry, days: [entry.day] }
+      ? { ...existing, ...entry, days: [...new Set([entry.day, ...existing.days.slice(1)])] }
       : existing);
   } else {
     state.classes.push({ id: state.nextId++, ...entry, days: [entry.day] });
@@ -411,7 +420,11 @@ calendarFileInput.addEventListener("change", async () => {
 
   try {
     const parsed = parseCalendarText(await file.text());
-    state.classes = [...state.classes.filter((entry) => entry.source !== "calendar"), ...parsed.classes];
+    if (replaceTimetable?.checked) {
+      state.classes = parsed.classes;
+    } else {
+      state.classes = [...state.classes.filter((entry) => entry.source !== "calendar"), ...parsed.classes];
+    }
     state.calendarFileName = file.name;
     state.saved = false;
     state.showReview = true;
@@ -512,10 +525,6 @@ removePhotoButton.addEventListener("click", () => {
 
 saveButton.addEventListener("click", () => {
   if (state.isSaving) return;
-  if (state.saved) {
-    window.location.assign("./today.html?timetable=local");
-    return;
-  }
   if (!state.classes.length || state.isParsing || findScheduleOverlap(state.classes)) {
     setStatus(saveFeedback, "Add valid classes and resolve any overlapping times before continuing.", "error");
     return;
@@ -533,9 +542,7 @@ saveButton.addEventListener("click", () => {
     return;
   }
 
-  state.saved = true;
-  setStatus(saveFeedback, "Timetable saved on this device only. It is not synced to your account.", "success");
-  updateSaveButton();
+  window.location.assign("./calendar.html");
 });
 
 function updateOfflineNotice() {

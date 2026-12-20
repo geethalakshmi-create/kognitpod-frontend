@@ -1,28 +1,84 @@
 const filterButtons = document.querySelectorAll("[data-course-filter]");
 const lectureCards = [...document.querySelectorAll(".lecture-card")];
-const searchButton = document.querySelector("#toggle-search");
+const dayGroups = [...document.querySelectorAll(".lecture-day-group")];
 const searchInput = document.querySelector("#lecture-search");
-const dateFilter = document.querySelector("#lecture-date-filter");
+const dateButton = document.querySelector("#lecture-date-button");
+const dateValue = document.querySelector("#lecture-date-value");
 const clearFiltersButton = document.querySelector("#clear-lecture-filters");
+const emptyClearButton = document.querySelector("#empty-clear-filters");
 const emptyMessage = document.querySelector("#empty-lectures");
-const recordButton = document.querySelector("#record-button");
 
 let activeCourse = "all";
+let activeDate = null; // ISO string such as "2026-12-15", or null for all dates
+
+const dateLabelFormat = new Intl.DateTimeFormat("en-US", {
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  year: "numeric"
+});
+
+function updateDateLabel() {
+  if (!activeDate) {
+    dateValue.textContent = "All dates";
+    return;
+  }
+  const [year, month, day] = activeDate.split("-").map(Number);
+  dateValue.textContent = dateLabelFormat.format(new Date(year, month - 1, day));
+}
 
 function filterLectures() {
   const query = searchInput.value.trim().toLowerCase();
-  const activeDate = dateFilter.value;
   let visibleCount = 0;
 
   for (const card of lectureCards) {
     const matchesCourse = activeCourse === "all" || card.dataset.course === activeCourse;
-    const matchesDate = activeDate === "all" || card.dataset.date === activeDate;
+    const matchesDate = !activeDate || card.dataset.iso === activeDate;
     const matchesQuery = !query || card.dataset.search.includes(query);
     card.hidden = !(matchesCourse && matchesDate && matchesQuery);
     if (!card.hidden) visibleCount += 1;
   }
 
+  // Hide a day heading when none of its lectures are showing
+  for (const group of dayGroups) {
+    group.hidden = !group.querySelector(".lecture-card:not([hidden])");
+  }
+
   emptyMessage.classList.toggle("visible", visibleCount === 0);
+}
+
+function clearFilters() {
+  activeCourse = "all";
+  activeDate = null;
+  searchInput.value = "";
+  filterButtons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.courseFilter === "all"));
+  });
+  updateDateLabel();
+  filterLectures();
+}
+
+function openDatePicker() {
+  if (!window.KognitPodDatePicker) return;
+
+  const lectureDates = lectureCards.map((card) => card.dataset.iso).filter(Boolean).sort();
+
+  dateButton.setAttribute("aria-expanded", "true");
+  window.KognitPodDatePicker.open({
+    value: activeDate,
+    viewDate: lectureDates[lectureDates.length - 1], // open on the month of the latest lecture
+    marked: lectureDates,
+    markedLabel: "has lectures",
+    returnFocus: dateButton,
+    onConfirm(iso) {
+      activeDate = iso;
+      updateDateLabel();
+      filterLectures();
+    },
+    onClose() {
+      dateButton.setAttribute("aria-expanded", "false");
+    }
+  });
 }
 
 filterButtons.forEach((button) => {
@@ -35,34 +91,12 @@ filterButtons.forEach((button) => {
   });
 });
 
-searchButton.addEventListener("click", () => {
-  const isExpanded = searchButton.getAttribute("aria-expanded") === "true";
-  searchButton.setAttribute("aria-expanded", String(!isExpanded));
-  searchInput.hidden = isExpanded;
-
-  if (isExpanded) {
-    searchInput.value = "";
-    filterLectures();
-  } else {
-    searchInput.focus();
-  }
-});
-
 searchInput.addEventListener("input", filterLectures);
-dateFilter.addEventListener("change", filterLectures);
+dateButton.addEventListener("click", openDatePicker);
+clearFiltersButton.addEventListener("click", clearFilters);
+emptyClearButton.addEventListener("click", clearFilters);
 
-clearFiltersButton.addEventListener("click", () => {
-  activeCourse = "all";
-  dateFilter.value = "all";
-  searchInput.value = "";
-  searchInput.hidden = true;
-  searchButton.setAttribute("aria-expanded", "false");
-  filterButtons.forEach((button) => {
-    button.setAttribute("aria-pressed", String(button.dataset.courseFilter === "all"));
-  });
-  filterLectures();
-});
-
-recordButton.addEventListener("click", () => {
-  window.location.assign("./record-processing.html");
-});
+// Recording starts from the floating Record button (phone) or the sidebar button (desktop),
+// both added by app-navigation.js, so this page has no Record button of its own.
+updateDateLabel();
+filterLectures();

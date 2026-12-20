@@ -9,20 +9,31 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:wght@400;500;600&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="application.css?v=6" />
-    <link rel="stylesheet" href="lecture-detail.css?v=10" />
+    <link rel="stylesheet" href="application.css?v=8" />
+    <link rel="stylesheet" href="lecture-detail.css?v=15" />
     <script src="brand.js" defer></script>
+    <script src="app-navigation.js?v=3" defer></script>
     <script src="app-theme.js?v=2" defer></script>
     <script src="lecture-detail.js?v=4" defer></script>
   </head>
-  <body class="application-page app-light">
+  <body class="application-page app-light lecture-detail-page">
     <main class="application-shell lecture-detail-shell">
       <header class="lecture-detail-header">
+        <a class="lecture-mobile-brand" href="today.html" aria-label="KognitPod home">
+          <img src="assets/kognitpod-mark.svg" width="26" height="26" alt="" />
+          <span>KognitPod</span>
+        </a>
         <a class="app-icon-button lecture-back" id="lecture-back" href="lectures.html" aria-label="Back to Lectures">
           <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#chevron-right" transform="rotate(180 12 12)" /></svg>
         </a>
         <kognitpod-brand href="today.html"></kognitpod-brand>
-        <button class="share-lecture-button" id="share-lecture" type="button" aria-haspopup="dialog" aria-controls="lecture-share-sheet" aria-expanded="false">
+        <div class="lecture-mobile-actions" aria-label="Lecture header actions">
+          <a class="lecture-mobile-search" href="search.html?v=header" aria-label="Search">
+            <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#search" /></svg>
+          </a>
+          <a class="lecture-mobile-subjects" href="subjects.html?v=header">Subjects</a>
+        </div>
+        <button class="share-lecture-button" id="share-lecture" type="button" aria-label="Share lecture" aria-haspopup="dialog" aria-controls="lecture-share-sheet" aria-expanded="false">
           <svg class="app-icon app-icon-small" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 13v7h14v-7" /></svg>
           <span>Share</span>
         </button>
@@ -35,13 +46,16 @@
         </div>
         <p class="lecture-course-line" id="lecture-course-line">CHEM 241 · Organic Chemistry</p>
         <p class="lecture-meta-line" id="lecture-meta-line">Sample lecture · Date and duration unavailable</p>
+        <p class="lecture-meta-line" id="lecture-teacher-line">Teacher unavailable · sample lecture</p>
+        <p class="lecture-meta-line" id="lecture-language-line">Notes language unavailable</p>
+        <button class="batch2-button secondary" id="rewrite-notes-language" type="button" hidden>Rewrite in my language</button>
       </section>
 
       <nav class="lecture-detail-tabs" aria-label="Lecture sections">
         <a href="#overview" aria-current="location">Overview</a>
+        <a href="#marked-moments">Moments</a>
         <a href="#concepts">Concepts</a>
         <a href="#board-capture">Board</a>
-        <a href="#marked-moments">Moments</a>
         <a href="#transcript">Transcript</a>
       </nav>
 
@@ -139,6 +153,10 @@
           <p>Transcription is not configured, so no lecture transcript is available. Sample text is not shown as recorded speech.</p>
           <label for="transcript-search">Search transcript</label>
           <input id="transcript-search" type="search" placeholder="Transcript unavailable" disabled />
+          <div class="lecture-audio-controls" id="lecture-audio-controls" hidden>
+            <button type="button" class="app-icon-button" aria-label="Play lecture audio" disabled>▶</button>
+            <span>Audio playback unavailable · no retained audio is linked</span>
+          </div>
         </details>
       </section>
 

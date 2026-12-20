@@ -1,7 +1,14 @@
+/* ==========================================================================
+   KognitPod: record-processing.css  (Record screen)
+   Depends on: styles.css (tokens), application.css (--app-* tokens, shell width)
+   Type scale: 12-13 meta | 14 secondary | 15-16 body | 48 timer
+   ========================================================================== */
+
 .record-shell {
-  padding-top: 14px;
+  padding-top: var(--space-3);
 }
 
+/* ---------- Header ---------- */
 .record-header {
   display: grid;
   min-height: 44px;
@@ -16,41 +23,42 @@
 }
 
 .record-header-title {
-  color: var(--outline);
-  font-size: 10px;
+  color: var(--app-muted);
+  font-size: 15px;
   font-weight: 600;
 }
 
 .record-header-space {
-  width: 30px;
+  width: 44px;
   height: 1px;
 }
 
 .record-preview-note {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--secondary);
-  font-size: 9px;
-  line-height: 1.2;
+  font-size: 13px;
+  line-height: 1.3;
   text-align: center;
 }
 
+/* ---------- Progress steps ---------- */
 .record-status-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  margin: 10px 0 9px;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-4);
   padding: 0;
   list-style: none;
 }
 
 .record-status-steps li {
   min-width: 0;
-  padding: 6px 3px;
-  border-radius: 12px;
-  color: var(--outline);
-  background: var(--surface-container);
-  font-size: 9px;
-  line-height: 1;
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-pill);
+  color: var(--app-muted);
+  background: var(--app-raised);
+  font-size: 13px;
+  line-height: 1.2;
   text-align: center;
   white-space: nowrap;
 }
@@ -58,132 +66,125 @@
 .record-status-steps .is-current {
   color: var(--surface);
   background: var(--primary-container);
-}
-
-.record-status-steps .is-failed {
-  color: var(--error);
-}
-
-.record-course-label {
-  margin-bottom: 4px;
-  color: var(--primary);
-  font-size: 9px;
   font-weight: 600;
 }
 
-.record-course-select {
+.record-status-steps .is-failed {
+  color: var(--error-text);
+}
+
+/* ---------- Subject and title ---------- */
+.record-course-label {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--app-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.record-course-select,
+.record-title-input {
   width: 100%;
-  min-height: 44px;
-  padding: 0 8px;
-  border: 1px solid var(--outline-soft);
-  border-radius: 5px;
-  color: var(--primary);
-  background: var(--app-card, #fff);
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-2);
+  color: var(--app-text);
+  background: var(--app-card);
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 16px;
+}
+
+.record-title-input::placeholder {
+  color: var(--app-muted);
+  opacity: 0.8;
+}
+
+.record-title-label {
+  display: block;
+  margin-top: var(--space-3);
 }
 
 .record-subject-note {
-  min-height: 12px;
-  margin: 4px 0 0;
-  color: var(--outline);
-  font-size: 9px;
-  line-height: 1.25;
+  min-height: 16px;
+  margin: var(--space-1) 0 0;
+  color: var(--app-muted);
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 .record-subject-note[data-state="error"] {
-  color: var(--error);
+  color: var(--error-text);
 }
 
 .record-subject-note[data-state="success"] {
   color: var(--success);
 }
 
-.record-title-label {
-  display: block;
-  margin-top: 8px;
-}
-
-.record-title-input {
-  width: 100%;
-  min-height: 44px;
-  padding: 0 8px;
-  border: 1px solid var(--outline-soft);
-  border-radius: 5px;
-  color: var(--primary);
-  background: var(--app-card, #fff);
-  font-family: var(--font-body);
-  font-size: 11px;
-}
-
-.record-title-input::placeholder {
-  color: var(--outline);
-  opacity: 0.75;
-}
-
+/* ---------- Source switch ---------- */
 .record-source-switch {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 3px;
-  margin-top: 6px;
-  padding: 3px;
-  border: 1px solid var(--outline-soft);
-  border-radius: 6px;
-  background: var(--surface-container);
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+  padding: var(--space-1);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-3);
+  background: var(--app-raised);
 }
 
 .record-source {
   display: flex;
-  min-height: 44px;
   align-items: center;
   justify-content: center;
-  padding: 3px 4px;
+  padding: 0 var(--space-2);
   border: 1px solid transparent;
-  border-radius: 4px;
-  color: var(--outline);
+  border-radius: var(--radius-2);
+  color: var(--app-muted);
   background: transparent;
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .record-source.is-selected {
-  border-color: var(--outline-soft);
-  color: var(--primary);
-  background: var(--app-card, #fff);
+  border-color: var(--app-border);
+  color: var(--app-text);
+  background: var(--app-card);
 }
 
 .record-source-note {
-  min-height: 11px;
-  margin: 3px 0 0;
-  color: var(--outline);
-  font-size: 8px;
-  line-height: 1.3;
+  min-height: 16px;
+  margin: var(--space-2) 0 0;
+  color: var(--app-muted);
+  font-size: 13px;
+  line-height: 1.4;
   text-align: center;
 }
 
 .record-source-note[data-state="error"] {
-  color: var(--error);
+  color: var(--error-text);
 }
 
 .record-source-note[data-state="success"] {
   color: var(--success);
 }
 
+/* ---------- Status and privacy ---------- */
 .recording-status-pill {
   display: flex;
   width: fit-content;
   max-width: 100%;
   align-items: center;
-  gap: 5px;
-  margin: 8px auto 0;
-  padding: 4px 7px;
-  border: 1px solid var(--outline-soft);
-  border-radius: 12px;
-  color: var(--primary-container);
-  background: var(--app-card, #fff);
-  font-size: 8px;
+  gap: var(--space-2);
+  margin: var(--space-4) auto 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-pill);
+  color: var(--app-text);
+  background: var(--app-card);
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -200,282 +201,15 @@
 
 .recording-status-pill[data-state="error"] {
   border-color: var(--error);
-  color: var(--error);
+  color: var(--error-text);
 }
 
 .status-dot {
-  width: 5px;
-  height: 5px;
+  width: 8px;
+  height: 8px;
   flex: none;
   border-radius: 50%;
   background: var(--success);
-}
-
-.record-privacy-note {
-  margin: 3px 0 0;
-  color: var(--outline);
-  font-size: 8px;
-  line-height: 1.2;
-  text-align: center;
-}
-
-.record-timer-section {
-  margin-top: 7px;
-  text-align: center;
-}
-
-.record-timer {
-  margin: 0;
-  color: var(--primary);
-  font-family: var(--font-mono);
-  font-size: 30px;
-  font-weight: 500;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.record-timer-note {
-  margin: 2px 0 0;
-  color: var(--outline);
-  font-size: 8px;
-  line-height: 1.2;
-}
-
-.audio-level-meter {
-  display: grid;
-  width: 132px;
-  height: 12px;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  align-items: center;
-  gap: 3px;
-  margin: 7px auto 0;
-}
-
-.audio-level-meter span {
-  height: 4px;
-  border-radius: 3px;
-  background: var(--surface-container);
-}
-
-.audio-level-meter span.is-active {
-  background: var(--success);
-}
-
-.marked-moments {
-  margin-top: 10px;
-  padding: 8px 9px 7px;
-  border-radius: 7px;
-  background: var(--app-raised, #F3F5F2);
-}
-
-.marked-moments h2 {
-  margin: 0 0 5px;
-  color: var(--primary);
-  font-size: 9px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.moment-list {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.moment-list li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 8px;
-  color: var(--primary-container);
-  font-size: 9px;
-  line-height: 1.2;
-}
-
-.moment-list time {
-  color: var(--outline);
-  font-family: var(--font-mono);
-  font-size: 8px;
-  white-space: nowrap;
-}
-
-.moment-preview-note {
-  margin: 5px 0 0;
-  color: var(--outline);
-  font-size: 8px;
-  line-height: 1.2;
-}
-
-.record-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px;
-  margin-top: 8px;
-}
-
-.record-secondary-button,
-.record-doubt-button {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 4px 6px;
-  border: 1px solid var(--outline-soft);
-  border-radius: 16px;
-  color: var(--primary);
-  background: #fff;
-  font-family: var(--font-body);
-  font-size: 9px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.record-doubt-button {
-  border-color: var(--secondary-container);
-  color: var(--secondary);
-  background: var(--secondary-container);
-}
-
-.record-secondary-button .app-icon,
-.record-doubt-button .app-icon {
-  width: 12px;
-  height: 12px;
-}
-
-.record-action-feedback {
-  min-height: 10px;
-  margin: 3px 0 0;
-  color: var(--primary-container);
-  font-size: 8px;
-  line-height: 1.2;
-  text-align: center;
-}
-
-.record-action-feedback:empty {
-  display: none;
-}
-
-.record-control-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 6px;
-  margin-top: auto;
-  margin-bottom: 10px;
-}
-
-.record-control-row > [hidden] {
-  display: none;
-}
-
-.start-recording-button,
-.end-recording-button {
-  width: 100%;
-  min-height: 44px;
-  margin: 0;
-  border-radius: 6px;
-  font-size: 11px;
-}
-
-.start-recording-button:disabled,
-.end-recording-button:disabled {
-  border-color: var(--surface-container);
-  color: var(--outline);
-  background: var(--surface-container);
-  cursor: not-allowed;
-  opacity: 1;
-}
-
-.record-summary {
-  display: grid;
-  gap: 8px;
-  margin: 8px 0 12px;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--app-card, #fff);
-}
-
-.record-summary[hidden] {
-  display: none;
-}
-
-.record-summary h2,
-.record-summary h3 {
-  margin: 0;
-  color: var(--app-text, var(--primary));
-}
-
-.record-summary h2 {
-  font-family: var(--font-display);
-  font-size: 18px;
-}
-
-.record-summary h3 {
-  font-size: 11px;
-}
-
-.record-summary p {
-  margin: 0;
-  color: var(--app-muted, var(--outline));
-  font-size: 10px;
-  line-height: 1.35;
-}
-
-.record-summary audio {
-  width: 100%;
-  min-height: 44px;
-}
-
-.record-summary-markers ul {
-  display: grid;
-  gap: 5px;
-  margin: 6px 0 0;
-  padding: 0;
-  list-style: none;
-  color: var(--app-text, var(--primary));
-  font-size: 10px;
-}
-
-.continue-processing-button {
-  width: 100%;
-  min-height: 44px;
-}
-
-@media (min-width: 768px) {
-  .record-shell {
-    max-width: 620px;
-  }
-
-  .record-timer-section {
-    margin-top: 14px;
-  }
-
-  .marked-moments {
-    max-width: 520px;
-    width: 100%;
-    margin-right: auto;
-    margin-left: auto;
-  }
-
-  .record-actions,
-  .record-control-row,
-  .record-summary {
-    max-width: 520px;
-    width: 100%;
-    margin-right: auto;
-    margin-left: auto;
-  }
-}
-
-.record-processing-link {
-  display: block;
-  margin: 0 0 12px;
-  color: var(--primary-container);
-  font-size: 11px;
-  font-weight: 600;
-  text-align: center;
 }
 
 .recording-status-pill .status-dot[data-state="paused"] {
@@ -486,26 +220,295 @@
   background: var(--error);
 }
 
-@media (max-width: 360px) {
-  .record-timer {
-    font-size: 27px;
+.record-privacy-note {
+  max-width: 44ch;
+  margin: var(--space-2) auto 0;
+  color: var(--app-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* ---------- Timer and level meter ---------- */
+.record-timer-section {
+  margin-top: var(--space-5);
+  text-align: center;
+}
+
+.record-timer {
+  margin: 0;
+  color: var(--app-text);
+  font-family: var(--font-body);
+  font-size: 48px;
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.record-timer-note {
+  margin: var(--space-1) 0 0;
+  color: var(--app-muted);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.audio-level-meter {
+  display: grid;
+  width: 180px;
+  height: 16px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  margin: var(--space-4) auto 0;
+}
+
+.audio-level-meter span {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--app-raised);
+}
+
+.audio-level-meter span.is-active {
+  background: var(--success);
+}
+
+/* ---------- Marked moments ---------- */
+.marked-moments {
+  margin-top: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-3);
+  background: var(--app-raised);
+}
+
+.marked-moments h2 {
+  margin: 0 0 var(--space-2);
+  color: var(--app-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.moment-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.moment-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-3);
+  color: var(--app-text);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.moment-list time {
+  color: var(--app-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.moment-preview-note {
+  margin: var(--space-2) 0 0;
+  color: var(--app-muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* ---------- Mark this / Doubt ---------- */
+.record-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.record-secondary-button,
+.record-doubt-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-pill);
+  color: var(--app-text);
+  background: var(--app-card);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.record-doubt-button {
+  border-color: var(--secondary-container);
+  color: #6B3A0E;
+  background: var(--secondary-container);
+}
+
+.record-secondary-button .app-icon,
+.record-doubt-button .app-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.record-action-feedback {
+  min-height: 16px;
+  margin: var(--space-2) 0 0;
+  color: var(--primary-container);
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.record-action-feedback:empty {
+  display: none;
+}
+
+/* ---------- Start / End: the main actions, so they get the most size ---------- */
+.record-control-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-top: auto;
+  margin-bottom: var(--space-4);
+  padding-top: var(--space-5);
+}
+
+.record-control-row > [hidden] {
+  display: none;
+}
+
+.start-recording-button,
+.end-recording-button {
+  width: 100%;
+  height: 52px;
+  margin: 0;
+  border-radius: var(--radius-3);
+  font-size: 16px;
+}
+
+.start-recording-button:disabled,
+.end-recording-button:disabled {
+  border-color: var(--app-raised);
+  color: var(--app-muted);
+  background: var(--app-raised);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+/* ---------- Summary after stopping ---------- */
+.record-summary {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-3);
+  background: var(--app-card);
+}
+
+.record-summary[hidden] {
+  display: none;
+}
+
+.record-summary h2,
+.record-summary h3 {
+  margin: 0;
+  color: var(--app-text);
+}
+
+.record-summary h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+
+.record-summary h3 {
+  font-size: 15px;
+}
+
+.record-summary p {
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.record-summary audio {
+  width: 100%;
+  min-height: 44px;
+}
+
+.record-summary-markers ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--app-text);
+  font-size: 15px;
+}
+
+.continue-processing-button {
+  width: 100%;
+  min-height: 44px;
+}
+
+.record-processing-link {
+  display: block;
+  margin: 0 0 var(--space-3);
+  color: var(--primary-container);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ---------- Responsive ---------- */
+/* Desktop: width comes from application.css (--content-max: 620px).
+   Keep the working controls to a comfortable column inside it. */
+@media (min-width: 768px) {
+  .record-timer-section {
+    margin-top: var(--space-6);
   }
 
-  .record-status-steps li {
-    font-size: 8px;
+  .marked-moments,
+  .record-actions,
+  .record-control-row,
+  .record-summary {
+    width: 100%;
+    max-width: 520px;
+    margin-right: auto;
+    margin-left: auto;
   }
 }
 
+@media (max-width: 360px) {
+  .record-timer {
+    font-size: 42px;
+  }
+
+  .record-status-steps li {
+    font-size: 12px;
+  }
+}
+
+/* Short screens: tighten vertical space only */
 @media (max-height: 700px) {
   .record-timer-section {
-    margin-top: 4px;
+    margin-top: var(--space-3);
   }
 
   .record-timer {
-    font-size: 26px;
+    font-size: 40px;
   }
 
   .marked-moments {
-    margin-top: 6px;
+    margin-top: var(--space-3);
   }
 }

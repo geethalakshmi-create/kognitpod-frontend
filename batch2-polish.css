@@ -1,0 +1,545 @@
+/* ==========================================================================
+   KognitPod: batch2-polish.css
+   Covers: Calendar, Insights, Mock Test Review, Search, Subject, Subjects
+   Load AFTER batch2.css on those pages. Rules are prefixed with .batch2-shell
+   so they win over batch2.css without !important.
+   Depends on: styles.css (tokens), application.css (--app-* tokens)
+   Type scale: 13 meta | 14-15 secondary | 16 body | 20 card title | 28-32 numbers
+   ========================================================================== */
+
+/* ---------- Text ---------- */
+.batch2-shell .batch2-note {
+  max-width: 65ch;
+  margin: var(--space-2) 0 0;
+  color: var(--app-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.batch2-shell .batch2-label {
+  color: var(--app-muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.batch2-shell a.batch2-label {
+  color: var(--primary-container);
+}
+
+.batch2-shell .app-section-label {
+  margin: var(--space-6) 0 var(--space-3);
+  color: var(--app-text);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* The sidebar already shows the brand on desktop */
+@media (min-width: 768px) {
+  .batch2-shell .app-header kognitpod-brand {
+    display: none;
+  }
+
+  .batch2-shell .app-header {
+    justify-content: flex-end;
+  }
+}
+
+/* ---------- Cards ---------- */
+.batch2-shell .batch2-card,
+.batch2-shell .app-card {
+  padding: var(--space-4);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-3);
+  color: var(--app-text);
+  background: var(--app-card);
+}
+
+.batch2-shell .batch2-card h2,
+.batch2-shell .app-card h2 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.batch2-shell .batch2-card h3,
+.batch2-shell .app-card h3 {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.batch2-shell .batch2-card p,
+.batch2-shell .app-card p {
+  margin: var(--space-1) 0 0;
+  color: var(--app-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.batch2-shell .batch2-card a,
+.batch2-shell .app-card a:not(.batch2-button) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--primary-container);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ---------- Grids ---------- */
+.batch2-shell .batch2-grid {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .batch2-shell .batch2-grid.two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.batch2-shell .batch2-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* ---------- Buttons and actions ---------- */
+.batch2-shell .batch2-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.batch2-shell .batch2-button {
+  display: inline-flex;
+  width: auto;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.batch2-shell .batch2-icon-button {
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--app-border);
+  color: var(--app-text);
+  background: var(--app-card);
+  font-size: 20px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.batch2-shell .batch2-icon-button:hover {
+  background: var(--app-raised);
+}
+
+/* ---------- Search toolbar and suggestion chips ---------- */
+.batch2-shell .batch2-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.batch2-shell .batch2-search {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.batch2-shell .batch2-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.batch2-shell .batch2-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--app-border);
+  color: var(--app-text);
+  background: var(--app-card);
+  cursor: pointer;
+}
+
+.batch2-shell .batch2-chip:hover {
+  background: var(--app-raised);
+}
+
+/* ---------- Form fields ---------- */
+.batch2-shell form {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.batch2-shell .batch2-field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.batch2-shell .batch2-field label {
+  color: var(--app-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.batch2-shell .batch2-field :is(select, textarea, input) {
+  width: 100%;
+}
+
+.batch2-shell .batch2-field textarea {
+  min-height: 120px;
+  padding: var(--space-3);
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.batch2-shell .batch2-field input[type="file"] {
+  padding: var(--space-2) var(--space-3);
+}
+
+.batch2-shell .mock-upload-preview {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.batch2-shell .mock-upload-preview[hidden] {
+  display: none;
+}
+
+.batch2-shell .mock-upload-preview img {
+  max-width: 100%;
+  max-height: 280px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-2);
+}
+
+/* ---------- Feedback and empty states ---------- */
+.batch2-shell .batch2-feedback {
+  min-height: 20px;
+  margin: 0;
+  color: var(--error-text);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.batch2-shell .batch2-feedback.success {
+  color: var(--success);
+}
+
+body.app-dark .batch2-shell .batch2-feedback.success {
+  color: var(--primary-container);
+}
+
+.batch2-shell .batch2-empty,
+.batch2-shell .chat-empty {
+  margin-top: var(--space-5);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--app-border);
+  border-radius: var(--radius-3);
+  color: var(--app-muted);
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.batch2-shell .batch2-empty[hidden],
+.batch2-shell .chat-empty[hidden] {
+  display: none;
+}
+
+.batch2-shell .batch2-empty strong,
+.batch2-shell .chat-empty strong {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--app-text);
+  font-size: 17px;
+}
+
+/* ---------- Progress bar ---------- */
+.batch2-shell .batch2-progress {
+  height: 8px;
+  margin-top: var(--space-3);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--app-raised);
+}
+
+.batch2-shell .batch2-progress span {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--primary-container);
+}
+
+/* ---------- Calendar ---------- */
+.batch2-shell .week-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 var(--space-4);
+}
+
+.batch2-shell .week-nav strong {
+  color: var(--app-text);
+  font-size: 16px;
+}
+
+.batch2-shell .calendar-grid {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.batch2-shell .calendar-day {
+  min-height: 140px;
+  padding: var(--space-4);
+  border-radius: var(--radius-2);
+}
+
+.batch2-shell .calendar-day h3 {
+  margin: 0 0 var(--space-2);
+}
+
+.batch2-shell .calendar-event {
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-1);
+}
+
+.batch2-shell #sample-subscription-url {
+  display: block;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-2);
+  color: var(--app-text);
+  background: var(--app-raised);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.batch2-shell ol.batch2-note {
+  padding-left: 22px;
+}
+
+.batch2-shell ol.batch2-note li + li {
+  margin-top: var(--space-1);
+}
+
+/* ---------- Insights ---------- */
+.batch2-shell .insight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.batch2-shell .insight-grid .app-card strong {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--app-text);
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.batch2-shell .insight-grid .app-card p {
+  font-size: 13px;
+}
+
+@media (max-width: 420px) {
+  .batch2-shell .insight-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Mock test review ---------- */
+.batch2-shell .mock-score {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  text-align: center;
+}
+
+.batch2-shell .mock-score strong {
+  display: block;
+  color: var(--app-text);
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.batch2-shell .mock-score span {
+  color: var(--app-muted);
+  font-size: 13px;
+}
+
+.batch2-shell .question-row {
+  margin-top: var(--space-2);
+  border-left: 4px solid var(--outline);
+}
+
+.batch2-shell .question-row strong {
+  color: var(--app-text);
+  font-size: 16px;
+}
+
+.batch2-shell .question-row.right  { border-left-color: var(--success); }
+.batch2-shell .question-row.wrong  { border-left-color: var(--error); }
+.batch2-shell .question-row.unsure { border-left-color: var(--warning); }
+
+/* ---------- Subject / revision guide ---------- */
+.batch2-shell .batch2-detail-grid {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 1000px) {
+  .batch2-shell .batch2-detail-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.batch2-shell .topic-details {
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-3);
+  background: var(--app-card);
+}
+
+.batch2-shell .topic-details + .topic-details {
+  margin-top: var(--space-2);
+}
+
+.batch2-shell .topic-details summary {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  padding: 0 var(--space-4);
+  color: var(--app-text);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.batch2-shell .topic-body {
+  padding: 0 var(--space-4) var(--space-4);
+  color: var(--app-text);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.batch2-shell .topic-body p {
+  margin: 0 0 var(--space-2);
+  color: var(--app-muted);
+}
+
+.batch2-shell .topic-body ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-2);
+  padding-left: 20px;
+}
+
+.batch2-shell .topic-body a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--primary-container);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Back link and tighter top spacing (Calendar, Insights and the other batch2 pages)
+   ========================================================================== */
+
+/* Less empty space between the top of the page and the content */
+.batch2-shell {
+  padding-top: var(--space-2);
+}
+
+.batch2-shell .app-header {
+  min-height: 44px;
+  margin: 0;
+  padding-bottom: var(--space-2);
+}
+
+.batch2-shell .batch2-main {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-6) var(--space-6);
+}
+
+/* Header and content share the same left edge (the page gutter set in application.css) */
+.batch2-shell .app-header {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+/* Page title: same size and position as the other KognitPod pages */
+.batch2-shell .app-heading {
+  margin: var(--space-2) 0 0;
+  font-size: clamp(26px, 5vw, 32px);
+  line-height: 1.12;
+}
+
+.batch2-shell .back-link + .app-heading {
+  margin-top: var(--space-3);
+}
+
+/* Back to Tasks */
+.batch2-shell a.back-link {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-2);
+  color: var(--app-text);
+  background: var(--app-card);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.batch2-shell a.back-link:hover {
+  border-color: var(--outline);
+  background: var(--app-raised);
+}
+
+.batch2-shell a.back-link svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}

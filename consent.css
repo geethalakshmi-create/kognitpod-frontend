@@ -3,7 +3,7 @@
   min-height: 100vh;
   min-height: 100svh;
   flex-direction: column;
-  padding: 28px 24px 24px;
+  padding: max(28px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) 24px max(24px, env(safe-area-inset-left, 0px));
 }
 
 .consent-page > .topbar {
@@ -193,10 +193,52 @@
 
 .consent-action:disabled {
   border-color: var(--surface-container);
-  color: var(--outline);
+  color: var(--primary);
   background: var(--surface-container);
   cursor: not-allowed;
   opacity: 1;
+}
+
+.app-dark .privacy-card,
+.app-dark .consent-confirmation {
+  border-color: #303833;
+  color: #F3F5F2;
+  background: #181D1A;
+}
+
+.app-dark .privacy-card-content h2,
+.app-dark .consent-title {
+  color: #F3F5F2;
+}
+
+.app-dark .privacy-card-content p,
+.app-dark .privacy-availability-note,
+.app-dark .integration-placeholder p {
+  color: #C5CDC8;
+}
+
+.app-dark .privacy-availability-note {
+  border-color: #303833;
+}
+
+.app-dark .consent-checkbox-box {
+  border-color: #A0AAA4;
+  background: #202722;
+}
+
+.app-dark .consent-checkbox:checked + .consent-checkbox-box {
+  border-color: #A4D7C2;
+  background: #1F4E3D;
+}
+
+.app-dark .consent-action:disabled {
+  border-color: #303833;
+  color: #C5CDC8;
+  background: #202722;
+}
+
+.app-dark .integration-placeholder a {
+  color: #A4D7C2;
 }
 
 .integration-placeholder {

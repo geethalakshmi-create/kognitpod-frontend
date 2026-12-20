@@ -1,19 +1,43 @@
+/* ==========================================================================
+   KognitPod: lecture-detail.css
+   Depends on: styles.css (tokens) and application.css (--app-* tokens)
+   Type scale used here:  12 meta  |  14 secondary  |  16 body  |  17 notes
+   ========================================================================== */
+
+/* ---------- 1. Local tokens ---------- */
 .lecture-detail-shell {
-  padding-top: 12px;
-  padding-bottom: 20px;
+  --ld-muted: #4A544F;          /* secondary text, passes AA on white */
+  --ld-tint: #FBEFE7;           /* soft peach for formula / flag boxes */
+  --ld-badge-bg: #FFDCCB;
+  --ld-badge-text: #6B3A0E;
+  --ld-measure: 70ch;           /* comfortable line length for notes */
+
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-5);
 }
 
+body.app-dark .lecture-detail-shell {
+  --ld-muted: #C5CDC8;
+  --ld-tint: #2A211D;
+}
+
+/* ---------- 2. Header: back on the left, Share on the right ---------- */
 .lecture-detail-header {
-  display: grid;
-  min-height: 32px;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
+  display: flex;
+  min-height: 44px;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-2);
 }
 
 .lecture-back {
-  width: 28px;
-  height: 28px;
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.lecture-mobile-brand,
+.lecture-mobile-actions {
+  display: none;
 }
 
 .lecture-detail-header kognitpod-brand {
@@ -21,182 +45,224 @@
   min-width: 0;
 }
 
-.lecture-detail-header .brand {
-  gap: 5px;
-}
-
-.lecture-detail-header .brand-mark {
-  width: 23px;
-  height: 23px;
-}
-
-.lecture-detail-header .brand-name {
-  font-size: 13px;
-}
-
+/* Share is a compact button pinned to the right, never a full-width bar */
 .share-lecture-button {
   display: inline-flex;
+  width: auto;
   min-height: 44px;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 3px 6px;
-  border: 1px solid var(--outline-soft);
-  border-radius: 5px;
-  color: var(--primary-container);
-  background: #fff;
+  gap: var(--space-2);
+  margin-left: auto;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-2);
+  color: var(--app-text);
+  background: var(--app-card);
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .share-lecture-button:hover {
-  background: var(--surface-container);
+  background: var(--app-raised);
 }
 
+/* ---------- 3. Title block ---------- */
 .lecture-title-block {
-  margin-top: 16px;
+  margin-top: var(--space-5);
 }
 
 .lecture-demo-label {
-  margin: 0 0 5px;
-  color: var(--outline);
-  font-size: 8px;
+  margin: 0 0 var(--space-2);
+  color: var(--ld-muted);
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
 .lecture-title-line h1 {
-  max-width: 460px;
+  max-width: 760px;
   margin: 0;
-  color: var(--primary);
+  color: var(--app-text);
   font-family: var(--font-display);
-  font-size: 25px;
+  font-size: clamp(28px, 4vw, 38px);
   font-weight: 600;
-  line-height: 1.08;
+  line-height: 1.12;
 }
 
 .lecture-course-line {
-  margin: 5px 0 0;
-  color: var(--outline);
-  font-size: 10px;
-  line-height: 1.25;
+  margin: var(--space-2) 0 0;
+  color: var(--ld-muted);
+  font-size: 15px;
+  line-height: 1.4;
 }
 
 .lecture-meta-line {
-  margin: 3px 0 0;
-  color: var(--outline);
-  font-family: var(--font-mono);
-  font-size: 8px;
-  line-height: 1.2;
+  margin: var(--space-1) 0 0;
+  color: var(--ld-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
-.lecture-detail-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  margin-top: 12px;
-  border-bottom: 1px solid var(--outline-soft);
-}
-
-.lecture-detail-tabs a {
+/* ---------- 4. Tabs: one row, left-aligned, scroll sideways on phone ---------- */
+.lecture-detail-shell .lecture-detail-tabs {
   display: flex;
+  width: 100%;
+  max-width: none;
+  flex-wrap: nowrap;
+  grid-template-columns: none;
+  justify-content: flex-start;
+  gap: var(--space-1);
+  margin-top: var(--space-5);
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 1px solid var(--app-border);
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+
+.lecture-detail-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.lecture-detail-shell .lecture-detail-tabs a {
+  display: flex;
+  width: auto;
   min-width: 0;
-  min-height: 31px;
+  min-height: 44px;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  padding: 4px 3px 6px;
+  padding: 0 var(--space-4);
   border-bottom: 2px solid transparent;
-  color: var(--outline);
-  font-size: 10px;
+  color: var(--ld-muted);
+  font-size: 15px;
   font-weight: 600;
   text-decoration: none;
+  scroll-snap-align: start;
+  white-space: nowrap;
 }
 
-.lecture-detail-tabs a[aria-current="location"] {
-  border-bottom-color: var(--primary);
-  color: var(--primary);
+.lecture-detail-shell .lecture-detail-tabs a:hover {
+  color: var(--app-text);
 }
 
+.lecture-detail-shell .lecture-detail-tabs a[aria-current="location"] {
+  border-bottom-color: var(--primary-container);
+  color: var(--app-text);
+}
+
+/* ---------- 5. Layout ---------- */
 .lecture-detail-layout {
   display: grid;
-  gap: 15px;
-  margin-top: 13px;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
 }
 
 .lecture-overview-section,
 .lecture-extra-section {
   min-width: 0;
-  margin-top: 15px;
-  scroll-margin-top: 12px;
-}
-
-.lecture-summary-text {
-  margin: 0;
-  color: var(--primary-container);
-  font-size: 11px;
-  line-height: 1.45;
-}
-
-.lecture-subsection-label {
-  margin: 9px 0 4px;
-  color: var(--primary);
-  font-size: 10px;
-  font-weight: 600;
-}
-
-.key-points-list {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding-left: 16px;
-  color: var(--primary-container);
-  font-size: 10px;
-  line-height: 1.35;
+  margin-top: var(--space-5);
+  scroll-margin-top: var(--space-3);
 }
 
 .board-section,
 .concepts-section {
   min-width: 0;
-  scroll-margin-top: 12px;
+  scroll-margin-top: var(--space-3);
 }
 
+/* ---------- 6. Overview: summary, key points, formula ---------- */
+.lecture-summary-text {
+  max-width: var(--ld-measure);
+  margin: 0;
+  color: var(--app-text);
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.lecture-subsection-label {
+  margin: var(--space-5) 0 var(--space-2);
+  color: var(--app-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.key-points-list {
+  display: grid;
+  max-width: var(--ld-measure);
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: 20px;
+  color: var(--app-text);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Soft tint with a thin accent edge instead of a heavy peach block */
+.lecture-detail-shell .lecture-formula-card {
+  max-width: var(--ld-measure);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-left: 3px solid var(--secondary);
+  border-radius: var(--radius-2);
+  color: var(--app-text);
+  background: var(--ld-tint);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.lecture-detail-shell .lecture-formula-card strong {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--secondary);
+  font-size: 14px;
+}
+
+/* ---------- 7. Section headings ---------- */
 .detail-section-heading {
   display: flex;
   min-width: 0;
   align-items: baseline;
   justify-content: space-between;
-  gap: 6px;
-  margin-bottom: 6px;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 
 .detail-section-heading h2 {
   min-width: 0;
   margin: 0;
-  color: var(--primary);
+  color: var(--app-text);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 22px;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .sample-timestamp {
   flex: none;
-  color: var(--outline);
-  font-family: var(--font-mono);
-  font-size: 8px;
-  line-height: 1.2;
+  color: var(--ld-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.3;
   text-align: right;
 }
 
+/* ---------- 8. Board photo ---------- */
 .board-image-button {
   display: block;
   width: 100%;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--outline-soft);
-  border-radius: 7px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-3);
   background: var(--primary-container);
   cursor: zoom-in;
 }
@@ -215,178 +281,212 @@
 }
 
 .board-caption {
-  margin: 4px 0 0;
-  color: var(--outline);
-  font-size: 8px;
-  line-height: 1.25;
+  margin: var(--space-2) 0 0;
+  color: var(--ld-muted);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
+/* ---------- 9. Concept cards ---------- */
 .concept-card {
-  padding: 10px;
-  border-radius: 7px;
-  background: #fff;
+  padding: var(--space-4);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-3);
+  background: var(--app-card);
 }
 
 .concept-card + .concept-card {
-  margin-top: 7px;
+  margin-top: var(--space-3);
 }
 
 .concept-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .concept-index {
-  color: var(--outline);
-  font-family: var(--font-mono);
-  font-size: 8px;
+  color: var(--ld-muted);
+  font-family: var(--font-body);
+  font-size: 12px;
 }
 
 .verify-badge {
-  padding: 3px 6px;
-  border-radius: 8px;
-  color: var(--secondary);
-  background: var(--secondary-container);
-  font-size: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  color: var(--ld-badge-text);
+  background: var(--ld-badge-bg);
+  font-size: 12px;
   font-weight: 600;
-  line-height: 1.1;
+  line-height: 1.2;
   white-space: nowrap;
 }
+.verify-badge::before { content: "◇"; margin-right: 5px; font-family: var(--font-mono); }
 
 .concept-card h3 {
-  margin: 6px 0 4px;
-  color: var(--primary);
+  margin: var(--space-2) 0 var(--space-2);
+  color: var(--app-text);
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .concept-card > p:not(.concept-source) {
   margin: 0;
-  color: var(--primary-container);
-  font-size: 11px;
-  line-height: 1.4;
+  color: var(--app-text);
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .concept-details {
-  margin-top: 6px;
-  color: var(--primary-container);
-  font-size: 10px;
-  line-height: 1.4;
+  margin-top: var(--space-3);
+  color: var(--app-text);
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .concept-details summary {
+  display: inline-flex;
   width: fit-content;
-  color: var(--primary);
+  min-height: 44px;
+  align-items: center;
+  color: var(--primary-container);
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .concept-details p {
-  margin: 5px 0 0;
-  color: var(--outline);
+  margin: var(--space-2) 0 0;
+  color: var(--ld-muted);
 }
 
 .concept-source {
-  margin: 8px 0 0;
-  padding-top: 6px;
-  border-top: 1px solid var(--surface-container);
-  color: var(--outline);
-  font-family: var(--font-mono);
-  font-size: 8px;
-  line-height: 1.25;
-}
-
-.lecture-empty-state {
-  padding: 10px;
-  border: 1px solid var(--outline-soft);
-  border-radius: 6px;
-  color: var(--outline);
-  background: #fff;
-  font-size: 10px;
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--app-border);
+  color: var(--ld-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
   line-height: 1.4;
 }
 
+/* ---------- 10. Empty / uncertainty / tasks ---------- */
+.lecture-empty-state {
+  padding: var(--space-4);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-3);
+  color: var(--ld-muted);
+  background: var(--app-card);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
 .uncertainty-card {
-  padding: 10px;
-  border: 1px solid var(--secondary-container);
-  border-radius: 6px;
-  color: var(--primary-container);
-  background: var(--secondary-container);
+  padding: var(--space-4);
+  border: 0;
+  border-left: 3px solid var(--secondary);
+  border-radius: var(--radius-2);
+  color: var(--app-text);
+  background: var(--ld-tint);
 }
 
 .uncertainty-card h3 {
-  margin: 0 0 4px;
+  margin: 0 0 var(--space-1);
   color: var(--secondary);
-  font-size: 10px;
+  font-size: 15px;
   font-weight: 600;
 }
 
 .uncertainty-card p {
   margin: 0;
-  font-size: 10px;
-  line-height: 1.4;
+  color: var(--app-text);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
-.lecture-tasks-link {
+.lecture-tasks-link,
+.lecture-bottom-back {
   display: inline-flex;
-  min-height: 40px;
+  min-height: 44px;
   align-items: center;
-  margin-top: 4px;
   color: var(--primary-container);
-  font-size: 10px;
+  font-size: 15px;
   font-weight: 600;
 }
 
+.lecture-tasks-link {
+  margin-top: var(--space-1);
+}
+
+.lecture-bottom-back {
+  margin-top: var(--space-4);
+  text-decoration: none;
+}
+
+.lecture-bottom-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ---------- 11. Transcript ---------- */
 .transcript-section details {
-  padding: 10px;
-  border: 1px solid var(--outline-soft);
-  border-radius: 6px;
-  background: #fff;
+  padding: var(--space-4);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-3);
+  background: var(--app-card);
 }
 
 .transcript-section summary {
-  color: var(--primary);
-  font-size: 11px;
+  min-height: 44px;
+  color: var(--app-text);
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .transcript-section p {
-  margin: 8px 0;
-  color: var(--outline);
-  font-size: 10px;
-  line-height: 1.4;
+  margin: var(--space-3) 0;
+  color: var(--ld-muted);
+  font-size: 15px;
+  line-height: 1.55;
 }
 
 .transcript-section label {
   display: block;
-  margin-bottom: 4px;
-  color: var(--primary);
-  font-size: 9px;
+  margin-bottom: var(--space-1);
+  color: var(--app-text);
+  font-size: 14px;
   font-weight: 600;
 }
 
 .transcript-section input {
   width: 100%;
-  min-height: 40px;
-  padding: 0 8px;
-  border: 1px solid var(--outline-soft);
-  border-radius: 5px;
-  background: var(--surface-container);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-2);
+  color: var(--app-text);
+  background: var(--app-raised);
+  font-size: 16px;
 }
 
+.transcript-section input::placeholder {
+  color: var(--ld-muted);
+  opacity: 1;
+}
+
+/* ---------- 12. Share dialog ---------- */
 .lecture-share-dialog {
-  width: min(390px, calc(100vw - 24px));
+  width: min(420px, calc(100vw - 24px));
   max-width: none;
-  padding: 16px;
-  border: 1px solid var(--outline-soft);
-  border-radius: 8px;
-  color: var(--primary);
-  background: var(--surface);
+  padding: var(--space-5);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-4);
+  color: var(--app-text);
+  background: var(--app-bg);
 }
 
 .lecture-share-dialog::backdrop {
@@ -396,128 +496,65 @@
 .lecture-share-dialog h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
 }
 
 .lecture-share-dialog > p {
-  margin: 7px 0;
-  color: var(--outline);
-  font-size: 11px;
-  line-height: 1.4;
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--ld-muted);
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .share-option {
   display: flex;
-  min-height: 44px;
+  min-height: 48px;
   align-items: center;
-  gap: 8px;
-  border-top: 1px solid var(--surface-container);
-  color: var(--primary-container);
-  font-size: 11px;
+  gap: var(--space-3);
+  border-top: 1px solid var(--app-border);
+  color: var(--app-text);
+  font-size: 15px;
 }
 
 .share-option input {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   margin: 0;
-  accent-color: var(--primary);
+  accent-color: var(--primary-container);
 }
 
 .share-exclusion-note {
-  padding: 7px;
-  border-radius: 5px;
-  background: var(--surface-container);
+  padding: var(--space-3);
+  border-radius: var(--radius-2);
+  background: var(--app-raised);
 }
 
 .lecture-share-dialog .dialog-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 9px;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
 }
 
-  .lecture-share-dialog .dialog-actions > * {
+.lecture-share-dialog .dialog-actions > * {
   display: flex;
+  width: 100%;
   min-width: 0;
   min-height: 44px;
-  width: 100%;
-  box-sizing: border-box;
   align-items: center;
   justify-content: center;
   margin: 0;
-  border: 1px solid #023727;
-  border-radius: 6px;
-  color: #023727;
-  background: #FFFFFF;
-  text-align: center;
+  border: 1px solid var(--primary-container);
+  border-radius: var(--radius-2);
+  color: var(--primary-container);
+  background: var(--app-card);
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1.2;
-}
-
-  .share-icon-action {
-  display: flex;
-  min-width: 44px;
-  width: 44px;
-  min-height: 44px;
-  height: 44px;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  padding: 0;
-  border: 1px solid #023727;
-  border-radius: 50%;
-  color: #023727;
-  background: #FFFFFF;
-  -webkit-text-fill-color: #023727;
-  fill: none;
-  cursor: pointer;
+  text-align: center;
   text-decoration: none;
-}
-
-.share-icon-action .app-icon {
-  width: 20px;
-  height: 20px;
-  color: #023727;
-  fill: none;
-  stroke: currentColor;
-}
-
-.app-dark .share-icon-action {
-  border-color: #A4D7C2;
-  color: #A4D7C2;
-  background: #202722;
-  -webkit-text-fill-color: #A4D7C2;
-}
-
-.app-dark .share-icon-action .app-icon {
-  color: #A4D7C2;
-}
-
-.lecture-share-dialog .share-icon-actions {
-  display: flex;
-  grid-template-columns: none;
-  justify-content: center;
-  gap: 10px;
-}
-
-.lecture-share-dialog .share-icon-action {
-  border: 1px solid #023727;
-  border-radius: 50%;
-  overflow: visible;
-}
-
-.app-dark .lecture-share-dialog .share-icon-action {
-  border-color: #A4D7C2;
-}
-
-
-.lecture-share-dialog .dialog-actions > a {
-  -webkit-text-fill-color: #023727;
-  text-decoration: none;
-}
-
-.lecture-share-dialog .dialog-button {
-  min-height: 44px;
+  -webkit-text-fill-color: currentcolor;
 }
 
 .lecture-share-dialog .dialog-button:disabled {
@@ -525,49 +562,75 @@
   opacity: 0.6;
 }
 
+.share-icon-action {
+  display: flex;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--primary-container);
+  border-radius: 50%;
+  color: var(--primary-container);
+  background: var(--app-card);
+  fill: none;
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-text-fill-color: currentcolor;
+}
+
+.share-icon-action .app-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--primary-container);
+  fill: none;
+  stroke: currentColor;
+}
+
+.lecture-share-dialog .share-icon-actions {
+  display: flex;
+  grid-template-columns: none;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.lecture-share-dialog .share-icon-action {
+  overflow: visible;
+}
+
+/* ---------- 13. Toast and zoom dialog ---------- */
 .lecture-detail-feedback {
   position: fixed;
   z-index: 4;
-  right: 12px;
-  bottom: 12px;
-  left: 12px;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  left: var(--space-3);
   width: fit-content;
-  max-width: min(390px, calc(100vw - 24px));
+  max-width: min(420px, calc(100vw - 24px));
   margin: 0 auto;
-  padding: 8px 12px;
-  border: 1px solid var(--outline-soft);
-  border-radius: 6px;
-  color: var(--primary);
-  background: var(--surface);
-  font-size: 11px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-2);
+  color: var(--app-text);
+  background: var(--app-bg);
+  font-size: 14px;
 }
 
 .lecture-detail-feedback:empty {
   display: none;
 }
 
-.lecture-bottom-back {
-  display: inline-flex;
-  margin-top: 12px;
-  color: var(--primary-container);
-  font-size: 10px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.lecture-bottom-back:hover {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 .board-image-dialog {
   position: relative;
   width: min(900px, calc(100vw - 24px));
   max-width: none;
-  padding: 12px;
-  border: 1px solid var(--outline-soft);
-  border-radius: 8px;
-  background: var(--surface);
+  padding: var(--space-3);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-3);
+  background: var(--app-bg);
 }
 
 .board-image-dialog::backdrop {
@@ -578,240 +641,157 @@
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 5px;
+  border-radius: var(--radius-2);
 }
 
 .board-image-dialog > p {
-  margin: 7px 0 0;
-  color: var(--outline);
-  font-size: 10px;
+  margin: var(--space-2) 0 0;
+  color: var(--ld-muted);
+  font-size: 13px;
 }
 
 .board-dialog-close {
   position: absolute;
   z-index: 1;
-  top: 16px;
-  right: 16px;
-  background: var(--surface);
+  top: var(--space-4);
+  right: var(--space-4);
+  background: var(--app-bg);
 }
 
-/* Lecture Detail: text visibility overrides */
-.lecture-back,
-.share-lecture-button,
-.lecture-detail-tabs a,
-.lecture-tasks-link,
-.lecture-bottom-back,
-.transcript-section input,
-.concept-details summary {
-  min-height: 44px;
-}
+/* ---------- 14. Responsive ---------- */
 
-.lecture-tasks-link,
-.lecture-bottom-back,
-.concept-details summary {
-  display: inline-flex;
-  align-items: center;
-}
-
-/* Lecture Detail: text visibility overrides */
-.app-light .lecture-demo-label,
-.app-light .lecture-course-line,
-.app-light .lecture-meta-line,
-.app-light .lecture-detail-tabs a,
-.app-light .sample-timestamp,
-.app-light .board-caption,
-.app-light .board-unavailable,
-.app-light .concept-index,
-.app-light .concept-details p,
-.app-light .concept-source,
-.app-light .lecture-empty-state,
-.app-light .transcript-section p,
-.app-light .transcript-section label,
-.app-light .lecture-share-dialog > p,
-.app-light .share-option,
-.app-light .board-image-dialog > p {
-  color: #39443E;
-}
-
-.app-light .lecture-title-line h1,
-.app-light .detail-section-heading h2,
-.app-light .concept-card h3,
-.app-light .concept-details summary,
-.app-light .lecture-tasks-link,
-.app-light .transcript-section summary,
-.app-light .lecture-bottom-back {
-  color: #023727;
-}
-
-.app-light .lecture-detail-tabs a[aria-current="location"] {
-  border-bottom-color: var(--primary);
-  color: #023727;
-}
-
-.app-light .verify-badge {
-  color: #8C4F16;
-}
-
-.app-dark .lecture-demo-label,
-.app-dark .lecture-course-line,
-.app-dark .lecture-meta-line,
-.app-dark .lecture-detail-tabs a,
-.app-dark .sample-timestamp,
-.app-dark .board-caption,
-.app-dark .board-unavailable,
-.app-dark .concept-index,
-.app-dark .concept-source,
-.app-dark .lecture-share-dialog > p,
-.app-dark .share-option {
-  color: #C5CDC8;
-}
-
-.app-dark .lecture-title-line h1,
-.app-dark .detail-section-heading h2,
-.app-dark .concept-card h3,
-.app-dark .lecture-summary-text,
-.app-dark .key-points-list,
-.app-dark .concept-card > p:not(.concept-source),
-.app-dark .concept-details,
-.app-dark .concept-details summary,
-.app-dark .lecture-tasks-link,
-.app-dark .transcript-section summary,
-.app-dark .lecture-bottom-back {
-  color: #F3F5F2;
-}
-
-.app-dark .lecture-detail-tabs a[aria-current="location"] {
-  border-bottom-color: var(--primary);
-  color: #F3F5F2;
-}
-
-.app-dark .lecture-empty-state,
-.app-dark .transcript-section p,
-.app-dark .transcript-section label {
-  color: #39443E;
-}
-
-.app-dark .verify-badge {
-  color: #8C4F16;
-}
-
-@media (min-width: 768px) and (max-width: 899px) {
-  .lecture-detail-shell {
-    max-width: 820px;
-    width: 100%;
-  }
-
-  .lecture-detail-layout {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 360px) {
-  .lecture-title-line h1 {
-    font-size: 23px;
-  }
-
-  .concept-card h3 {
-    font-size: 15px;
-  }
-}
-
-@media (min-width: 900px) {
-  .lecture-detail-shell {
-    max-width: 1080px;
-    padding: 24px 28px 32px;
-  }
-
-  .lecture-detail-header {
-    grid-template-columns: 34px minmax(0, 1fr) auto;
-  }
-
-  .lecture-detail-header .brand-mark {
-    width: 26px;
-    height: 26px;
-  }
-
-  .lecture-detail-header .brand-name {
-    font-size: 16px;
-  }
-
-  .share-lecture-button {
-    min-height: 32px;
-    padding: 4px 10px;
-    font-size: 11px;
-  }
-
-  .lecture-title-block {
-    margin-top: 22px;
-  }
-
-  .lecture-demo-label {
-    font-size: 9px;
-  }
-
-  .lecture-title-line h1 {
-    max-width: 740px;
-    font-size: 34px;
-  }
-
-  .lecture-course-line {
-    font-size: 12px;
-  }
-
-  .lecture-detail-tabs {
-    max-width: 620px;
-    margin-top: 20px;
-  }
-
-  .lecture-detail-tabs a {
-    min-height: 38px;
-    font-size: 12px;
-  }
-
+/* Two columns only when there is room for comfortable line lengths */
+@media (min-width: 1000px) {
   .lecture-detail-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
     align-items: start;
-    gap: 24px;
-    margin-top: 20px;
+    gap: var(--space-6);
   }
 
-  .detail-section-heading h2 {
-    font-size: 20px;
+  .lecture-bottom-back {
+    display: none;
+  }
+}
+
+/* The desktop sidebar already shows the brand */
+@media (min-width: 768px) {
+  .lecture-detail-header kognitpod-brand {
+    display: none;
   }
 
-  .sample-timestamp {
-    font-size: 9px;
+  .lecture-detail-shell {
+    padding-top: var(--space-5);
+  }
+}
+
+/* Phone */
+@media (max-width: 600px) {
+  body.lecture-detail-page .global-top-nav {
+    display: none !important;
   }
 
-  .board-caption {
-    font-size: 10px;
+  .lecture-detail-header {
+    justify-content: space-between;
   }
 
-  .concept-card {
-    padding: 14px;
+  .lecture-detail-header .lecture-back,
+  .lecture-detail-header kognitpod-brand {
+    display: none !important;
   }
 
-  .concept-card + .concept-card {
-    margin-top: 10px;
+  .lecture-detail-header .lecture-mobile-brand {
+    display: inline-flex;
+    min-width: 0;
+    min-height: 44px;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--app-text);
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .lecture-detail-header .lecture-mobile-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-left: auto;
+  }
+
+  .lecture-mobile-search,
+  .lecture-mobile-subjects {
+    min-height: 44px;
+    border: 1px solid var(--app-border);
+    border-radius: var(--radius-2);
+    color: var(--app-text);
+    background: var(--app-card);
+  }
+
+  .lecture-mobile-search {
+    display: grid;
+    width: 44px;
+    padding: 0;
+    place-items: center;
+  }
+
+  .lecture-mobile-search .app-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .lecture-mobile-subjects {
+    display: inline-flex;
+    min-width: 72px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--space-3);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* Share collapses to an icon-only square on phone */
+  .lecture-detail-header .share-lecture-button {
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    flex: 0 0 44px;
+    gap: 0;
+    margin-left: 0;
+    padding: 0 !important;
+  }
+
+  .lecture-detail-header .share-lecture-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .lecture-detail-header .share-lecture-button .app-icon {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* Small phone (360px) */
+@media (max-width: 360px) {
+  .lecture-title-line h1 {
+    font-size: 26px;
   }
 
   .concept-card h3 {
     font-size: 19px;
   }
 
-  .concept-card > p:not(.concept-source) {
-    font-size: 13px;
-  }
-
-  .concept-details {
-    font-size: 12px;
-  }
-
-  .concept-source {
-    font-size: 9px;
-  }
-
-  .lecture-bottom-back {
-    display: none;
+  .lecture-summary-text {
+    font-size: 16px;
   }
 }

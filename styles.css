@@ -1,22 +1,103 @@
+/* ==========================================================================
+   KognitPod: styles.css
+   Used by: Welcome / Sign up, Consent, Pair pendant
+   Structure: tokens -> dark mode tokens -> base -> layout -> components -> responsive
+   ========================================================================== */
+
+/* ---------- 1. Design tokens (light) ---------- */
 :root {
   color-scheme: light;
+
+  /* Colour */
   --primary: #023727;
   --primary-container: #1F4E3D;
+  --muted-copper: #8C4F16;
   --secondary: #8C4F16;
   --secondary-container: #FFDCCB;
   --tertiary: #4D2320;
   --surface: #F9FAF7;
   --surface-container: #EDEEEB;
+  --card: #FFFFFF;
+  --on-primary: #F9FAF7;
   --outline: #6D7571;
+  --outline-soft: rgb(109 117 113 / 35%);
+  --focus-ring: rgb(31 78 61 / 12%);
   --success: #1F5E43;
   --warning: #B56A13;
   --error: #BA1A1A;
-  --outline-soft: rgb(109 117 113 / 35%);
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Radius */
+  --radius-1: 6px;
+  --radius-2: 8px;
+  --radius-3: 12px;
+  --radius-4: 16px;
+  --radius-5: 24px;
+  --radius-pill: 9999px;
+
+  /* Sizing: one height for every button and input (44px = minimum tap target) */
+  --control-height: 44px;
+  --control-height-sm: 36px;
+  --icon-size: 18px;
+
+  /* Type: one UI family. Serif is kept only for the brand name and page titles. */
   --font-display: "Newsreader", Georgia, serif;
-  --font-body: "Source Sans 3", sans-serif;
-  --font-mono: "Source Code Pro", monospace;
+  --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, "SFMono-Regular", Consolas, monospace;
 }
 
+/* ---------- 2. Dark mode: redefine tokens once, every rule below follows ---------- */
+body.app-dark {
+  color-scheme: dark;
+  --primary: #A0D1BB;
+  --primary-container: #A4D7C2;
+  --muted-copper: #FFDCCB;
+  --secondary: #FFDCCB;
+  --surface: #101310;
+  --surface-container: #202722;
+  --card: #181D1A;
+  --on-primary: #101310;
+  --outline: #C5CDC8;
+  --outline-soft: #303833;
+  --focus-ring: rgb(164 215 194 / 25%);
+}
+
+body.app-light {
+  color-scheme: light;
+}
+
+:where(button, a, input, select, summary, [role="button"]) {
+  transition-duration: 120ms;
+  transition-timing-function: ease;
+}
+
+app-dialog,
+dialog[open] {
+  animation-duration: 220ms;
+  animation-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@media (max-width: 360px) {
+  body, main, section, article, nav { min-width: 0; }
+  h1, h2, h3, p, a, span { overflow-wrap: anywhere; }
+}
+
+/* ---------- 3. Base ---------- */
 * {
   box-sizing: border-box;
 }
@@ -47,12 +128,40 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
+h1 {
+  max-width: 440px;
+  margin: 0;
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.06;
+}
+
+.mobile-break {
+  display: none;
+}
+
+.description {
+  max-width: 410px;
+  margin: 18px 0 0;
+  color: var(--outline);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* ---------- 4. Page layout ---------- */
 .welcome-page {
   display: flex;
   min-height: 100vh;
   min-height: 100svh;
   flex-direction: column;
-  padding: 28px 24px 24px;
+  padding:
+    max(28px, env(safe-area-inset-top, 0px))
+    max(24px, env(safe-area-inset-right, 0px))
+    24px
+    max(24px, env(safe-area-inset-left, 0px));
 }
 
 .topbar,
@@ -67,6 +176,44 @@ a {
   min-height: 36px;
 }
 
+.welcome-content {
+  width: 100%;
+  max-width: 420px;
+  margin: clamp(44px, 8vh, 76px) auto 48px;
+}
+
+.welcome-promise {
+  margin: 0 0 var(--space-2);
+  color: var(--secondary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.bottom-bar {
+  justify-content: center;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.bottom-bar p {
+  margin: 0;
+  color: var(--outline);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.bottom-bar a {
+  margin-left: 3px;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--outline-soft);
+  text-underline-offset: 3px;
+}
+
+/* ---------- 5. Brand and top navigation ---------- */
 kognitpod-brand {
   display: inline-flex;
 }
@@ -77,6 +224,13 @@ kognitpod-brand {
   gap: 7px;
   color: var(--primary);
   text-decoration: none;
+}
+
+kognitpod-brand .brand,
+.bottom-bar a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
 }
 
 .brand-mark {
@@ -93,6 +247,72 @@ kognitpod-brand {
   line-height: 1;
 }
 
+.global-top-nav {
+  display: grid;
+  width: 100%;
+  min-height: 56px;
+  grid-template-columns: minmax(0, 1fr) 44px auto;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.global-top-nav kognitpod-brand {
+  min-width: 0;
+}
+
+.global-top-nav .brand {
+  min-height: 44px;
+  gap: var(--space-2);
+}
+
+.global-top-nav .brand-name {
+  font-size: 16px;
+}
+
+.global-nav-action {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--outline-soft);
+  border-radius: var(--radius-2);
+  color: var(--primary);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.global-nav-search {
+  padding: 0;
+}
+
+.global-nav-icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.global-nav-action:hover {
+  background: var(--surface-container);
+}
+
+.global-nav-action:focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+/* ---------- 6. Step indicator ---------- */
 .step-indicator {
   display: flex;
   align-items: center;
@@ -110,55 +330,19 @@ kognitpod-brand {
 }
 
 .step-divider {
-  color: var(--outline-soft);
-}
-
-.welcome-content {
-  width: 100%;
-  max-width: 420px;
-  margin: clamp(44px, 8vh, 76px) auto 48px;
-}
-
-h1 {
-  max-width: 440px;
-  margin: 0;
-  color: var(--primary);
-  font-family: var(--font-display);
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 1.06;
-}
-
-.mobile-break {
-  display: none;
-}
-
-.welcome-promise {
-  margin: 0 0 8px;
-  color: var(--secondary);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.description {
-  max-width: 410px;
-  margin: 18px 0 0;
   color: var(--outline);
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1.5;
 }
 
+/* ---------- 7. Forms ---------- */
 .signup-form {
   display: grid;
-  gap: 15px;
+  gap: var(--space-4);
   margin-top: 30px;
 }
 
 .field-group {
   display: grid;
-  gap: 7px;
+  gap: var(--space-2);
 }
 
 .field-group label {
@@ -168,16 +352,20 @@ h1 {
   line-height: 1.3;
 }
 
-.field-group input {
+/* Every text input shares the same height as buttons */
+.field-group input,
+body.consent-screen main :is(input, select, textarea),
+body.pair-screen main :is(input, select, textarea) {
   width: 100%;
-  height: 52px;
-  padding: 0 15px;
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
   border: 1px solid var(--outline-soft);
-  border-radius: 7px;
+  border-radius: var(--radius-2);
   outline: none;
   color: var(--primary);
-  background: #fff;
-  font-size: 16px;
+  background: var(--card);
+  font-family: var(--font-body);
+  font-size: 16px; /* 16px stops iOS zooming into the field */
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
@@ -186,9 +374,11 @@ h1 {
   opacity: 0.8;
 }
 
-.field-group input:focus {
+.field-group input:focus,
+body.consent-screen main :is(input, select, textarea):focus,
+body.pair-screen main :is(input, select, textarea):focus {
   border-color: var(--primary-container);
-  box-shadow: 0 0 0 3px rgb(31 78 61 / 12%);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .field-group input[aria-invalid="true"] {
@@ -203,21 +393,10 @@ h1 {
   padding-right: 52px;
 }
 
-kognitpod-brand .brand,
-.bottom-bar a {
-  min-height: 44px;
-}
-
-kognitpod-brand .brand,
-.bottom-bar a {
-  display: inline-flex;
-  align-items: center;
-}
-
 .password-toggle {
   position: absolute;
   top: 50%;
-  right: 4px;
+  right: var(--space-1);
   display: grid;
   width: 44px;
   height: 44px;
@@ -225,7 +404,7 @@ kognitpod-brand .brand,
   transform: translateY(-50%);
   place-items: center;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-1);
   color: var(--outline);
   background: transparent;
   cursor: pointer;
@@ -233,13 +412,6 @@ kognitpod-brand .brand,
 
 .password-toggle:hover {
   color: var(--primary);
-}
-
-.password-toggle:focus-visible,
-.button:focus-visible,
-a:focus-visible {
-  outline: 3px solid var(--secondary);
-  outline-offset: 3px;
 }
 
 .eye-icon {
@@ -276,18 +448,25 @@ a:focus-visible {
   display: block;
 }
 
+/* ---------- 8. Buttons ----------
+   Default: sized to its content, 44px tall.
+   Add .button-block for a full-width button (sign-up submit, "I agree").
+   Add .button-sm for compact actions such as Share. */
 .button {
-  display: flex;
-  width: 100%;
-  height: 52px;
+  display: inline-flex;
+  width: auto;
+  min-height: var(--control-height);
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 0 18px;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
   border: 1px solid transparent;
-  border-radius: 7px;
-  font-size: 16px;
+  border-radius: var(--radius-2);
+  font-family: var(--font-body);
+  font-size: 15px;
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
 }
@@ -296,8 +475,19 @@ a:focus-visible {
   transform: translateY(1px);
 }
 
+.button-block {
+  display: flex;
+  width: 100%;
+}
+
+.button-sm {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  font-size: 14px;
+}
+
 .button-primary {
-  color: var(--surface);
+  color: var(--on-primary);
   background: var(--primary);
 }
 
@@ -313,7 +503,7 @@ a:focus-visible {
 .button-secondary {
   border-color: var(--outline-soft);
   color: var(--primary);
-  background: #fff;
+  background: var(--card);
 }
 
 .button-secondary:hover {
@@ -321,29 +511,42 @@ a:focus-visible {
   background: var(--surface-container);
 }
 
-.bottom-bar {
-  justify-content: center;
-  margin-top: auto;
-  padding-top: 10px;
+.button:disabled,
+body.consent-screen main button:disabled,
+body.pair-screen main button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
-.bottom-bar p {
-  margin: 0;
-  color: var(--outline);
-  font-size: 14px;
-  line-height: 1.4;
-  text-align: center;
+/* TRANSITIONAL: keeps the main actions on these screens full width until you add
+   class="button-block" in the HTML. Delete this block once you have. */
+.signup-form .button,
+body.consent-screen main .button,
+body.pair-screen main .button {
+  display: flex;
+  width: 100%;
 }
 
-.bottom-bar a {
-  margin-left: 3px;
-  color: var(--primary);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--outline-soft);
-  text-underline-offset: 3px;
+/* ---------- 9. Cards ---------- */
+body.consent-screen main .privacy-card,
+body.pair-screen main .pairing-card {
+  padding: var(--space-4);
+  border: 1px solid var(--outline-soft);
+  border-radius: var(--radius-3);
+  background: var(--card);
 }
 
+/* ---------- 10. Focus (keyboard users) ---------- */
+.password-toggle:focus-visible,
+.button:focus-visible,
+a:focus-visible,
+body.consent-screen main :is(button, a):focus-visible,
+body.pair-screen main :is(button, a):focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 3px;
+}
+
+/* ---------- 11. Responsive ---------- */
 @media (min-width: 700px) {
   .welcome-page {
     padding: 34px 56px 28px;
@@ -373,7 +576,7 @@ a:focus-visible {
   }
 
   .signup-form {
-    gap: 16px;
+    gap: var(--space-4);
     margin-top: 34px;
   }
 }
@@ -397,10 +600,11 @@ a:focus-visible {
   }
 
   .signup-form {
-    margin-top: 24px;
+    margin-top: var(--space-5);
   }
 }
 
+/* Short screens: tighten spacing only. Control heights stay the same. */
 @media (max-height: 760px) {
   .welcome-page {
     padding-top: 20px;
@@ -409,7 +613,7 @@ a:focus-visible {
 
   .welcome-content {
     margin-top: 28px;
-    margin-bottom: 24px;
+    margin-bottom: var(--space-5);
   }
 
   h1 {
@@ -417,17 +621,12 @@ a:focus-visible {
   }
 
   .description {
-    margin-top: 12px;
+    margin-top: var(--space-3);
   }
 
   .signup-form {
-    gap: 11px;
+    gap: var(--space-3);
     margin-top: 20px;
-  }
-
-  .field-group input,
-  .button {
-    height: 48px;
   }
 }
 

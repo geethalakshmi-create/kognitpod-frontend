@@ -9,14 +9,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="application.css?v=6" />
+    <link rel="stylesheet" href="application.css?v=8" />
     <link rel="stylesheet" href="product-pages.css?v=12" />
     <link rel="stylesheet" href="import-timetable.css?v=6" />
     <script src="brand.js" defer></script>
+    <script src="app-navigation.js?v=3" defer></script>
     <script src="app-theme.js?v=2" defer></script>
     <script type="module" src="import-timetable.js?v=3"></script>
   </head>
-  <body class="application-page app-light">
+  <body class="application-page app-light tight-page">
     <main class="application-shell timetable-shell">
       <header class="app-header timetable-header">
         <a class="app-back" href="pair-pendant.html" aria-label="Back to Pair Pendant">
@@ -30,6 +31,14 @@
         <p class="timetable-step-label">STEP 4 OF 4</p>
         <h1 id="import-title">Let's set up your timetable</h1>
         <p class="timetable-intro">Add your class schedule so KognitPod can prepare for your lectures and keep track of what's coming next.</p>
+
+        <label class="replace-timetable-option" id="replace-timetable-wrap">
+          <input id="replace-timetable" type="checkbox" checked />
+          <span>
+            <strong>Replace my current timetable</strong>
+            <small>Enabled by default during re-import.</small>
+          </span>
+        </label>
 
         <div class="import-method-tabs" role="tablist" aria-label="Choose a timetable import method">
           <button class="import-method-tab is-active" id="tab-calendar" type="button" role="tab" aria-selected="true" aria-controls="calendar-panel" data-method="calendar">

@@ -96,6 +96,25 @@ const lecture = sampleLectures[lectureKey];
 document.querySelector("#lecture-title").textContent = lecture.title;
 document.querySelector("#lecture-course-line").textContent = lecture.course;
 document.querySelector("#lecture-meta-line").textContent = "Sample lecture · Date and duration unavailable";
+document.querySelector("#lecture-teacher-line").textContent = "Teacher unavailable · backend data not provided";
+const originalLanguage = "English";
+const languageNames = { en:"English", es:"Español", fr:"Français", de:"Deutsch", hi:"Hindi", ta:"Tamil", te:"Telugu", ml:"Malayalam", kn:"Kannada", ar:"Arabic", ja:"Japanese", zh:"Chinese" };
+let currentLanguageCode = "en";
+try { currentLanguageCode = localStorage.getItem("kognitpod-notes-language") || "en"; } catch {}
+const currentLanguage = languageNames[currentLanguageCode] || currentLanguageCode;
+document.querySelector("#lecture-language-line").textContent = `Notes language: ${originalLanguage}`;
+const rewriteButton = document.querySelector("#rewrite-notes-language");
+if (currentLanguageCode !== "en") {
+  rewriteButton.hidden = false;
+  rewriteButton.addEventListener("click", () => {
+    rewriteButton.textContent = "Rewrite unavailable";
+    rewriteButton.disabled = true;
+    document.querySelector("#lecture-language-line").textContent = `Notes language: ${originalLanguage} · ${currentLanguage} rewrite requires backend support`;
+  });
+}
+const keepAudio = (() => { try { return localStorage.getItem("kognitpod-keep-raw-audio") === "true"; } catch { return false; } })();
+const audioControls = document.querySelector("#lecture-audio-controls");
+if (keepAudio) audioControls.hidden = false;
 document.querySelector("#lecture-summary-text").textContent = lecture.summary;
 document.querySelector("#lecture-formula").innerHTML = lectureParams.get("lecture") === "sn1"
   ? "<strong>SN1/SN2 rule:</strong> SN1 is stepwise through a carbocation; SN2 is concerted with backside attack."
@@ -137,6 +156,7 @@ function updateActiveTab() {
   tabs.forEach((tab) => {
     if (tab.hash === activeHash) {
       tab.setAttribute("aria-current", "location");
+      tab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
     } else {
       tab.removeAttribute("aria-current");
     }

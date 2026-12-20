@@ -2,85 +2,91 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#101310" />
     <title>Lectures | KognitPod</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="application.css?v=6" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=2" />
+    <link rel="stylesheet" href="application.css?v=8" />
     <link rel="stylesheet" href="product-pages.css?v=10" />
     <link rel="stylesheet" href="batch2.css?v=1" />
+    <link rel="stylesheet" href="lectures.css?v=4" />
+    <link rel="stylesheet" href="date-picker.css?v=1" />
     <script src="brand.js" defer></script>
-    <script src="app-navigation.js?v=2" defer></script>
+    <script src="app-navigation.js?v=3" defer></script>
     <script src="app-theme.js?v=3" defer></script>
-    <script src="lectures.js?v=2" defer></script>
+    <script src="date-picker.js?v=1" defer></script>
+    <script src="lectures.js?v=4" defer></script>
   </head>
   <body class="application-page app-dark">
     <main class="application-shell lectures-shell">
       <header class="app-header">
         <kognitpod-brand></kognitpod-brand>
         <div class="app-header-end">
-          <a class="batch2-label" href="search.html">Search</a>
+          <span class="sample-device">Sample data</span>
           <a class="batch2-label" href="subjects.html">Subjects</a>
-          <span class="sample-device">Demo pendant · not connected</span>
         </div>
       </header>
 
       <section class="app-main lectures-main" aria-labelledby="lectures-title">
-        <div class="lecture-title-row">
-          <h1 class="app-heading" id="lectures-title">Lectures</h1>
-          <button class="app-icon-button" id="toggle-search" type="button" aria-label="Search lectures" aria-expanded="false" aria-controls="lecture-search">
-            <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#search" /></svg>
-          </button>
-        </div>
-        <div class="lecture-search-row">
-          <p class="app-description">Sample lecture data</p>
-          <input class="search-input" id="lecture-search" type="search" placeholder="Search lectures" aria-label="Search sample lectures" hidden />
+        <h1 class="app-heading" id="lectures-title">Lectures</h1>
+
+        <div class="lecture-search-field">
+          <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#search" /></svg>
+          <input class="search-input" id="lecture-search" type="search" placeholder="Search lectures" aria-label="Search lectures" />
         </div>
 
-        <div class="lecture-date-filter-row">
-          <label for="lecture-date-filter">Date</label>
-          <select class="search-input" id="lecture-date-filter" aria-label="Filter by lecture date">
-            <option value="all">All dates</option>
-            <option value="dec15">Tue Dec 15</option>
-            <option value="dec14">Mon Dec 14</option>
-            <option value="dec10">Thu Dec 10</option>
-          </select>
-          <button class="clear-lecture-filters" id="clear-lecture-filters" type="button">Clear</button>
-        </div>
-
-        <div class="course-filters" role="group" aria-label="Filter lectures by course">
+        <div class="course-filters" role="group" aria-label="Filter lectures by subject">
           <button class="app-chip" type="button" data-course-filter="all" aria-pressed="true">All (3)</button>
           <button class="app-chip" type="button" data-course-filter="chem" aria-pressed="false">CHEM 241</button>
           <button class="app-chip" type="button" data-course-filter="econ" aria-pressed="false">ECON 204</button>
         </div>
 
-        <div class="lecture-list" id="lecture-list">
-          <a class="lecture-card app-card" href="lecture-detail.html?topic=CHEM%20241&amp;from=lectures&amp;v=4" data-course="chem" data-date="dec15" data-search="chem 241 chirality optical activity">
-            <div class="lecture-card-top"><span class="lecture-course">CHEM 241</span><span class="lecture-status warning">2 to check</span></div>
-            <h2>Chirality &amp; Optical Activity</h2>
-            <div class="lecture-card-meta"><span>Tue Dec 15</span><span>·</span><span>52 min</span><span>·</span><span>4 marked moments</span></div>
-          </a>
-          <a class="lecture-card app-card" href="lecture-detail.html?topic=ECON%20204&amp;from=lectures&amp;v=4" data-course="econ" data-date="dec14" data-search="econ 204 nash equilibrium dominant strategies">
-            <div class="lecture-card-top"><span class="lecture-course">ECON 204</span><span class="lecture-status flagged">1 flagged</span></div>
-            <h2>Nash Equilibrium &amp; Dominant Strategies</h2>
-            <div class="lecture-card-meta"><span>Mon Dec 14</span><span>·</span><span>64 min</span><span>·</span><span>3 marked moments</span></div>
-          </a>
-          <a class="lecture-card app-card" href="lecture-detail.html?topic=CHEM%20241&amp;lecture=sn1&amp;from=lectures&amp;v=4" data-course="chem" data-date="dec10" data-search="chem 241 sn1 sn2 reaction mechanisms">
-            <div class="lecture-card-top"><span class="lecture-course">CHEM 241</span><span class="lecture-status ready">Ready</span></div>
-            <h2>SN1 vs SN2 Reaction Mechanisms</h2>
-            <div class="lecture-card-meta"><span>Thu Dec 10</span><span>·</span><span>55 min</span><span>·</span><span>2 marked moments</span></div>
-          </a>
+        <div class="lecture-date-filter-row">
+          <span class="lecture-date-label" id="date-filter-label">Date</span>
+          <button class="date-field" id="lecture-date-button" type="button" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="date-filter-label lecture-date-value">
+            <svg class="date-field-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+            <span class="date-field-value" id="lecture-date-value">All dates</span>
+            <svg class="date-field-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <button class="clear-lecture-filters" id="clear-lecture-filters" type="button">Clear filters</button>
         </div>
-        <p class="empty-lectures" id="empty-lectures" role="status">No sample lectures match your search.</p>
 
-        <button class="record-button" id="record-button" type="button">
-          <svg class="app-icon app-icon-small" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#microphone" /></svg>
-          <span>Record</span>
-        </button>
-        <p class="record-feedback" id="record-feedback" role="status" aria-live="polite"></p>
+        <div class="lecture-list" id="lecture-list">
+          <section class="lecture-day-group" aria-labelledby="day-dec15">
+            <h2 class="lecture-day-heading" id="day-dec15">Tuesday, Dec 15</h2>
+            <a class="lecture-card app-card" href="lecture-detail.html?topic=CHEM%20241&amp;from=lectures&amp;v=4" data-course="chem" data-date="dec15" data-iso="2026-12-15" data-search="chem 241 chirality optical activity">
+              <div class="lecture-card-top"><span class="lecture-course">CHEM 241</span><span class="lecture-status warning">2 to check</span></div>
+              <h3>Chirality &amp; Optical Activity</h3>
+              <div class="lecture-card-meta"><span>52 min</span><span>4 marked moments</span><span>1 doubt</span></div>
+            </a>
+          </section>
+
+          <section class="lecture-day-group" aria-labelledby="day-dec14">
+            <h2 class="lecture-day-heading" id="day-dec14">Monday, Dec 14</h2>
+            <a class="lecture-card app-card" href="lecture-detail.html?topic=ECON%20204&amp;from=lectures&amp;v=4" data-course="econ" data-date="dec14" data-iso="2026-12-14" data-search="econ 204 nash equilibrium dominant strategies">
+              <div class="lecture-card-top"><span class="lecture-course">ECON 204</span><span class="lecture-status flagged">1 flagged</span></div>
+              <h3>Nash Equilibrium &amp; Dominant Strategies</h3>
+              <div class="lecture-card-meta"><span>64 min</span><span>3 marked moments</span><span>2 doubts</span></div>
+            </a>
+          </section>
+
+          <section class="lecture-day-group" aria-labelledby="day-dec10">
+            <h2 class="lecture-day-heading" id="day-dec10">Thursday, Dec 10</h2>
+            <a class="lecture-card app-card" href="lecture-detail.html?topic=CHEM%20241&amp;lecture=sn1&amp;from=lectures&amp;v=4" data-course="chem" data-date="dec10" data-iso="2026-12-10" data-search="chem 241 sn1 sn2 reaction mechanisms">
+              <div class="lecture-card-top"><span class="lecture-course">CHEM 241</span><span class="lecture-status ready">Ready</span></div>
+              <h3>SN1 vs SN2 Reaction Mechanisms</h3>
+              <div class="lecture-card-meta"><span>55 min</span><span>2 marked moments</span><span>No doubts</span></div>
+            </a>
+          </section>
+        </div>
+
+        <div class="empty-lectures" id="empty-lectures" role="status">
+          <p>No lectures match your search or filters.</p>
+          <button class="app-button app-button--secondary" id="empty-clear-filters" type="button">Clear filters</button>
+        </div>
       </section>
 
       <kognitpod-bottom-nav active="lectures"></kognitpod-bottom-nav>

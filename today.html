@@ -9,15 +9,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="application.css?v=6" />
-    <link rel="stylesheet" href="today.css?v=8" />
+    <link rel="stylesheet" href="application.css?v=8" />
+    <link rel="stylesheet" href="today.css?v=20" />
     <link rel="stylesheet" href="batch2.css?v=4" />
     <script src="brand.js" defer></script>
     <script src="app-navigation.js?v=2" defer></script>
     <script src="app-theme.js?v=2" defer></script>
     <script type="module" src="today.js?v=2"></script>
   </head>
-  <body class="application-page app-light">
+  <body class="application-page app-light tight-page">
     <main class="application-shell today-shell">
       <header class="app-header today-header">
         <kognitpod-brand></kognitpod-brand>
@@ -30,17 +30,18 @@
       </header>
 
       <section class="app-main today-main" aria-labelledby="today-heading">
-        <p class="today-kicker">TODAY · DEMO DATA</p>
-        <h1 class="today-greeting" id="today-heading">Good morning, Devon</h1>
-        <p class="today-intro">Your study day at a glance.</p>
-        <div class="today-meta-row">
-          <span class="today-meta-chip">Study streak · not synced</span>
-          <span class="today-meta-chip device-unpaired">Pendant not paired</span>
+        <div class="today-dashboard-header">
+          <p class="today-kicker">TODAY · DEMO DATA</p>
+          <h1 class="today-greeting" id="today-heading">Good morning, Devon</h1>
+          <p class="today-intro">Your study day at a glance.</p>
+          <div class="today-meta-row">
+            <span class="today-meta-chip device-unpaired">Pendant not paired</span>
+          </div>
         </div>
+        <div class="today-dashboard-grid">
         <section class="today-section" aria-labelledby="digest-heading">
           <div class="today-section-heading">
             <h2 id="digest-heading">Daily digest</h2>
-            <span class="today-count-label">Sample summary</span>
           </div>
           <article class="preclass-card app-card">
             <p><strong>Review focus</strong><span>Check stereochemistry priority and one sample ECON payoff matrix.</span></p>
@@ -49,17 +50,26 @@
         </section>
 
 
+        <section class="today-section" aria-labelledby="study-blocks-heading">
+          <div class="today-section-heading">
+            <h2 id="study-blocks-heading">Today's study blocks</h2>
+          </div>
+          <div class="tomorrow-list app-card" id="today-study-blocks">
+            <div class="tomorrow-row"><span class="tomorrow-mark" aria-hidden="true"></span><p><strong>CHEM 241 · Stereochemistry</strong><small>18:00–19:00 · Personal study block</small></p></div>
+          </div>
+        </section>
+
         <section class="due-summary" aria-labelledby="due-heading">
           <div class="due-summary-top">
             <div>
               <h2 id="due-heading">Cards due today</h2>
-              <p>Sample review workload · 2 courses</p>
+              <p>Review workload · 2 courses</p>
             </div>
             <strong class="due-count">32</strong>
           </div>
           <div class="due-actions">
-            <a class="app-button today-primary-action" href="cards-review.html">Start review</a>
-            <a class="today-secondary-action" href="cards-review.html">Preview cards</a>
+            <a class="app-button today-primary-action" href="cards-review.html?from=today">Start review</a>
+            <a class="today-secondary-action" href="cards-review.html?from=today">Preview cards</a>
           </div>
           <a class="today-record-action" href="record-processing.html">
             <svg class="app-icon app-icon-small" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#microphone" /></svg>
@@ -70,39 +80,37 @@
         <section class="today-section" aria-labelledby="preclass-heading">
           <div class="today-section-heading">
             <h2 id="preclass-heading">Pre-class brief</h2>
-            <span class="today-count-label">Sample · not generated</span>
           </div>
           <article class="preclass-card app-card">
-            <p><strong>Last class</strong><span>Sample: stereochemical priority and molecular symmetry.</span></p>
-            <p><strong>Still pending</strong><span>Sample: verify substituent orientation before assigning R/S.</span></p>
+            <p><strong>Last class</strong><span>Stereochemical priority and molecular symmetry.</span></p>
+            <p><strong>Still pending</strong><span>Verify substituent orientation before assigning R/S.</span></p>
           </article>
         </section>
 
         <section class="today-section" aria-labelledby="check-heading">
           <div class="today-section-heading">
             <h2 id="check-heading">Needs your check</h2>
-            <span class="today-count-label">1 item · sample</span>
+            <span class="today-count-label">1 item</span>
           </div>
           <article class="attention-card app-card">
             <div class="attention-card-top">
               <span class="attention-course">CHEM 241</span>
-              <span class="attention-badge">AI-solved, verify</span>
             </div>
             <h3>C-3 Substituent Priority</h3>
             <p>Chalkboard glare obscured the dashed bond at 18:42; AI inferred (S) configuration from spoken context.</p>
-            <a class="attention-action" href="cards-review.html">Review</a>
+            <a class="attention-action" href="cards-review.html?from=today">Review</a>
           </article>
         </section>
 
         <section class="today-section" aria-labelledby="up-next-heading">
           <div class="today-section-heading">
             <h2 id="up-next-heading">Up next</h2>
-            <span class="today-count-label" id="up-next-source-label">Sample schedule</span>
+            <span class="today-count-label" id="up-next-source-label" hidden></span>
           </div>
           <article class="up-next-card app-card">
             <div class="up-next-top"><span id="up-next-course">CHEM 241</span><time id="up-next-time">Today · 10:30 AM</time></div>
             <h3 id="up-next-title">Chirality &amp; Optical Activity</h3>
-            <p id="up-next-details">Organic Chemistry · Sample course schedule</p>
+            <p id="up-next-details">Organic Chemistry · Course schedule</p>
             <a class="text-action" href="lecture-detail.html?from=today&amp;v=4">Open lecture</a>
           </article>
         </section>
@@ -110,7 +118,6 @@
         <section class="today-section tasks-section" aria-labelledby="tasks-heading">
           <div class="today-section-heading">
             <h2 id="tasks-heading">Tasks due</h2>
-            <span class="today-count-label">Sample tasks · local state</span>
           </div>
           <div class="task-list app-card" id="today-task-list" aria-label="Today's sample tasks">
             <p class="task-list-empty" id="today-task-empty" hidden>No sample tasks are scheduled for today.</p>
@@ -120,13 +127,13 @@
         <section class="today-section tomorrow-section" aria-labelledby="tomorrow-heading">
           <div class="today-section-heading">
             <h2 id="tomorrow-heading">Tomorrow</h2>
-            <span class="today-count-label">Sample plan</span>
           </div>
           <div class="tomorrow-list app-card">
             <div class="tomorrow-row"><span class="tomorrow-mark" aria-hidden="true"></span><p><strong>Review marked moments</strong><small>CHEM 241 · Organic Chemistry</small></p></div>
             <div class="tomorrow-row"><span class="tomorrow-mark" aria-hidden="true"></span><p><strong>Revisit Nash equilibrium</strong><small>ECON 204 · Game Theory</small></p></div>
           </div>
         </section>
+        </div>
       </section>
 
       <p class="today-feedback app-nav-status" id="today-feedback" role="status" aria-live="polite" hidden></p>

@@ -1,3 +1,15 @@
+/* ==========================================================================
+   KognitPod: app-navigation.js
+   Phone: bottom tab bar (Today, Lectures, Cards, Tasks, Me) + floating Record
+          button on Today and Lectures.
+   Desktop: left sidebar with the same five items, then Study tools
+          (Subjects, Ask your notes).
+   Needs these ids in assets/app-icons.svg:
+   today, lectures, cards, tasks, person, microphone, subjects, ask
+   ========================================================================== */
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
 const navigationItems = [
   { id: "today", label: "Today", icon: "today", href: "today.html" },
   { id: "lectures", label: "Lectures", icon: "lectures", href: "lectures.html" },
@@ -6,9 +18,56 @@ const navigationItems = [
   { id: "me", label: "Me", icon: "person", href: "settings.html" }
 ];
 
+const desktopMainItems = navigationItems;
+
+const desktopStudyItems = [
+  { id: "subjects", label: "Subjects", icon: "subjects", href: "subjects.html" },
+  { id: "ask", label: "Ask your notes", icon: "ask", href: "ask-your-notes.html" }
+];
+
+function getRouteName() {
+  return location.pathname.split("/").pop() || "index.html";
+}
+
+function getActiveNavigationId() {
+  const routeItems = {
+    "today.html": "today",
+    "lectures.html": "lectures",
+    "lecture-detail.html": "lectures",
+    "record-processing.html": "lectures",
+    "processing.html": "lectures",
+    "cards-review.html": "cards",
+    "mock-test-review.html": "cards",
+    "tasks.html": "tasks",
+    "calendar.html": "tasks",
+    "study-plan.html": "tasks",
+    "insights.html": "tasks",
+    "settings.html": "me",
+    "pair-pendant.html": "me",
+    "import-timetable.html": "me",
+    "subjects.html": "subjects",
+    "subject.html": "subjects",
+    "ask-your-notes.html": "ask"
+  };
+
+  return routeItems[getRouteName()] || null;
+}
+
+function createIcon(name) {
+  const icon = document.createElementNS(SVG_NS, "svg");
+  icon.classList.add("app-icon");
+  icon.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(SVG_NS, "use");
+  use.setAttribute("href", `assets/app-icons.svg#${name}`);
+  icon.append(use);
+  return icon;
+}
+
 class KognitPodBottomNav extends HTMLElement {
   connectedCallback() {
-    const active = this.getAttribute("active");
+    const active = getActiveNavigationId();
+
+    /* ----- Phone: bottom tab bar ----- */
     const nav = document.createElement("nav");
     nav.className = "app-bottom-nav";
     nav.setAttribute("aria-label", "Main navigation");
@@ -27,16 +86,9 @@ class KognitPodBottomNav extends HTMLElement {
       }
       if (item.id === active) control.setAttribute("aria-current", "page");
 
-      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      icon.classList.add("app-icon");
-      icon.setAttribute("aria-hidden", "true");
-      const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-      use.setAttribute("href", `assets/app-icons.svg#${item.icon}`);
-      icon.append(use);
-
       const label = document.createElement("span");
       label.textContent = itemLabel;
-      control.append(icon, label);
+      control.append(createIcon(item.icon), label);
       nav.append(control);
     }
 
@@ -46,38 +98,72 @@ class KognitPodBottomNav extends HTMLElement {
     status.setAttribute("aria-live", "polite");
     status.hidden = true;
 
-    this.replaceChildren(nav, status);
+    /* ----- Desktop: sidebar ----- */
+    const sidebars = [...document.querySelectorAll(".app-desktop-sidebar")];
+    const desktopNav = sidebars.shift() || document.createElement("aside");
+    for (const duplicate of sidebars) duplicate.remove();
+    desktopNav.className = "app-desktop-sidebar";
+    desktopNav.setAttribute("aria-label", "Desktop application navigation");
+    desktopNav.replaceChildren();
 
-    if (!document.querySelector(".app-desktop-sidebar")) {
-      const desktopNav = document.createElement("aside");
-      desktopNav.className = "app-desktop-sidebar";
-      desktopNav.setAttribute("aria-label", "Desktop application navigation");
-      const desktopItems = [
-        ["Today", "today.html"],
-        ["Lectures", "lectures.html"],
-        ["Cards", "cards-review.html"],
-        ["Tasks", "tasks.html"],
-        ["Me", "settings.html"],
-        ["Ask", "ask-your-notes.html"],
-        ["Subjects", "subjects.html"]
-      ];
-      for (const [label, href] of desktopItems) {
-        const link = document.createElement("a");
-        link.href = href;
-        link.textContent = label;
-        if ((active === "today" && href === "today.html") ||
-            (active === "lectures" && href === "lectures.html") ||
-            (active === "cards" && href === "cards-review.html") ||
-            (active === "tasks" && href === "tasks.html") ||
-            (active === "me" && href === "settings.html") ||
-            (href === "subjects.html" && location.pathname.endsWith("subjects.html")) ||
-            (href === "subjects.html" && location.pathname.endsWith("subject.html"))) {
-          link.setAttribute("aria-current", "page");
-        }
-        desktopNav.append(link);
-      }
-      this.prepend(desktopNav);
+    const brand = document.createElement("a");
+    brand.className = "app-desktop-brand";
+    brand.href = "today.html";
+    brand.setAttribute("aria-label", "KognitPod home");
+
+    const mark = document.createElement("img");
+    mark.src = "assets/kognitpod-mark.svg";
+    mark.width = 28;
+    mark.height = 28;
+    mark.alt = "";
+
+    const name = document.createElement("span");
+    name.textContent = "KognitPod";
+    brand.append(mark, name);
+
+    const record = document.createElement("a");
+    record.className = "app-desktop-record";
+    record.href = "record-processing.html";
+    const recordLabel = document.createElement("span");
+    recordLabel.textContent = "Record a lecture";
+    record.append(createIcon("microphone"), recordLabel);
+
+    desktopNav.append(brand, record);
+
+    const addDesktopLink = (item) => {
+      const link = document.createElement("a");
+      link.href = item.href;
+      const label = document.createElement("span");
+      label.textContent = item.label;
+      link.append(createIcon(item.icon), label);
+      if (item.id === active) link.setAttribute("aria-current", "page");
+      desktopNav.append(link);
+    };
+
+    desktopMainItems.forEach(addDesktopLink);
+
+    const groupLabel = document.createElement("p");
+    groupLabel.className = "app-desktop-group-label";
+    groupLabel.textContent = "Study tools";
+    desktopNav.append(groupLabel);
+
+    desktopStudyItems.forEach(addDesktopLink);
+
+    const children = [desktopNav, nav, status];
+
+    /* ----- Phone: floating Record button on Today and Lectures ----- */
+    const route = getRouteName();
+    if (route === "today.html" || route === "lectures.html") {
+      const fab = document.createElement("a");
+      fab.className = "app-fab-record";
+      fab.href = "record-processing.html";
+      const fabLabel = document.createElement("span");
+      fabLabel.textContent = "Record";
+      fab.append(createIcon("microphone"), fabLabel);
+      children.push(fab);
     }
+
+    this.replaceChildren(...children);
 
     nav.addEventListener("click", (event) => {
       const pendingButton = event.target.closest("[data-pending-view]");
@@ -89,3 +175,12 @@ class KognitPodBottomNav extends HTMLElement {
 }
 
 customElements.define("kognitpod-bottom-nav", KognitPodBottomNav);
+
+function mountNavigationHost() {
+  const root = document.querySelector("main.application-shell, main.welcome-page, main.consent-page");
+  if (!root || root.querySelector("kognitpod-bottom-nav")) return;
+
+  root.append(document.createElement("kognitpod-bottom-nav"));
+}
+
+mountNavigationHost();

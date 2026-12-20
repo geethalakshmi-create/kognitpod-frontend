@@ -31,6 +31,7 @@ const summaryPanel = document.querySelector("#record-summary");
 const summaryDuration = document.querySelector("#record-summary-duration");
 const summarySubject = document.querySelector("#record-summary-subject");
 const summaryPlayer = document.querySelector("#record-summary-player");
+const summaryAudioUnavailable = document.querySelector("#record-summary-audio-unavailable");
 const summaryMomentList = document.querySelector("#record-summary-moment-list");
 const continueButton = document.querySelector("#continue-processing");
 const capture = new BrowserAudioCapture();
@@ -310,7 +311,11 @@ async function finishRecording({ discard = false } = {}) {
     savedAudioUrl = URL.createObjectURL(audioBlob);
     summaryDuration.textContent = `Duration: ${formatTimestamp(elapsedMilliseconds)} recorded`;
     summarySubject.textContent = `Subject: ${courseSelect.selectedOptions[0].textContent}`;
-    summaryPlayer.src = savedAudioUrl;
+    let keepAudio = false;
+    try { keepAudio = localStorage.getItem("kognitpod-keep-raw-audio") === "true"; } catch {}
+    summaryPlayer.hidden = !keepAudio;
+    summaryAudioUnavailable.hidden = keepAudio;
+    if (keepAudio) summaryPlayer.src = savedAudioUrl;
     summaryMomentList.replaceChildren();
     if (markers.length === 0) {
       const empty = document.createElement("li");
