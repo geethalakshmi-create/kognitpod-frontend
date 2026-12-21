@@ -418,6 +418,10 @@ body.app-dark .lecture-detail-shell {
   background: var(--ld-tint);
 }
 
+.uncertainty-card + .uncertainty-card {
+  margin-top: var(--space-3);
+}
+
 .uncertainty-card h3 {
   margin: 0 0 var(--space-1);
   color: var(--secondary);
