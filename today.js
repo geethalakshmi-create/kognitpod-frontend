@@ -16,6 +16,117 @@ function formatTime(value) {
   return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${period}`;
 }
 
+function renderPreClassBrief(session) {
+  const lastEl = document.querySelector("#preclass-last");
+  const pendingEl = document.querySelector("#preclass-pending");
+  if (!lastEl || !pendingEl) return;
+
+  if (!session) {
+    lastEl.textContent = "No previous lecture recorded yet.";
+    pendingEl.textContent = "Record your next class to build a pre-class brief.";
+    return;
+  }
+
+  lastEl.textContent = session.summary
+    ? session.summary.slice(0, 120) + (session.summary.length > 120 ? "…" : "")
+    : session.title || "Review your last recorded lecture.";
+
+  const flags = Array.isArray(session.note?.flags)
+    ? session.note.flags
+    : Array.isArray(session.flags)
+      ? session.flags
+      : [];
+
+  if (flags.length > 0) {
+    const first = flags[0];
+    pendingEl.textContent = first.issue || first.suggestion || "Verify flagged section from your last class.";
+  } else {
+    pendingEl.textContent = "Nothing pending from your last class.";
+  }
+}
+
+function renderDailyDigest(sessions, nextClass, dueCardInfo) {
+  const focusEl = document.querySelector("#digest-focus");
+  const nextEl = document.querySelector("#digest-next");
+  if (!focusEl || !nextEl) return;
+
+  const latest = sessions[0] || null;
+  const dueCount = dueCardInfo?.count ?? 0;
+  const topics = dueCardInfo?.topics || [];
+
+  if (topics.length > 0) {
+    focusEl.textContent = `Review ${dueCount} due ${dueCount === 1 ? "card" : "cards"} across ${topics.slice(0, 2).join(" and ")}.`;
+  } else if (latest) {
+    const label = latest.title || latest.subject_name || "your latest lecture";
+    focusEl.textContent = `Revisit key concepts from ${label}.`;
+  } else {
+    focusEl.textContent = "No lectures or due cards yet.";
+  }
+
+  if (nextClass) {
+    nextEl.textContent = dueCount > 0
+      ? `Complete a quick card session, then head to ${nextClass.subject}.`
+      : `Review your pre-class brief before ${nextClass.subject} at ${formatTime(nextClass.start)}.`;
+  } else if (dueCount > 0) {
+    nextEl.textContent = "Start a short review session to stay caught up.";
+  } else {
+    nextEl.textContent = "Record your next lecture to build your study digest.";
+  }
+}
+
+function renderTomorrow(sessions, savedTimetable) {
+  const listEl = document.querySelector("#tomorrow-list");
+  if (!listEl) return;
+
+  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const tomorrowName = days[(new Date().getDay() + 1) % 7];
+  const tomorrowClasses = (savedTimetable?.classes || [])
+    .filter((entry) => entry.days.includes(tomorrowName))
+    .sort((a, b) => a.start.localeCompare(b.start));
+
+  const items = [];
+
+  if (tomorrowClasses.length > 0) {
+    for (const entry of tomorrowClasses.slice(0, 3)) {
+      items.push({
+        title: entry.subject,
+        meta: [formatTime(entry.start), entry.location].filter(Boolean).join(" · ")
+      });
+    }
+  } else if (sessions.length > 0) {
+    for (const session of sessions.slice(0, 2)) {
+      items.push({
+        title: `Review ${session.title || "recent lecture"}`,
+        meta: session.subject_name || session.subject_id || "General"
+      });
+    }
+  }
+
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.className = "task-list-empty";
+    empty.textContent = "Nothing scheduled for tomorrow yet.";
+    listEl.replaceChildren(empty);
+    return;
+  }
+
+  listEl.replaceChildren(...items.map((item) => {
+    const row = document.createElement("div");
+    row.className = "tomorrow-row";
+    const mark = document.createElement("span");
+    mark.className = "tomorrow-mark";
+    mark.setAttribute("aria-hidden", "true");
+    const copy = document.createElement("p");
+    const strong = document.createElement("strong");
+    strong.textContent = item.title;
+    const small = document.createElement("small");
+    small.textContent = item.meta;
+    copy.append(strong, small);
+    row.append(mark, copy);
+    return row;
+  }));
+}
+
 function renderNeedsCheck(sessions) {
   const countLabel = document.querySelector("#check-count-label");
   const courseEl = document.querySelector("#check-course");
@@ -24,7 +135,6 @@ function renderNeedsCheck(sessions) {
   const actionEl = document.querySelector("#check-action");
   if (!titleEl) return;
 
-  // Collect all flags across recorded sessions
   const allFlags = [];
   for (const session of sessions) {
     const flags = Array.isArray(session.note?.flags)
@@ -66,40 +176,41 @@ function renderNeedsCheck(sessions) {
   }
 }
 
-async function renderDueCards() {
+async function fetchDueCardsSummary() {
   const countEl = document.querySelector("#due-count");
   const metaEl = document.querySelector("#due-summary-meta");
-  if (!countEl || !metaEl) return;
 
   if (!isAccountMode()) {
-    countEl.textContent = "0";
-    metaEl.textContent = "Sign in to see due cards";
-    return;
+    if (countEl) countEl.textContent = "0";
+    if (metaEl) metaEl.textContent = "Sign in to see due cards";
+    return { count: 0, topics: [] };
   }
 
   try {
     const response = await api.cards.list({ due: true });
     const cards = Array.isArray(response) ? response : (response?.items || []);
-    countEl.textContent = String(cards.length);
+    if (countEl) countEl.textContent = String(cards.length);
 
-    if (!cards.length) {
-      metaEl.textContent = "All caught up for today";
-      return;
-    }
-
-    const subjects = new Set(
+    const topics = [...new Set(
       cards.map((c) => c.subject_name || c.subject || c.session_title || c.topic || "General")
-    );
-    metaEl.textContent = `Review workload · ${subjects.size} ${subjects.size === 1 ? "topic" : "topics"}`;
+    )];
+
+    if (metaEl) {
+      metaEl.textContent = cards.length
+        ? `Review workload · ${topics.length} ${topics.length === 1 ? "topic" : "topics"}`
+        : "All caught up for today";
+    }
+    return { count: cards.length, topics };
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401) return;
+    if (error instanceof ApiError && error.status === 401) return { count: 0, topics: [] };
     console.error("Could not load due cards:", error);
-    countEl.textContent = "—";
-    metaEl.textContent = "Could not load card count";
+    if (countEl) countEl.textContent = "—";
+    if (metaEl) metaEl.textContent = "Could not load card count";
+    return { count: 0, topics: [] };
   }
 }
 
-async function renderNextClass() {
+async function renderDashboard() {
   const sourceLabel = document.querySelector("#up-next-source-label");
   const course = document.querySelector("#up-next-course");
   const time = document.querySelector("#up-next-time");
@@ -107,7 +218,7 @@ async function renderNextClass() {
   const details = document.querySelector("#up-next-details");
   const openLink = document.querySelector(".up-next-card .text-action");
 
-  // 1. Grab the user's saved timetable and find the next class by day & hour
+  // 1. Grab saved timetable and find next class
   const saved = loadLocalTimetable();
   let nextClass = null;
   let dayLabel = "Today";
@@ -134,22 +245,28 @@ async function renderNextClass() {
     }
   }
 
-  // 2. Fetch real recorded lectures from the backend
+  // 2. Fetch sessions and due cards in parallel
   let sessions = [];
-  if (isAccountMode()) {
-    try {
-      const response = await api.sessions.list();
-      sessions = Array.isArray(response) ? response : (response?.items || []);
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) return;
-      console.error("Could not load lectures for Up next:", error);
-    }
-  }
+  const [sessionsResult, dueCardInfo] = await Promise.all([
+    isAccountMode()
+      ? api.sessions.list().catch((error) => {
+          if (error instanceof ApiError && error.status === 401) return null;
+          console.error("Could not load lectures for Today:", error);
+          return [];
+        })
+      : Promise.resolve([]),
+    fetchDueCardsSummary()
+  ]);
 
-  // Update "Needs your check" from the same fetched sessions
+  if (sessionsResult === null) return;
+  sessions = Array.isArray(sessionsResult) ? sessionsResult : (sessionsResult?.items || []);
+
+  // 3. Populate Needs your check, Daily digest, and Tomorrow
   renderNeedsCheck(sessions);
+  renderDailyDigest(sessions, nextClass, dueCardInfo);
+  renderTomorrow(sessions, saved);
 
-  // 3. If we have a next class from the timetable, pair it with the LAST lecture of that same subject
+  // 4. Populate Up next & Pre-class brief
   if (nextClass) {
     const subjectName = nextClass.subject.trim();
     const subjectLower = subjectName.toLowerCase();
@@ -159,6 +276,8 @@ async function renderNextClass() {
       const sTitle = (s.title || "").toLowerCase();
       return sSub === subjectLower || sSub.includes(subjectLower) || sTitle.includes(subjectLower);
     });
+
+    renderPreClassBrief(lastMatch || null);
 
     if (sourceLabel) {
       sourceLabel.textContent = lastMatch ? "From timetable · last class linked" : "From your timetable";
@@ -192,8 +311,9 @@ async function renderNextClass() {
     return;
   }
 
-  // 4. Fallback if no timetable is saved yet: show the latest recorded lecture
-  const latest = sessions[0];
+  const latest = sessions[0] || null;
+  renderPreClassBrief(latest);
+
   if (latest) {
     if (sourceLabel) {
       sourceLabel.textContent = "Latest lecture";
@@ -213,7 +333,6 @@ async function renderNextClass() {
     return;
   }
 
-  // 5. Clean empty state
   if (sourceLabel) sourceLabel.hidden = true;
   course.textContent = "Up next";
   time.textContent = "Nothing scheduled";
@@ -295,8 +414,7 @@ async function renderTodayTasks() {
 }
 
 renderTodayTasks();
-renderNextClass();
-renderDueCards();
+renderDashboard();
 
 function renderStudyBlocks() {
   const container = document.querySelector("#today-study-blocks");
