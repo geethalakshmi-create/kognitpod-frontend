@@ -81,7 +81,7 @@ function initInsights(){
  let reviewedCards=0;
  try { const reviews=JSON.parse(localStorage.getItem("kognitpod-card-reviews-v1")||"{}"); reviewedCards=Object.values(reviews).reduce((total,entry)=>total+(entry.reviewCount||0),0); } catch {}
  if(cards) cards.textContent=String(reviewedCards);
- import("./src/stores/local-recording-store.js").then(({listLocalRecordings})=>listLocalRecordings()).then(recordings=>{
+ import("../stores/local-recording-store.js").then(({listLocalRecordings})=>listLocalRecordings()).then(recordings=>{
    const totalMilliseconds=recordings.reduce((total,recording)=>total+(Number(recording.metadata?.durationMilliseconds)||0),0);
    if(minutes) minutes.textContent=String(Math.round(totalMilliseconds/60000));
  }).catch(()=>{ if(minutes) minutes.textContent="0"; });

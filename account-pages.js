@@ -112,7 +112,7 @@ async function calendarPage() {
 
 try {
   if (!isAccountMode()) {
-    await import("./batch2.js?v=3");
+    await import("./src/ui/batch2.js?v=3");
   } else if (document.querySelector("#subject-list")) {
     await subjectsPage();
   } else if (document.querySelector("#subject-title")) {
