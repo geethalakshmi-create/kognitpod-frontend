@@ -16,6 +16,56 @@ function formatTime(value) {
   return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${period}`;
 }
 
+function renderNeedsCheck(sessions) {
+  const countLabel = document.querySelector("#check-count-label");
+  const courseEl = document.querySelector("#check-course");
+  const titleEl = document.querySelector("#check-title");
+  const descEl = document.querySelector("#check-description");
+  const actionEl = document.querySelector("#check-action");
+  if (!titleEl) return;
+
+  // Collect all flags across recorded sessions
+  const allFlags = [];
+  for (const session of sessions) {
+    const flags = Array.isArray(session.note?.flags)
+      ? session.note.flags
+      : Array.isArray(session.flags)
+        ? session.flags
+        : [];
+    for (const flag of flags) {
+      allFlags.push({ flag, session });
+    }
+  }
+
+  if (!allFlags.length) {
+    if (countLabel) countLabel.textContent = "0 items";
+    if (courseEl) courseEl.textContent = "All caught up";
+    titleEl.textContent = "Nothing needs your check";
+    if (descEl) descEl.textContent = "No flagged transcript or board issues in your recent lectures.";
+    if (actionEl) actionEl.hidden = true;
+    return;
+  }
+
+  const { flag, session } = allFlags[0];
+  if (countLabel) {
+    countLabel.textContent = `${allFlags.length} item${allFlags.length === 1 ? "" : "s"}`;
+  }
+  if (courseEl) {
+    courseEl.textContent = session.subject_name || session.subject_id || session.title || "Lecture";
+  }
+  titleEl.textContent = flag.issue || "Verify transcript";
+  if (descEl) {
+    const quotePart = flag.quote ? `Heard: "${flag.quote}"` : "";
+    const suggestionPart = flag.suggestion ? `Suggestion: ${flag.suggestion}` : "";
+    descEl.textContent = [quotePart, suggestionPart].filter(Boolean).join(" · ") || "Open this lecture to verify the flagged section.";
+  }
+  if (actionEl) {
+    actionEl.href = `lecture-detail.html?id=${encodeURIComponent(session.id)}&from=today#check-this`;
+    actionEl.textContent = "Review";
+    actionEl.hidden = false;
+  }
+}
+
 async function renderNextClass() {
   const sourceLabel = document.querySelector("#up-next-source-label");
   const course = document.querySelector("#up-next-course");
@@ -62,6 +112,9 @@ async function renderNextClass() {
       console.error("Could not load lectures for Up next:", error);
     }
   }
+
+  // Update "Needs your check" from the same fetched sessions
+  renderNeedsCheck(sessions);
 
   // 3. If we have a next class from the timetable, pair it with the LAST lecture of that same subject
   if (nextClass) {
