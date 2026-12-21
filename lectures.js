@@ -105,12 +105,75 @@ emptyClearButton.addEventListener("click", clearFilters);
 updateDateLabel();
 filterLectures();
 
+function formatDuration(seconds) {
+  if (!seconds) return "0 min";
+  const mins = Math.max(1, Math.round(seconds / 60));
+  return `${mins} min`;
+}
+
+function renderAccountLectures(sessions) {
+  if (!dayGroups.length) return;
+  const listContainer = dayGroups[0].parentElement;
+
+  // Hide/remove the hardcoded sample cards and day groups
+  for (const group of dayGroups) group.remove();
+  lectureCards.length = 0;
+  dayGroups.length = 0;
+
+  // Group real sessions by date (YYYY-MM-DD)
+  const byDate = new Map();
+  for (const s of sessions) {
+    const iso = (s.started_at || "").slice(0, 10) || "unknown";
+    if (!byDate.has(iso)) byDate.set(iso, []);
+    byDate.get(iso).push(s);
+  }
+
+  for (const [iso, items] of byDate) {
+    const section = document.createElement("section");
+    section.className = "lecture-day-group";
+
+    const heading = document.createElement("h2");
+    if (iso !== "unknown") {
+      const [y, m, d] = iso.split("-").map(Number);
+      heading.textContent = dateLabelFormat.format(new Date(y, m - 1, d));
+    } else {
+      heading.textContent = "Recent lectures";
+    }
+    section.appendChild(heading);
+
+    for (const s of items) {
+      const card = document.createElement("a");
+      card.className = "lecture-card";
+      card.href = `lecture.html?id=${encodeURIComponent(s.id)}`;
+      card.dataset.course = s.subject_id || "general";
+      card.dataset.iso = iso;
+      card.dataset.search = `${s.title || ""} ${s.status || ""}`.toLowerCase();
+
+      card.innerHTML = `
+        <div class="lecture-card-body">
+          <div class="lecture-card-meta">${s.subject_id || "General"} · ${s.status}</div>
+          <h3 class="lecture-card-title">${s.title || "Untitled lecture"}</h3>
+          <div class="lecture-card-sub">${formatDuration(s.duration_s)} · ${s.chunk_count ?? 0} audio track(s)</div>
+        </div>
+      `;
+
+      section.appendChild(card);
+      lectureCards.push(card);
+    }
+
+    listContainer.insertBefore(section, emptyMessage);
+    dayGroups.push(section);
+  }
+
+  filterLectures();
+}
+
 async function syncAccountLectures() {
   if (!isAccountMode()) return;
   try {
     const sessions = await api.sessions.list();
     if (!Array.isArray(sessions)) return;
-    filterLectures();
+    renderAccountLectures(sessions);
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) return;
     console.error("Failed to load account lectures:", error);
