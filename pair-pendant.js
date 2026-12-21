@@ -1,4 +1,4 @@
-import { PendantPairingService } from "./pairing-service.js";
+import { PendantPairingService } from "./src/services/pairing-service.js";
 
 const pairingService = new PendantPairingService();
 const connectButton = document.querySelector("#connect-pendant");
