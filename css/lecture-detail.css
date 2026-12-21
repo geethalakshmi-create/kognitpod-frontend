@@ -363,6 +363,31 @@ body.app-dark .lecture-detail-shell {
   color: var(--ld-muted);
 }
 
+.concept-formulas {
+  margin-top: var(--space-3);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.concept-formulas pre {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-2);
+  background: var(--ld-tint);
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.concept-formulas code {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--app-text);
+}
+
 .concept-source {
   margin: var(--space-3) 0 0;
   padding-top: var(--space-3);
