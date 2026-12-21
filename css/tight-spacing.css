@@ -1,11 +1,35 @@
-/* tight-spacing.css (v3) - Subjects, Calendar, Insights
+/* tight-spacing.css (v4) - Subjects, Calendar, Insights
    Pulls the page content close to the left sidebar. Works together with tight-layout.js.
    Add class "tight-page" to <body>, and link this file LAST in <head>. */
 @media (min-width: 900px) {
   body.tight-page .app-main,
   body.tight-page .batch2-main {
-    max-width: 1000px !important;   /* wider, so the space freed on the left is used */
-    margin-right: auto !important;
+    max-width: none !important;   /* uses the full remaining width on the right */
+    width: auto !important;
+    margin-right: 24px !important;
     /* margin-left is set exactly by tight-layout.js */
+  }
+
+  body.tight-page .week-nav {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  body.tight-page .calendar-grid {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 10px;
+  }
+
+  body.tight-page .calendar-grid > * {
+    min-width: 0;
+  }
+
+  body.tight-page .calendar-grid * {
+    overflow-wrap: break-word;
+    word-break: normal;
   }
 }
