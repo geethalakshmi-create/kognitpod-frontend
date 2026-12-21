@@ -49,7 +49,6 @@ connectButton.addEventListener("click", async () => {
     }
     pairingState = result;
     renderPairingState();
-    window.location.assign("./import-timetable.html");
   } catch (error) {
     pairingFeedback.textContent = error.message;
   } finally {
