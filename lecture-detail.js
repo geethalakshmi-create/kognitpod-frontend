@@ -8,6 +8,7 @@ const backTarget = origin === "today" ? "today.html" : origin === "tasks" ? "tas
 const backLinks = [document.querySelector("#lecture-back"), document.querySelector(".lecture-bottom-back")].filter(Boolean);
 const shareButton = document.querySelector("#share-lecture");
 const tabs = [...document.querySelectorAll(".lecture-detail-tabs a")];
+const tabsNav = document.querySelector(".lecture-detail-tabs");
 const boardDialog = document.querySelector("#board-image-dialog");
 const shareDialog = document.querySelector("#lecture-share-sheet");
 const shareStatus = document.querySelector("#share-sheet-status");
@@ -296,21 +297,40 @@ async function loadAccountLecture() {
 
 backLinks.forEach((link) => { link.href = backTarget; });
 
-function updateActiveTab() {
+function updateActiveTab(scrollToSection = false) {
   const activeHash = window.location.hash || "#overview";
+
   tabs.forEach((tab) => {
-    if (tab.hash === activeHash) {
+    const isActive = tab.hash === activeHash;
+    if (isActive) {
       tab.setAttribute("aria-current", "location");
-      tab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+      if (tabsNav) {
+        const left = tab.offsetLeft - tabsNav.clientWidth / 2 + tab.clientWidth / 2;
+        tabsNav.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+      }
     } else {
       tab.removeAttribute("aria-current");
     }
   });
+
+  if (scrollToSection) {
+    const target = document.querySelector(activeHash);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
 }
 
-tabs.forEach((tab) => tab.addEventListener("click", () => window.setTimeout(updateActiveTab, 0)));
-window.addEventListener("hashchange", updateActiveTab);
-updateActiveTab();
+tabs.forEach((tab) => {
+  tab.addEventListener("click", (event) => {
+    event.preventDefault();
+    history.pushState(null, "", tab.hash);
+    updateActiveTab(true);
+  });
+});
+
+window.addEventListener("hashchange", () => updateActiveTab(true));
+updateActiveTab(false);
 
 shareButton?.addEventListener("click", () => {
   shareButton.setAttribute("aria-expanded", "true");
@@ -331,6 +351,6 @@ boardDialog?.addEventListener("click", (event) => {
   if (event.target === boardDialog) boardDialog.close();
 });
 
-if (sessionId || !isAccountMode()) {
+if (sessionId || isAccountMode()) {
   loadAccountLecture();
 }
