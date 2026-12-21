@@ -1,13 +1,25 @@
+import { api, ApiError } from "./src/api/client.js";
+import { isDemoMode } from "./src/api/screen-mode.js";
+
 const lectureParams = new URLSearchParams(window.location.search);
+const sessionId = lectureParams.get("id");
 const origin = lectureParams.get("from");
 const backTarget = origin === "today" ? "today.html" : origin === "tasks" ? "tasks.html" : "lectures.html";
-const backLinks = [document.querySelector("#lecture-back"), document.querySelector(".lecture-bottom-back")];
+const backLinks = [document.querySelector("#lecture-back"), document.querySelector(".lecture-bottom-back")].filter(Boolean);
 const shareButton = document.querySelector("#share-lecture");
-const feedback = document.querySelector("#lecture-detail-feedback");
 const tabs = [...document.querySelectorAll(".lecture-detail-tabs a")];
 const boardDialog = document.querySelector("#board-image-dialog");
 const shareDialog = document.querySelector("#lecture-share-sheet");
 const shareStatus = document.querySelector("#share-sheet-status");
+
+let activeBlobUrls = [];
+
+function revokeBlobUrls() {
+  for (const url of activeBlobUrls) URL.revokeObjectURL(url);
+  activeBlobUrls = [];
+}
+
+window.addEventListener("pagehide", revokeBlobUrls);
 
 const sampleLectures = {
   "CHEM 241": {
@@ -87,69 +99,116 @@ const sampleLectures = {
   }
 };
 
-const topic = lectureParams.get("topic") || "CHEM 241";
-const lectureKey = lectureParams.get("lecture") === "sn1"
-  ? "CHEM 241 SN1"
-  : topic.startsWith("ECON") ? "ECON 204" : "CHEM 241";
-const lecture = sampleLectures[lectureKey];
-
-document.querySelector("#lecture-title").textContent = lecture.title;
-document.querySelector("#lecture-course-line").textContent = lecture.course;
-document.querySelector("#lecture-meta-line").textContent = "Sample lecture · Date and duration unavailable";
-document.querySelector("#lecture-teacher-line").textContent = "Teacher unavailable · backend data not provided";
-const originalLanguage = "English";
-const languageNames = { en:"English", es:"Español", fr:"Français", de:"Deutsch", hi:"Hindi", ta:"Tamil", te:"Telugu", ml:"Malayalam", kn:"Kannada", ar:"Arabic", ja:"Japanese", zh:"Chinese" };
-let currentLanguageCode = "en";
-try { currentLanguageCode = localStorage.getItem("kognitpod-notes-language") || "en"; } catch {}
-const currentLanguage = languageNames[currentLanguageCode] || currentLanguageCode;
-document.querySelector("#lecture-language-line").textContent = `Notes language: ${originalLanguage}`;
-const rewriteButton = document.querySelector("#rewrite-notes-language");
-if (currentLanguageCode !== "en") {
-  rewriteButton.hidden = false;
-  rewriteButton.addEventListener("click", () => {
-    rewriteButton.textContent = "Rewrite unavailable";
-    rewriteButton.disabled = true;
-    document.querySelector("#lecture-language-line").textContent = `Notes language: ${originalLanguage} · ${currentLanguage} rewrite requires backend support`;
-  });
-}
-const keepAudio = (() => { try { return localStorage.getItem("kognitpod-keep-raw-audio") === "true"; } catch { return false; } })();
-const audioControls = document.querySelector("#lecture-audio-controls");
-if (keepAudio) audioControls.hidden = false;
-document.querySelector("#lecture-summary-text").textContent = lecture.summary;
-document.querySelector("#lecture-formula").innerHTML = lectureParams.get("lecture") === "sn1"
-  ? "<strong>SN1/SN2 rule:</strong> SN1 is stepwise through a carbocation; SN2 is concerted with backside attack."
-  : topic.startsWith("ECON")
-    ? "<strong>Nash equilibrium rule:</strong> No player improves payoff by changing strategy alone."
-    : "<strong>R/S rule:</strong> 1 → 2 → 3 clockwise = R, counterclockwise = S, with priority 4 away.";
-const keyPointsList = document.querySelector("#key-points-list");
-keyPointsList.replaceChildren(...lecture.points.map((point) => {
-  const item = document.createElement("li");
-  item.textContent = point;
-  return item;
-}));
-
-for (const [index, concept] of lecture.concepts.entries()) {
-  const conceptId = index === 0 ? "one" : "two";
-  document.querySelector(`#concept-${conceptId}-title`).textContent = concept.title;
-  document.querySelector(`#concept-${conceptId}-summary`).textContent = concept.summary;
-  document.querySelector(`#concept-${conceptId}-detail`).textContent = concept.detail;
-  document.querySelector(`#concept-${conceptId}-source`).textContent = concept.source;
+function renderPoints(points) {
+  const keyPointsList = document.querySelector("#key-points-list");
+  if (!keyPointsList) return;
+  keyPointsList.replaceChildren(...points.map((point) => {
+    const item = document.createElement("li");
+    item.textContent = point;
+    return item;
+  }));
 }
 
-if (!lecture.boardAvailable) {
-  document.querySelector("#open-board-image").hidden = true;
-  document.querySelector(".board-caption").hidden = true;
-  document.querySelector("#board-unavailable").hidden = false;
+function setBoardUnavailable(message) {
+  const openBtn = document.querySelector("#open-board-image");
+  const caption = document.querySelector(".board-caption");
+  const unavailable = document.querySelector("#board-unavailable");
+  if (openBtn) openBtn.hidden = true;
+  if (caption) caption.hidden = true;
+  if (unavailable) {
+    unavailable.hidden = false;
+    if (message) unavailable.textContent = message;
+  }
 }
 
-document.querySelector("#check-this-heading").textContent = lecture.boardAvailable ? "Check this" : "Sample verification note";
-document.querySelector("#check-this-text").textContent = lecture.boardAvailable
-  ? "Verify the lowest-priority substituent orientation before relying on an R/S assignment. This is an example review prompt, not a result from your recording."
-  : "No AI verification result is available for this sample lecture. Review the explanation against your course materials.";
+async function loadBoardPhoto(id, snapId) {
+  revokeBlobUrls();
+  try {
+    const blob = await api.sessions.photoBlob(id, snapId);
+    const url = URL.createObjectURL(blob);
+    activeBlobUrls.push(url);
+    const openBtn = document.querySelector("#open-board-image");
+    const img = boardDialog?.querySelector("img") || openBtn?.querySelector("img");
+    if (img) img.src = url;
+    if (openBtn) openBtn.hidden = false;
+    const unavailable = document.querySelector("#board-unavailable");
+    if (unavailable) unavailable.hidden = true;
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) return;
+    setBoardUnavailable("Board image could not be loaded.");
+  }
+}
 
-backLinks.forEach((link) => {
-  link.href = backTarget;
-});
+function renderDemoLecture() {
+  const topic = lectureParams.get("topic") || "CHEM 241";
+  const lectureKey = lectureParams.get("lecture") === "sn1"
+    ? "CHEM 241 SN1"
+    : topic.startsWith("ECON") ? "ECON 204" : "CHEM 241";
+  const lecture = sampleLectures[lectureKey];
+
+  document.querySelector("#lecture-title").textContent = lecture.title;
+  document.querySelector("#lecture-course-line").textContent = lecture.course;
+  document.querySelector("#lecture-meta-line").textContent = "Sample lecture · Date and duration unavailable";
+  document.querySelector("#lecture-teacher-line").textContent = "Teacher unavailable · backend data not provided";
+  document.querySelector("#lecture-summary-text").textContent = lecture.summary;
+  document.querySelector("#lecture-formula").innerHTML = lectureParams.get("lecture") === "sn1"
+    ? "<strong>SN1/SN2 rule:</strong> SN1 is stepwise through a carbocation; SN2 is concerted with backside attack."
+    : topic.startsWith("ECON")
+      ? "<strong>Nash equilibrium rule:</strong> No player improves payoff by changing strategy alone."
+      : "<strong>R/S rule:</strong> 1 → 2 → 3 clockwise = R, counterclockwise = S, with priority 4 away.";
+  renderPoints(lecture.points);
+
+  for (const [index, concept] of lecture.concepts.entries()) {
+    const conceptId = index === 0 ? "one" : "two";
+    document.querySelector(`#concept-${conceptId}-title`).textContent = concept.title;
+    document.querySelector(`#concept-${conceptId}-summary`).textContent = concept.summary;
+    document.querySelector(`#concept-${conceptId}-detail`).textContent = concept.detail;
+    document.querySelector(`#concept-${conceptId}-source`).textContent = concept.source;
+  }
+
+  if (!lecture.boardAvailable) setBoardUnavailable();
+}
+
+async function loadAccountLecture() {
+  if (!sessionId) {
+    document.querySelector("#lecture-title").textContent = "Lecture not found";
+    document.querySelector("#lecture-course-line").textContent = "Account lecture";
+    document.querySelector("#lecture-summary-text").textContent = "Select a lecture from your Lectures list.";
+    renderPoints([]);
+    setBoardUnavailable("No lecture selected.");
+    return;
+  }
+
+  document.querySelector("#lecture-title").textContent = "Loading lecture…";
+  try {
+    const session = await api.sessions.get(sessionId);
+    document.querySelector("#lecture-title").textContent = session.title || "Untitled lecture";
+    document.querySelector("#lecture-course-line").textContent = session.subject_name || "General";
+    document.querySelector("#lecture-meta-line").textContent = session.started_at
+      ? new Date(session.started_at).toLocaleString()
+      : "Date unavailable";
+    document.querySelector("#lecture-teacher-line").textContent = "Teacher unavailable · backend data not provided";
+    document.querySelector("#lecture-summary-text").textContent = session.summary || "No summary available yet.";
+
+    const points = Array.isArray(session.key_points) ? session.key_points : [];
+    renderPoints(points.length ? points : ["No key points available yet."]);
+
+    const firstSnapId = session.snapshots?.[0]?.id;
+    if (firstSnapId) {
+      await loadBoardPhoto(session.id, firstSnapId);
+    } else {
+      setBoardUnavailable("No board photos attached to this lecture.");
+    }
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) return;
+    document.querySelector("#lecture-title").textContent = "Could not load lecture";
+    document.querySelector("#lecture-summary-text").textContent =
+      err instanceof ApiError ? err.message : "Failed to load this lecture.";
+    setBoardUnavailable("Board image unavailable.");
+  }
+}
+
+backLinks.forEach((link) => { link.href = backTarget; });
 
 function updateActiveTab() {
   const activeHash = window.location.hash || "#overview";
@@ -163,56 +222,31 @@ function updateActiveTab() {
   });
 }
 
-tabs.forEach((tab) => {
-  tab.addEventListener("click", () => {
-    window.setTimeout(updateActiveTab, 0);
-  });
-});
-
+tabs.forEach((tab) => tab.addEventListener("click", () => window.setTimeout(updateActiveTab, 0)));
 window.addEventListener("hashchange", updateActiveTab);
 updateActiveTab();
 
-shareButton.addEventListener("click", () => {
+shareButton?.addEventListener("click", () => {
   shareButton.setAttribute("aria-expanded", "true");
   shareStatus.textContent = "Lecture sharing is not configured. No public link has been created.";
   shareDialog.showModal();
 });
 
-document.querySelector("#close-share-sheet").addEventListener("click", () => {
+document.querySelector("#close-share-sheet")?.addEventListener("click", () => {
   shareDialog.close();
-  shareButton.setAttribute("aria-expanded", "false");
+  shareButton?.setAttribute("aria-expanded", "false");
 });
 
-shareDialog.addEventListener("close", () => {
-  shareButton.setAttribute("aria-expanded", "false");
-});
+shareDialog?.addEventListener("close", () => shareButton?.setAttribute("aria-expanded", "false"));
 
-const copyShareButton = document.querySelector("#copy-share-link");
-const stopShareButton = document.querySelector("#stop-sharing");
-copyShareButton.addEventListener("click", async () => {
-  const demoUrl = `${window.location.origin}/shared-view.html?demo=1&lecture=sample`;
-  try {
-    await navigator.clipboard.writeText(demoUrl);
-    shareStatus.textContent = "Demo link copied. This is a local preview only; no public link was created.";
-  } catch {
-    shareStatus.textContent = `Demo link: ${demoUrl}. Clipboard access was unavailable; no public link was created.`;
-  }
-});
-
-stopShareButton.addEventListener("click", () => {
-  shareStatus.textContent = "Demo sharing stopped locally. No public link or server access was changed.";
-  document.querySelector("#share-read-only").checked = false;
-  document.querySelector("#share-photos").checked = false;
-});
-
-document.querySelector("#open-board-image").addEventListener("click", () => {
-  boardDialog.showModal();
-});
-
-document.querySelector("#close-board-image").addEventListener("click", () => {
-  boardDialog.close();
-});
-
-boardDialog.addEventListener("click", (event) => {
+document.querySelector("#open-board-image")?.addEventListener("click", () => boardDialog.showModal());
+document.querySelector("#close-board-image")?.addEventListener("click", () => boardDialog.close());
+boardDialog?.addEventListener("click", (event) => {
   if (event.target === boardDialog) boardDialog.close();
 });
+
+if (isDemoMode()) {
+  renderDemoLecture();
+} else {
+  loadAccountLecture();
+}

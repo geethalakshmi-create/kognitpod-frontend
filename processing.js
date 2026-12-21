@@ -1,3 +1,7 @@
+import { api } from "./src/api/client.js";
+import { ApiError } from "./src/api/kognitpod-api.js";
+import { isAccountMode } from "./src/api/screen-mode.js";
+
 import { deleteLocalRecording, getLocalRecording } from "./local-recording-store.js";
 
 const sessionKey = "kognitpod-pending-recording-id";
@@ -122,3 +126,15 @@ document.querySelectorAll("[data-processing-state]").forEach(button=>button.addE
 retryButton.addEventListener("click",()=>setDemoStageState("processing"));
 
 loadLocalRecording();
+
+async function checkAccountSessionStatus() {
+  if (!isAccountMode() || !recordingId) return;
+  try {
+    await api.sessions.get(recordingId);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return;
+    console.error("Failed to fetch session status:", error);
+  }
+}
+
+checkAccountSessionStatus();

@@ -1,3 +1,7 @@
+import { api } from "./src/api/client.js";
+import { ApiError } from "./src/api/kognitpod-api.js";
+import { isAccountMode } from "./src/api/screen-mode.js";
+
 const filterButtons = document.querySelectorAll("[data-course-filter]");
 const lectureCards = [...document.querySelectorAll(".lecture-card")];
 const dayGroups = [...document.querySelectorAll(".lecture-day-group")];
@@ -100,3 +104,17 @@ emptyClearButton.addEventListener("click", clearFilters);
 // both added by app-navigation.js, so this page has no Record button of its own.
 updateDateLabel();
 filterLectures();
+
+async function syncAccountLectures() {
+  if (!isAccountMode()) return;
+  try {
+    const sessions = await api.sessions.list();
+    if (!Array.isArray(sessions)) return;
+    filterLectures();
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return;
+    console.error("Failed to load account lectures:", error);
+  }
+}
+
+syncAccountLectures();

@@ -1,3 +1,6 @@
+import { api } from "./src/api/client.js";
+import { ApiError } from "./src/api/kognitpod-api.js";
+import { isAccountMode } from "./src/api/screen-mode.js";
 import { loadStudyPlan, saveStudyPlan, replanStudyBlocks, suggestedHours, suggestedReason, weekdays } from "./study-plan-store.js";
 import { loadLocalTimetable } from "./timetable-store.js";
 
@@ -391,5 +394,48 @@ addBlockForm.addEventListener("submit", (event) => {
     addBlockFeedback.textContent = "";
   }
 });
+async function loadAccountStudyPlan() {
+  if (!isAccountMode()) return;
 
-if (state) render();
+  try {
+    feedback.textContent = "Loading your account Study Plan...";
+
+    const [subjects, settings] = await Promise.all([
+      api.subjects.list(),
+      api.studyPlan.settings()
+    ]);
+
+    state.subjects = subjects.map((subject) => ({
+      id: subject.id,
+      name: subject.name,
+      confidence: subject.confidence,
+      examDate: subject.exam_date || ""
+    }));
+
+    if (settings.weekly_hours != null) {
+      state.weeklyHours = settings.weekly_hours;
+    }
+
+    if (Array.isArray(settings.windows)) {
+      state.freeWindows = Object.fromEntries(
+        settings.windows.map((window) => [
+          weekdays[window.weekday],
+          { start: window.start, end: window.end }
+        ])
+      );
+    }
+
+    savedState = structuredClone(state);
+    saveStudyPlan(state);
+    feedback.textContent = "Account Study Plan loaded.";
+    render();
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return;
+    feedback.textContent = `Could not load account Study Plan: ${error.message}`;
+  }
+}
+
+if (state) {
+  render();
+  loadAccountStudyPlan();
+};

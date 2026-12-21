@@ -1,111 +1,7 @@
-// Sample cards data with unique IDs
-const sampleCards = [
-  {
-    id: "card-1",
-    position: 6,
-    question: "Why is the lowest-priority substituent placed away from the viewer before assigning stereochemistry?",
-    answer: "Orienting substituent #4 away lets you read the 1 → 2 → 3 sequence directly: clockwise is (R), counterclockwise is (S).",
-    source: "Lecture 13 · 09:48"
-  },
-  {
-    id: "card-2",
-    position: 7,
-    question: "If the lowest-priority substituent (#4) is on a wedge pointing toward you, how do you determine (R) or (S)?",
-    answer: "Trace 1 → 2 → 3 as usual, then reverse the result: clockwise becomes (S) and counterclockwise becomes (R).",
-    source: "Lecture 14 · 14:22"
-  },
-  {
-    id: "card-3",
-    position: 8,
-    question: "What does an R configuration describe about the order of substituent priorities?",
-    answer: "With the lowest-priority group pointing away, priorities 1 → 2 → 3 move clockwise for an R configuration.",
-    source: "Lecture 14 · 16:05"
-  }
-];
 
-// LocalStorage key for review history
-const REVIEW_STORAGE_KEY = "kognitpod-card-reviews-v1";
-const REVIEW_INTERVALS = {
-  "Again": 60 * 1000,           // 1 minute
-  "Hard": 12 * 60 * 60 * 1000,  // 12 hours
-  "Good": 24 * 60 * 60 * 1000,  // 1 day
-  "Easy": 4 * 24 * 60 * 60 * 1000 // 4 days
-};
-
-// Initialize cards with review history from localStorage
-function initializeCards() {
-  const reviews = getReviewHistory();
-  return sampleCards.map(card => {
-    const cardReviewData = reviews[card.id];
-    return {
-      ...card,
-      reviews: cardReviewData?.reviews || [],
-      nextReviewDate: cardReviewData?.nextReviewDate || Date.now(),
-      reviewCount: cardReviewData?.reviewCount || 0
-    };
-  });
-}
-
-// Get review history from localStorage
-function getReviewHistory() {
-  try {
-    return JSON.parse(localStorage.getItem(REVIEW_STORAGE_KEY) || "{}");
-  } catch {
-    return {};
-  }
-}
-
-// Save review for a card
-function saveCardReview(cardId, rating) {
-  try {
-    const reviews = getReviewHistory();
-    if (!reviews[cardId]) {
-      reviews[cardId] = { reviews: [], nextReviewDate: Date.now(), reviewCount: 0 };
-    }
-
-    reviews[cardId].reviews.push({
-      rating: rating,
-      timestamp: Date.now()
-    });
-
-    // Calculate next review date based on rating interval
-    reviews[cardId].nextReviewDate = Date.now() + REVIEW_INTERVALS[rating];
-    reviews[cardId].reviewCount = (reviews[cardId].reviewCount || 0) + 1;
-
-    localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(reviews));
-    return reviews[cardId];
-  } catch (error) {
-    console.error("Failed to save card review:", error);
-    return null;
-  }
-}
-
-// Get cards that are due for review (or all cards if none are due)
-function getCardsForReview(cards) {
-  const now = Date.now();
-  const dueCards = cards.filter(card => card.nextReviewDate <= now);
-
-  // If no cards are due today, show all cards for initial learning
-  return dueCards.length > 0 ? dueCards : cards;
-}
-
-// Get review interval label for display
-function getIntervalLabel(rating) {
-  switch (rating) {
-    case "Again": return "1m";
-    case "Hard": return "12h";
-    case "Good": return "1d";
-    case "Easy": return "4d";
-    default: return "";
-  }
-}
-
-// Update progress bar
-function updateProgressBar() {
-  if (reviewCards.length === 0) return;
-  const percentage = (reviewedCardIds.size / reviewCards.length) * 100;
-  progressBar.style.width = `${percentage}%`;
-}
+import { api } from "./src/api/client.js";
+import { isAccountMode } from "./src/api/screen-mode.js";
+import { ApiError } from "./src/api/kognitpod-api.js";
 
 // DOM elements
 const question = document.querySelector("#card-question");
@@ -126,6 +22,7 @@ const flashcardScene = document.querySelector(".flashcard-scene");
 const allDone = document.querySelector("#cards-all-done");
 const progressBar = document.querySelector("#progress-bar");
 
+// Return navigation
 const returnDestinations = {
   subjects: { href: "subjects.html", label: "Subjects" },
   insights: { href: "insights.html", label: "Insights" },
@@ -133,126 +30,293 @@ const returnDestinations = {
   search: { href: "search.html", label: "Search" },
   mock: { href: "mock-test-review.html", label: "Mock Test Review" }
 };
+
 const returnSource = new URLSearchParams(location.search).get("from");
 const returnDestination = Object.hasOwn(returnDestinations, returnSource)
   ? returnDestinations[returnSource]
   : null;
+
 if (returnDestination) {
   const completionLink = allDone.querySelector("a");
   completionLink.href = returnDestination.href;
   completionLink.textContent = `Back to ${returnDestination.label}`;
   document.querySelector(".review-close").href = returnDestination.href;
+
   const menuLink = reviewMenu.querySelector("a");
   menuLink.href = returnDestination.href;
   menuLink.textContent = `Return to ${returnDestination.label}`;
 }
 
-// State management
+// State
 let allCards = [];
 let reviewCards = [];
 let currentCardIndex = 0;
 const reviewedCardIds = new Set();
+
 let isFlipped = false;
 let isAdvancing = false;
 let advanceTimer = null;
 let contentTimer = null;
+
 const FLIP_DURATION_MS = 600;
 
-// Apply flipped state to the card and its accessibility attributes
+// Update progress
+function updateProgressBar() {
+  const percentage = reviewCards.length
+    ? (reviewedCardIds.size / reviewCards.length) * 100
+    : 0;
+
+  progressBar.style.width = `${percentage}%`;
+}
+
+// Flip card
 function setFlipped(flipped) {
   isFlipped = flipped;
+
   flashcardElement.classList.toggle("is-flipped", flipped);
   flashcardElement.setAttribute("aria-pressed", String(flipped));
+
   flashcardElement.setAttribute(
     "aria-label",
-    flipped ? "Flashcard answer. Press to flip back to the question." : "Flashcard question. Press to reveal the answer."
+    flipped
+      ? "Flashcard answer. Press to flip back to the question."
+      : "Flashcard question. Press to reveal the answer."
   );
+
   frontFace.setAttribute("aria-hidden", String(flipped));
   backFace.setAttribute("aria-hidden", String(!flipped));
+
   recallSection.hidden = !flipped;
 }
 
-// Initialize and render card
+function toggleCardFlip() {
+  if (isAdvancing) return;
+  setFlipped(!isFlipped);
+}
+
+// Show current card
 function renderCard() {
   if (reviewCards.length === 0) {
     showAllDone();
     return;
   }
 
+  allDone.hidden = true;
+  flashcardScene.hidden = false;
+  recallSection.hidden = true;
+  nextButton.hidden = false;
+  previousButton.hidden = false;
+
   const card = reviewCards[currentCardIndex];
   const wasFlipped = isFlipped;
 
-  // Always return to the front. If the answer side is showing, swap the text
-  // halfway through the flip back so the next answer is never seen.
   clearTimeout(contentTimer);
+
   const applyContent = () => {
-    question.textContent = card.question;
-    answer.textContent = card.answer;
-    source.textContent = `Source: ${card.source}`;
+    question.textContent = card.question || "No question available";
+    answer.textContent = card.answer || "No answer available";
+    source.textContent = `Source: ${card.source || "Your flashcard"}`;
   };
+
   setFlipped(false);
+
   if (wasFlipped) {
-    contentTimer = setTimeout(applyContent, FLIP_DURATION_MS / 2);
+    contentTimer = setTimeout(
+      applyContent,
+      FLIP_DURATION_MS / 2
+    );
   } else {
     applyContent();
   }
 
-  const totalCards = reviewCards.length;
-  progress.textContent = `${currentCardIndex + 1} of ${totalCards}`;
+  progress.textContent =
+    `${currentCardIndex + 1} of ${reviewCards.length}`;
+
   updateProgressBar();
 
   previousButton.disabled = currentCardIndex === 0;
-  nextButton.disabled = currentCardIndex === totalCards - 1;
+  nextButton.disabled =
+    currentCardIndex === reviewCards.length - 1;
 
   recallFeedback.textContent = "";
   isAdvancing = false;
 
   recallButtons.forEach((button) => {
-    button.setAttribute("aria-pressed", "false");
-  });
+  button.disabled = false;
+  button.setAttribute("aria-pressed", "false");
+});
 }
 
-// Show all done message
+// Show completion screen
 function showAllDone() {
   clearTimeout(contentTimer);
+  clearTimeout(advanceTimer);
+
   flashcardScene.hidden = true;
-  document.querySelector(".recall-section").hidden = true;
+  recallSection.hidden = true;
   nextButton.hidden = true;
   previousButton.hidden = true;
   allDone.hidden = false;
-  progress.textContent = `${reviewedCardIds.size} of ${reviewCards.length} · Complete`;
+
+  const heading = allDone.querySelector("h2");
+  const message = allDone.querySelector("p");
+
+  heading.textContent = "You're all caught up";
+  message.textContent =
+    "There are no more flashcards due for review right now.";
+
+  progress.textContent =
+    `${reviewedCardIds.size} of ${reviewCards.length} · Complete`;
+
   progressBar.style.width = "100%";
 }
 
-// Flip the card between question and answer
-function toggleCardFlip() {
-  if (isAdvancing) return;
-  setFlipped(!isFlipped);
-}
+// Load cards from backend
+async function loadCardsFromBackend() {
+  if (!isAccountMode()) {
+    allCards = [];
+    reviewCards = [];
 
-// Advance to next card
-function goToNextCard(completeAtEnd = false) {
-  clearTimeout(advanceTimer);
-  if (currentCardIndex < reviewCards.length - 1) {
-    currentCardIndex += 1;
+    showAllDone();
+
+allDone.querySelector("h2").textContent =
+  "Sign in to review your flashcards";
+
+allDone.querySelector("p").textContent =
+  "Your saved flashcards will appear here after you sign in.";
+    return;
+  }
+
+  try {
+    const response = await api.cards.list({ due: true });
+
+    const cards = Array.isArray(response)
+      ? response
+      : (response?.items || []);
+
+    allCards = cards.map((card) => ({
+      ...card,
+      question: card.front,
+      answer: card.back,
+      source: card.source || card.topic || "Your flashcard"
+    }));
+
+    reviewCards = allCards;
+    currentCardIndex = 0;
+    reviewedCardIds.clear();
+
     renderCard();
-  } else if (completeAtEnd) {
-    if (reviewedCardIds.size === reviewCards.length) showAllDone();
-    else renderCard();
+
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return;
+    console.error("Failed to load flashcards:", error);
+
+    allDone.hidden = false;
+    flashcardScene.hidden = true;
+
+    allDone.querySelector("h2").textContent =
+      "Could not load flashcards";
+
+    allDone.querySelector("p").textContent =
+      error?.message || "Please check your connection and try again.";
   }
 }
 
-// Go to previous card
+// Navigation
+function goToNextCard(completeAtEnd = false) {
+  clearTimeout(advanceTimer);
+
+  if (currentCardIndex < reviewCards.length - 1) {
+    currentCardIndex += 1;
+    renderCard();
+    return;
+  }
+
+  if (completeAtEnd) {
+    if (reviewedCardIds.size === reviewCards.length) {
+      showAllDone();
+    } else {
+      isAdvancing = false;
+      recallFeedback.textContent =
+        "Please review this card before finishing.";
+    }
+  }
+}
+
 function goToPreviousCard() {
   clearTimeout(advanceTimer);
+
   if (currentCardIndex > 0) {
     currentCardIndex -= 1;
     renderCard();
   }
 }
 
-// Whole card is clickable and keyboard accessible
+// Save rating to backend
+async function saveRating(button) {
+  if (isAdvancing || !isFlipped) return;
+
+  const card = reviewCards[currentCardIndex];
+  if (!card?.id) return;
+
+  const rating = String(button.dataset.rating || "").toLowerCase();
+
+  const validRatings = ["again", "hard", "good", "easy"];
+
+  if (!validRatings.includes(rating)) {
+    recallFeedback.textContent = "Invalid rating.";
+    return;
+  }
+
+  isAdvancing = true;
+  recallFeedback.textContent = "Saving your review...";
+
+  recallButtons.forEach((item) => {
+    item.disabled = true;
+  });
+
+  try {
+    await api.cards.review(card.id, rating);
+
+    reviewedCardIds.add(card.id);
+    updateProgressBar();
+
+    recallButtons.forEach((item) => {
+      item.setAttribute(
+        "aria-pressed",
+        String(item === button)
+      );
+    });
+
+    recallFeedback.textContent =
+      `${rating.charAt(0).toUpperCase() + rating.slice(1)} saved successfully.`;
+
+    advanceTimer = setTimeout(() => {
+      recallButtons.forEach((item) => {
+        item.disabled = false;
+      });
+
+      goToNextCard(true);
+    }, 1000);
+
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return;
+    console.error("Failed to save review:", error);
+
+    isAdvancing = false;
+
+    recallFeedback.textContent =
+      error?.message || "Could not save your review. Please try again.";
+
+    recallButtons.forEach((item) => {
+      item.disabled = false;
+    });
+  }
+}
+
+// Flashcard events
 flashcardElement.addEventListener("click", toggleCardFlip);
+
 flashcardElement.addEventListener("keydown", (event) => {
   if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
@@ -260,50 +324,40 @@ flashcardElement.addEventListener("keydown", (event) => {
   }
 });
 
-// Rating button handlers
+// Rating events
 recallButtons.forEach((button) => {
   button.addEventListener("click", () => {
-    if (isAdvancing || !isFlipped) return;
-    isAdvancing = true;
-
-    const rating = button.dataset.rating;
-    const card = reviewCards[currentCardIndex];
-
-    const savedReview = saveCardReview(card.id, rating);
-    if (savedReview) reviewedCardIds.add(card.id);
-    updateProgressBar();
-
-    recallButtons.forEach((item) => {
-      item.setAttribute("aria-pressed", String(item === button));
-    });
-
-    recallFeedback.textContent = `${rating} selected · This card will return in ${getIntervalLabel(rating)}`;
-    advanceTimer = setTimeout(() => goToNextCard(true), 1000);
+    saveRating(button);
   });
 });
 
-previousButton.addEventListener("click", () => {
-  goToPreviousCard();
-});
+// Previous and next buttons
+previousButton.addEventListener("click", goToPreviousCard);
 
 nextButton.addEventListener("click", () => {
   goToNextCard();
 });
 
-// Menu button toggle
+// Menu toggle
 menuButton.addEventListener("click", () => {
-  const isExpanded = menuButton.getAttribute("aria-expanded") === "true";
+  const isExpanded =
+    menuButton.getAttribute("aria-expanded") === "true";
+
   menuButton.setAttribute("aria-expanded", String(!isExpanded));
   reviewMenu.hidden = isExpanded;
 });
 
 document.addEventListener("click", (event) => {
-  if (reviewMenu.hidden || event.target.closest(".review-menu-wrap")) return;
+  if (
+    reviewMenu.hidden ||
+    event.target.closest(".review-menu-wrap")
+  ) {
+    return;
+  }
+
   reviewMenu.hidden = true;
   menuButton.setAttribute("aria-expanded", "false");
 });
 
-// Initialize app
-allCards = initializeCards();
-reviewCards = getCardsForReview(allCards);
-renderCard();
+// Start
+loadCardsFromBackend();
