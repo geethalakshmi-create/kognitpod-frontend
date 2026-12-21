@@ -66,6 +66,39 @@ function renderNeedsCheck(sessions) {
   }
 }
 
+async function renderDueCards() {
+  const countEl = document.querySelector("#due-count");
+  const metaEl = document.querySelector("#due-summary-meta");
+  if (!countEl || !metaEl) return;
+
+  if (!isAccountMode()) {
+    countEl.textContent = "0";
+    metaEl.textContent = "Sign in to see due cards";
+    return;
+  }
+
+  try {
+    const response = await api.cards.list({ due: true });
+    const cards = Array.isArray(response) ? response : (response?.items || []);
+    countEl.textContent = String(cards.length);
+
+    if (!cards.length) {
+      metaEl.textContent = "All caught up for today";
+      return;
+    }
+
+    const subjects = new Set(
+      cards.map((c) => c.subject_name || c.subject || c.session_title || c.topic || "General")
+    );
+    metaEl.textContent = `Review workload · ${subjects.size} ${subjects.size === 1 ? "topic" : "topics"}`;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return;
+    console.error("Could not load due cards:", error);
+    countEl.textContent = "—";
+    metaEl.textContent = "Could not load card count";
+  }
+}
+
 async function renderNextClass() {
   const sourceLabel = document.querySelector("#up-next-source-label");
   const course = document.querySelector("#up-next-course");
@@ -263,6 +296,7 @@ async function renderTodayTasks() {
 
 renderTodayTasks();
 renderNextClass();
+renderDueCards();
 
 function renderStudyBlocks() {
   const container = document.querySelector("#today-study-blocks");

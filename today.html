@@ -15,7 +15,7 @@
     <script src="brand.js" defer></script>
     <script src="app-navigation.js?v=2" defer></script>
     <script src="app-theme.js?v=2" defer></script>
-    <script type="module" src="today.js?v=6"></script>
+    <script type="module" src="today.js?v=7"></script>
   </head>
   <body class="application-page app-light tight-page">
     <main class="application-shell today-shell">
@@ -71,13 +71,13 @@
           <div class="due-summary-top">
             <div>
               <h2 id="due-heading">Cards due today</h2>
-              <p>Review workload · 2 courses</p>
+              <p id="due-summary-meta">Checking your cards…</p>
             </div>
-            <strong class="due-count">32</strong>
+            <strong class="due-count" id="due-count">—</strong>
           </div>
           <div class="due-actions">
             <a class="app-button today-primary-action" href="cards-review.html?from=today">Start review</a>
-            <a class="today-secondary-action" href="cards-review.html?from=today">Preview cards</a>
+            <a class="today-secondary-action" href="cards-review.html?from=today&amp;mode=preview">Preview cards</a>
           </div>
           <a class="today-record-action" href="record-processing.html">
             <svg class="app-icon app-icon-small" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#microphone" /></svg>

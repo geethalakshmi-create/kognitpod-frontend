@@ -2,6 +2,9 @@ import { api } from "./src/api/client.js";
 import { isAccountMode } from "./src/api/screen-mode.js";
 import { ApiError } from "./src/api/kognitpod-api.js";
 
+// Check if opened in read-only preview mode (?mode=preview)
+const isPreviewMode = new URLSearchParams(location.search).get("mode") === "preview";
+
 // DOM elements
 const courseHeading = document.querySelector("#card-course-heading");
 const question = document.querySelector("#card-question");
@@ -86,7 +89,7 @@ function setFlipped(flipped) {
   frontFace.setAttribute("aria-hidden", String(flipped));
   backFace.setAttribute("aria-hidden", String(!flipped));
 
-  recallSection.hidden = !flipped;
+  recallSection.hidden = isPreviewMode || !flipped;
 }
 
 function toggleCardFlip() {
@@ -137,8 +140,9 @@ function renderCard() {
     applyContent();
   }
 
-  progress.textContent =
-    `${currentCardIndex + 1} of ${reviewCards.length}`;
+  progress.textContent = isPreviewMode
+    ? `${currentCardIndex + 1} of ${reviewCards.length} · Preview`
+    : `${currentCardIndex + 1} of ${reviewCards.length}`;
 
   updateProgressBar();
 
@@ -167,7 +171,7 @@ function showAllDone() {
   allDone.hidden = false;
 
   if (courseHeading) {
-    courseHeading.textContent = "Review complete";
+    courseHeading.textContent = isPreviewMode ? "Preview complete" : "Review complete";
   }
 
   const heading = allDone.querySelector("h2");
@@ -266,7 +270,7 @@ function goToPreviousCard() {
 
 // Save rating to backend
 async function saveRating(button) {
-  if (isAdvancing || !isFlipped) return;
+  if (isPreviewMode || isAdvancing || !isFlipped) return;
 
   const card = reviewCards[currentCardIndex];
   if (!card?.id) return;
