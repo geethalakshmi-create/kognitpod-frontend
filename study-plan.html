@@ -15,7 +15,7 @@
     <script src="brand.js" defer></script>
     <script src="app-theme.js?v=2" defer></script>
     <script src="app-navigation.js?v=3" defer></script>
-    <script type="module" src="study-plan.js?v=1"></script>
+    <script type="module" src="study-plan.js?v=2"></script>
   </head>
   <body class="application-page app-light tight-page">
     <main class="application-shell batch2-shell study-plan-shell">
@@ -62,8 +62,9 @@
             <section class="study-plan-card batch2-card app-card" aria-labelledby="hours-heading">
               <h2 id="hours-heading">Weekly study hours</h2>
               <label for="weekly-hours">Hours available</label>
-              <input id="weekly-hours" type="number" min="1" max="80" step="0.5" />
+              <input id="weekly-hours" type="number" min="1" max="80" step="0.5" placeholder="e.g. 10" />
               <p class="batch2-note" id="weekly-hours-note"></p>
+              <p class="batch2-note" id="plan-scheduled-summary"></p>
             </section>
 
             <section class="study-plan-card batch2-card app-card" aria-labelledby="subjects-heading">
