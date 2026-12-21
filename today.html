@@ -15,7 +15,7 @@
     <script src="brand.js" defer></script>
     <script src="app-navigation.js?v=2" defer></script>
     <script src="app-theme.js?v=2" defer></script>
-    <script type="module" src="today.js?v=5"></script>
+    <script type="module" src="today.js?v=6"></script>
   </head>
   <body class="application-page app-light tight-page">
     <main class="application-shell today-shell">
@@ -55,15 +55,15 @@
         <section class="today-section" aria-labelledby="check-heading">
           <div class="today-section-heading">
             <h2 id="check-heading">Needs your check</h2>
-            <span class="today-count-label">1 item</span>
+            <span class="today-count-label" id="check-count-label"></span>
           </div>
-          <article class="attention-card app-card">
+          <article class="attention-card app-card" id="check-card">
             <div class="attention-card-top">
-              <span class="attention-course">CHEM 241</span>
+              <span class="attention-course" id="check-course"></span>
             </div>
-            <h3>C-3 Substituent Priority</h3>
-            <p>Chalkboard glare obscured the dashed bond at 18:42; AI inferred (S) configuration from spoken context.</p>
-            <a class="attention-action" href="cards-review.html?from=today">Review</a>
+            <h3 id="check-title">Checking your lectures…</h3>
+            <p id="check-description"></p>
+            <a class="attention-action" id="check-action" href="lectures.html" hidden>Review</a>
           </article>
         </section>
 
