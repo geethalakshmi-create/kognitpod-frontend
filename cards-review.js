@@ -1,9 +1,9 @@
-
 import { api } from "./src/api/client.js";
 import { isAccountMode } from "./src/api/screen-mode.js";
 import { ApiError } from "./src/api/kognitpod-api.js";
 
 // DOM elements
+const courseHeading = document.querySelector("#card-course-heading");
 const question = document.querySelector("#card-question");
 const answer = document.querySelector("#card-answer");
 const source = document.querySelector("#card-source");
@@ -113,6 +113,14 @@ function renderCard() {
   clearTimeout(contentTimer);
 
   const applyContent = () => {
+    if (courseHeading) {
+      courseHeading.textContent =
+        card.subject_name ||
+        card.subject ||
+        card.session_title ||
+        card.topic ||
+        "General";
+    }
     question.textContent = card.question || "No question available";
     answer.textContent = card.answer || "No answer available";
     source.textContent = `Source: ${card.source || "Your flashcard"}`;
@@ -142,9 +150,9 @@ function renderCard() {
   isAdvancing = false;
 
   recallButtons.forEach((button) => {
-  button.disabled = false;
-  button.setAttribute("aria-pressed", "false");
-});
+    button.disabled = false;
+    button.setAttribute("aria-pressed", "false");
+  });
 }
 
 // Show completion screen
@@ -157,6 +165,10 @@ function showAllDone() {
   nextButton.hidden = true;
   previousButton.hidden = true;
   allDone.hidden = false;
+
+  if (courseHeading) {
+    courseHeading.textContent = "Review complete";
+  }
 
   const heading = allDone.querySelector("h2");
   const message = allDone.querySelector("p");
@@ -179,11 +191,11 @@ async function loadCardsFromBackend() {
 
     showAllDone();
 
-allDone.querySelector("h2").textContent =
-  "Sign in to review your flashcards";
+    allDone.querySelector("h2").textContent =
+      "Sign in to review your flashcards";
 
-allDone.querySelector("p").textContent =
-  "Your saved flashcards will appear here after you sign in.";
+    allDone.querySelector("p").textContent =
+      "Your saved flashcards will appear here after you sign in.";
     return;
   }
 
