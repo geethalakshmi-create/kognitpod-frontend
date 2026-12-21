@@ -568,7 +568,7 @@ photoInput.addEventListener("change", async () => {
   setStatus(photoFeedback, "Reading timetable from image…", "warning");
   try {
     const result = await api.timetable.importImage(file, { commit: false, replace: false });
-    const slots = Array.isArray(result) ? result : (result?.slots || result?.items || []);
+    const slots = Array.isArray(result) ? result : (result?.proposed || result?.slots || result?.items || []);
     const parsedClasses = slots.map((slot) => ({
       id: state.nextId++,
       subject: slot.subject?.name || slot.subject_name || slot.subject || "Untitled",
