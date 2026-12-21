@@ -1,10 +1,35 @@
-/* tight-spacing.css (v4) - Subjects, Calendar, Insights
-   Pulls the page content close to the left sidebar. Works together with tight-layout.js.
-   Add class "tight-page" to <body>, and link this file LAST in <head>. */
+/* tight-spacing.css (v5) - Subjects, Calendar, Insights
+   Desktop: full-width layout aligned to the sidebar.
+   Mobile: readable day columns with horizontal scroll and no text overflow. */
+
+/* Applies to BOTH mobile and desktop */
+body.tight-page .calendar-grid > * {
+  min-width: 0;
+}
+
+body.tight-page .calendar-grid * {
+  overflow-wrap: break-word;
+  word-break: normal;
+  box-sizing: border-box;
+}
+
+/* Mobile & narrow screens */
+@media (max-width: 899px) {
+  body.tight-page .calendar-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(170px, 1fr);
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+  }
+}
+
+/* Desktop & laptop screens */
 @media (min-width: 900px) {
   body.tight-page .app-main,
   body.tight-page .batch2-main {
-    max-width: none !important;   /* uses the full remaining width on the right */
+    max-width: none !important;
     width: auto !important;
     margin-right: 24px !important;
     /* margin-left is set exactly by tight-layout.js */
@@ -22,14 +47,5 @@
     width: 100%;
     grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
     gap: 10px;
-  }
-
-  body.tight-page .calendar-grid > * {
-    min-width: 0;
-  }
-
-  body.tight-page .calendar-grid * {
-    overflow-wrap: break-word;
-    word-break: normal;
   }
 }
