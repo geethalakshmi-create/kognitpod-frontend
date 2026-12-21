@@ -161,7 +161,11 @@ function renderAccountLectures(sessions) {
       lectureCards.push(card);
     }
 
-    listContainer.insertBefore(section, emptyMessage);
+    if (emptyMessage && emptyMessage.parentElement === listContainer) {
+      listContainer.insertBefore(section, emptyMessage);
+    } else {
+      listContainer.appendChild(section);
+    }
     dayGroups.push(section);
   }
 
