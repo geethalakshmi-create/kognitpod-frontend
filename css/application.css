@@ -589,19 +589,6 @@ kognitpod-bottom-nav {
     height: 20px;
   }
 
-  /* Sample profile footer. Replace with real user data from JS when available. */
-  .app-desktop-sidebar::after {
-    display: block;
-    margin-top: auto;
-    padding: var(--space-5) var(--space-3) var(--space-1);
-    border-top: 1px solid var(--app-border);
-    color: var(--app-text);
-    content: "Devon Patel\A Sophomore";
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.5;
-    white-space: pre-line;
-  }
 }
 
 @media (min-width: 1200px) {
