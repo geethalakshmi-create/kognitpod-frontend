@@ -424,6 +424,10 @@ body.pair-screen main :is(input, select, textarea):focus {
   stroke-width: 1.7;
 }
 
+.password-toggle[aria-pressed="false"] .eye-slash {
+  display: none;
+}
+
 .field-error {
   display: none;
   margin: -2px 0 0;

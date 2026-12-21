@@ -641,7 +641,7 @@ saveButton.addEventListener("click", async () => {
         delete userLabels[slot.id];
         persistLabels();
       }
-      window.location.assign("./calendar.html");
+      window.location.assign(new URLSearchParams(location.search).has("reimport") ? "./calendar.html" : "./today.html");
     } catch (error) {
       const reason = error instanceof ApiError || error instanceof Error ? error.message : "The request failed.";
       setStatus(saveFeedback, `Could not finish saving: ${reason} Some changes may already be saved; review and retry.`, "error");
@@ -660,7 +660,7 @@ saveButton.addEventListener("click", async () => {
     return;
   }
 
-  window.location.assign("./calendar.html");
+  window.location.assign(new URLSearchParams(location.search).has("reimport") ? "./calendar.html" : "./today.html");
 });
 
 function updateOfflineNotice() {

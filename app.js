@@ -115,9 +115,11 @@ form.addEventListener("submit", async (event) => {
         : "Account created, but this browser could not exit demo mode. Enable browser session storage, then sign in.");
     }
     passwordInput.value = "";
-    window.location.assign(signInMode ? "./today.html" : "./consent.html");
+    window.location.assign("./consent.html");
   } catch (error) {
-    showIntegrationMessage(error instanceof ApiError || error instanceof Error
+    showIntegrationMessage(error instanceof ApiError && error.status >= 500
+      ? "The KognitPod server had a problem. Please try again in a moment."
+      : error instanceof Error
       ? error.message
       : "Something went wrong. Please try again.");
   } finally {

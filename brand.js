@@ -49,7 +49,10 @@ function createGlobalNavLink(href, label, iconId, className) {
 }
 
 function mountGlobalNavigation() {
-  const shell = document.querySelector("main.application-shell, main.welcome-page, main.consent-page");
+  // Timetable setup is an onboarding step unless opened from Settings (?reimport=1).
+  if (location.pathname.includes("import-timetable") && !new URLSearchParams(location.search).has("reimport")) return;
+
+  const shell = document.querySelector("main.application-shell");
   if (!shell || shell.querySelector(":scope > .global-top-nav")) return;
 
   const oldHeader = [...shell.querySelectorAll("header")]

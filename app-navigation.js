@@ -177,7 +177,10 @@ class KognitPodBottomNav extends HTMLElement {
 customElements.define("kognitpod-bottom-nav", KognitPodBottomNav);
 
 function mountNavigationHost() {
-  const root = document.querySelector("main.application-shell, main.welcome-page, main.consent-page");
+  // Timetable setup is an onboarding step unless opened from Settings (?reimport=1).
+  if (location.pathname.includes("import-timetable") && !new URLSearchParams(location.search).has("reimport")) return;
+
+  const root = document.querySelector("main.application-shell");
   if (!root || root.querySelector("kognitpod-bottom-nav")) return;
 
   root.append(document.createElement("kognitpod-bottom-nav"));
