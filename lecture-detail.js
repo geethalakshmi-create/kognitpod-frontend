@@ -1,5 +1,5 @@
 import { api, ApiError } from "./src/api/client.js";
-import { isDemoMode } from "./src/api/screen-mode.js";
+import { isAccountMode } from "./src/api/screen-mode.js";
 
 const lectureParams = new URLSearchParams(window.location.search);
 const sessionId = lectureParams.get("id");
@@ -331,6 +331,6 @@ boardDialog?.addEventListener("click", (event) => {
   if (event.target === boardDialog) boardDialog.close();
 });
 
-if (sessionId || !isDemoMode()) {
+if (sessionId || !isAccountMode()) {
   loadAccountLecture();
 }
