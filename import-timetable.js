@@ -90,9 +90,7 @@ const state = {
 
 if (accountMode) {
   calendarFileInput.disabled = true;
-  photoInput.disabled = true;
   setStatus(calendarFileFeedback, "Timetable file import is currently unavailable for account data.", "warning");
-  setStatus(photoFeedback, "Timetable photo import is currently unavailable for account data.", "warning");
   setStatus(calendarUrlFeedback, "Calendar URL sync is not supported.", "warning");
   document.querySelector('label[for="class-teacher"]').append(" · Saved in this browser only; not synced");
   document.querySelector('label[for="class-subject"]').append(" · New names create a subject in your account");
@@ -531,7 +529,7 @@ calendarUrlInput.addEventListener("input", () => {
   setStatus(calendarUrlFeedback, "");
 });
 
-photoInput.addEventListener("change", () => {
+photoInput.addEventListener("change", async () => {
   const file = photoInput.files?.[0];
   setStatus(photoFeedback, "");
   photoInput.removeAttribute("aria-invalid");
@@ -559,7 +557,45 @@ photoInput.addEventListener("change", () => {
   photoPreviewImage.src = state.photoUrl;
   photoPreview.hidden = false;
   photoUploadLabel.textContent = file.name;
-  setStatus(photoFeedback, "Image preview ready. Timetable photo extraction (OCR) isn't configured; no classes were detected. Add classes manually.", "warning");
+
+  if (!accountMode) {
+    setStatus(photoFeedback, "Image preview ready. Timetable photo extraction (OCR) isn't configured; no classes were detected. Add classes manually.", "warning");
+    return;
+  }
+
+  state.isParsing = true;
+  updateSaveButton();
+  setStatus(photoFeedback, "Reading timetable from image…", "warning");
+  try {
+    const result = await api.timetable.importImage(file, { commit: false, replace: false });
+    const slots = Array.isArray(result) ? result : (result?.slots || result?.items || []);
+    const parsedClasses = slots.map((slot) => ({
+      id: state.nextId++,
+      subject: slot.subject?.name || slot.subject_name || slot.subject || "Untitled",
+      days: [typeof slot.weekday === "number" ? weekdays[(slot.weekday + 1) % 7] : slot.day],
+      start: slot.start_time || slot.start,
+      end: slot.end_time || slot.end,
+      location: slot.room || slot.location || "",
+      teacher: "",
+      source: "photo"
+    }));
+    state.classes = parsedClasses;
+    state.saved = false;
+    state.showReview = true;
+    setStatus(
+      photoFeedback,
+      parsedClasses.length
+        ? `Found ${parsedClasses.length} class${parsedClasses.length === 1 ? "" : "es"}. Review below and click Save timetable.`
+        : "No classes could be read from that image. Try a clearer photo or add classes manually.",
+      parsedClasses.length ? "success" : "warning"
+    );
+  } catch (error) {
+    const reason = error instanceof ApiError || error instanceof Error ? error.message : "Could not read the image.";
+    setStatus(photoFeedback, reason, "error");
+  } finally {
+    state.isParsing = false;
+    renderSchedule();
+  }
 });
 
 removePhotoButton.addEventListener("click", () => {
@@ -679,4 +715,6 @@ if (loadError) {
   saveButton.disabled = true;
   classForm.querySelectorAll("input, select, button").forEach((element) => { element.disabled = true; });
   setStatus(saveFeedback, loadError instanceof Error ? loadError.message : "Could not load the timetable.", "error");
+} else {
+  setStatus(saveFeedback, "");
 }
