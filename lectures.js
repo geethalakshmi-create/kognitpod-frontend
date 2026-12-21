@@ -3,8 +3,8 @@ import { ApiError } from "./src/api/kognitpod-api.js";
 import { isAccountMode } from "./src/api/screen-mode.js";
 
 const filterButtons = document.querySelectorAll("[data-course-filter]");
-const lectureCards = [...document.querySelectorAll(".lecture-card")];
-const dayGroups = [...document.querySelectorAll(".lecture-day-group")];
+const allChip = document.querySelector("#all-lectures-chip");
+const listContainer = document.querySelector("#lecture-list");
 const searchInput = document.querySelector("#lecture-search");
 const dateButton = document.querySelector("#lecture-date-button");
 const dateValue = document.querySelector("#lecture-date-value");
@@ -12,14 +12,22 @@ const clearFiltersButton = document.querySelector("#clear-lecture-filters");
 const emptyClearButton = document.querySelector("#empty-clear-filters");
 const emptyMessage = document.querySelector("#empty-lectures");
 
+let lectureCards = [];
+let dayGroups = [];
 let activeCourse = "all";
-let activeDate = null; // ISO string such as "2026-12-15", or null for all dates
+let activeDate = null;
 
 const dateLabelFormat = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
   month: "short",
   day: "numeric",
   year: "numeric"
+});
+
+const dayHeadingFormat = new Intl.DateTimeFormat("en-US", {
+  weekday: "long",
+  month: "short",
+  day: "numeric"
 });
 
 function updateDateLabel() {
@@ -29,6 +37,12 @@ function updateDateLabel() {
   }
   const [year, month, day] = activeDate.split("-").map(Number);
   dateValue.textContent = dateLabelFormat.format(new Date(year, month - 1, day));
+}
+
+function formatDuration(seconds) {
+  if (!seconds) return "0 min";
+  const mins = Math.max(1, Math.round(seconds / 60));
+  return `${mins} min`;
 }
 
 function filterLectures() {
@@ -43,7 +57,6 @@ function filterLectures() {
     if (!card.hidden) visibleCount += 1;
   }
 
-  // Hide a day heading when none of its lectures are showing
   for (const group of dayGroups) {
     group.hidden = !group.querySelector(".lecture-card:not([hidden])");
   }
@@ -70,7 +83,7 @@ function openDatePicker() {
   dateButton.setAttribute("aria-expanded", "true");
   window.KognitPodDatePicker.open({
     value: activeDate,
-    viewDate: lectureDates[lectureDates.length - 1], // open on the month of the latest lecture
+    viewDate: lectureDates[lectureDates.length - 1],
     marked: lectureDates,
     markedLabel: "has lectures",
     returnFocus: dateButton,
@@ -83,6 +96,73 @@ function openDatePicker() {
       dateButton.setAttribute("aria-expanded", "false");
     }
   });
+}
+
+function renderAccountLectures(sessions) {
+  if (!listContainer) return;
+
+  listContainer.innerHTML = "";
+  lectureCards = [];
+  dayGroups = [];
+
+  if (allChip) {
+    allChip.textContent = `All (${sessions.length})`;
+  }
+
+  const byDate = new Map();
+  for (const s of sessions) {
+    const iso = (s.started_at || "").slice(0, 10) || "unknown";
+    if (!byDate.has(iso)) byDate.set(iso, []);
+    byDate.get(iso).push(s);
+  }
+
+  for (const [iso, items] of byDate) {
+    const section = document.createElement("section");
+    section.className = "lecture-day-group";
+
+    const heading = document.createElement("h2");
+    heading.className = "lecture-day-heading";
+    if (iso !== "unknown") {
+      const [y, m, d] = iso.split("-").map(Number);
+      heading.textContent = dayHeadingFormat.format(new Date(y, m - 1, d));
+    } else {
+      heading.textContent = "Recent lectures";
+    }
+    section.appendChild(heading);
+
+    for (const s of items) {
+      const card = document.createElement("a");
+      card.className = "lecture-card app-card";
+      card.href = `lecture-detail.html?id=${encodeURIComponent(s.id)}&from=lectures`;
+      card.dataset.course = s.subject_id || "general";
+      card.dataset.iso = iso;
+      card.dataset.search = `${s.title || ""} ${s.status || ""}`.toLowerCase();
+
+      const statusLabel = s.status ? s.status.charAt(0).toUpperCase() + s.status.slice(1) : "Ready";
+      const statusClass = s.status === "ready" ? "ready" : "warning";
+      const tracks = s.chunk_count ?? 0;
+
+      card.innerHTML = `
+        <div class="lecture-card-top">
+          <span class="lecture-course">${s.subject_id || "General"}</span>
+          <span class="lecture-status ${statusClass}">${statusLabel}</span>
+        </div>
+        <h3>${s.title || "Untitled lecture"}</h3>
+        <div class="lecture-card-meta">
+          <span>${formatDuration(s.duration_s)}</span>
+          <span>${tracks} audio track${tracks === 1 ? "" : "s"}</span>
+        </div>
+      `;
+
+      section.appendChild(card);
+      lectureCards.push(card);
+    }
+
+    listContainer.appendChild(section);
+    dayGroups.push(section);
+  }
+
+  filterLectures();
 }
 
 filterButtons.forEach((button) => {
@@ -100,80 +180,13 @@ dateButton.addEventListener("click", openDatePicker);
 clearFiltersButton.addEventListener("click", clearFilters);
 emptyClearButton.addEventListener("click", clearFilters);
 
-// Recording starts from the floating Record button (phone) or the sidebar button (desktop),
-// both added by app-navigation.js, so this page has no Record button of its own.
 updateDateLabel();
-filterLectures();
-
-function formatDuration(seconds) {
-  if (!seconds) return "0 min";
-  const mins = Math.max(1, Math.round(seconds / 60));
-  return `${mins} min`;
-}
-
-function renderAccountLectures(sessions) {
-  if (!dayGroups.length) return;
-  const listContainer = dayGroups[0].parentElement;
-
-  // Hide/remove the hardcoded sample cards and day groups
-  for (const group of dayGroups) group.remove();
-  lectureCards.length = 0;
-  dayGroups.length = 0;
-
-  // Group real sessions by date (YYYY-MM-DD)
-  const byDate = new Map();
-  for (const s of sessions) {
-    const iso = (s.started_at || "").slice(0, 10) || "unknown";
-    if (!byDate.has(iso)) byDate.set(iso, []);
-    byDate.get(iso).push(s);
-  }
-
-  for (const [iso, items] of byDate) {
-    const section = document.createElement("section");
-    section.className = "lecture-day-group";
-
-    const heading = document.createElement("h2");
-    if (iso !== "unknown") {
-      const [y, m, d] = iso.split("-").map(Number);
-      heading.textContent = dateLabelFormat.format(new Date(y, m - 1, d));
-    } else {
-      heading.textContent = "Recent lectures";
-    }
-    section.appendChild(heading);
-
-    for (const s of items) {
-      const card = document.createElement("a");
-      card.className = "lecture-card";
-      card.href = `lecture.html?id=${encodeURIComponent(s.id)}`;
-      card.dataset.course = s.subject_id || "general";
-      card.dataset.iso = iso;
-      card.dataset.search = `${s.title || ""} ${s.status || ""}`.toLowerCase();
-
-      card.innerHTML = `
-        <div class="lecture-card-body">
-          <div class="lecture-card-meta">${s.subject_id || "General"} · ${s.status}</div>
-          <h3 class="lecture-card-title">${s.title || "Untitled lecture"}</h3>
-          <div class="lecture-card-sub">${formatDuration(s.duration_s)} · ${s.chunk_count ?? 0} audio track(s)</div>
-        </div>
-      `;
-
-      section.appendChild(card);
-      lectureCards.push(card);
-    }
-
-    if (emptyMessage && emptyMessage.parentElement === listContainer) {
-      listContainer.insertBefore(section, emptyMessage);
-    } else {
-      listContainer.appendChild(section);
-    }
-    dayGroups.push(section);
-  }
-
-  filterLectures();
-}
 
 async function syncAccountLectures() {
-  if (!isAccountMode()) return;
+  if (!isAccountMode()) {
+    filterLectures();
+    return;
+  }
   try {
     const sessions = await api.sessions.list();
     if (!Array.isArray(sessions)) return;
