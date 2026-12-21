@@ -1,4 +1,4 @@
-import { deleteLocalRecording, listLocalRecordings } from "./local-recording-store.js?v=2";
+import { deleteLocalRecording, listLocalRecordings } from "./src/stores/local-recording-store.js?v=2";
 import { api } from "./src/api/client.js";
 
 const audioPreference = document.querySelector("#keep-raw-audio");

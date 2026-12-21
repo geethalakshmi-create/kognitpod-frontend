@@ -1,4 +1,4 @@
-import { loadLocalTimetable, saveLocalTimetable } from "./timetable-store.js";
+import { loadLocalTimetable, saveLocalTimetable } from "./src/stores/timetable-store.js";
 import { api } from "./src/api/client.js";
 import { isAccountMode } from "./src/api/screen-mode.js";
 import { ApiError } from "./src/api/kognitpod-api.js";

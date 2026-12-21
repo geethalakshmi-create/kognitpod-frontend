@@ -1,8 +1,8 @@
 import { api } from "./src/api/client.js";
 import { ApiError } from "./src/api/kognitpod-api.js";
 import { isAccountMode } from "./src/api/screen-mode.js";
-import { loadStudyPlan, saveStudyPlan, replanStudyBlocks, suggestedHours, suggestedReason, weekdays } from "./study-plan-store.js";
-import { loadLocalTimetable } from "./timetable-store.js";
+import { loadStudyPlan, saveStudyPlan, replanStudyBlocks, suggestedHours, suggestedReason, weekdays } from "./src/stores/study-plan-store.js";
+import { loadLocalTimetable } from "./src/stores/timetable-store.js";
 
 const emptyState = document.querySelector("#study-plan-empty");
 const content = document.querySelector("#study-plan-content");

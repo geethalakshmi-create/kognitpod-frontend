@@ -1,5 +1,5 @@
-import { listTasks, setTaskCompletion } from "./task-store.js";
-import { loadLocalTimetable } from "./timetable-store.js";
+import { listTasks, setTaskCompletion } from "./src/stores/task-store.js";
+import { loadLocalTimetable } from "./src/stores/timetable-store.js";
 import { api } from "./src/api/client.js";
 import { useAccountTasks, listAccountTasks } from "./src/api/task-data.js";
 import { ApiError } from "./src/api/kognitpod-api.js";

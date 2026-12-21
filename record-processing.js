@@ -1,5 +1,5 @@
 import { BrowserAudioCapture } from "./browser-audio-capture.js";
-import { deleteLocalRecording, saveLocalRecording } from "./local-recording-store.js";
+import { deleteLocalRecording, saveLocalRecording } from "./src/stores/local-recording-store.js";
 
 const courseSelect = document.querySelector("#record-course");
 const subjectNote = document.querySelector("#record-subject-note");

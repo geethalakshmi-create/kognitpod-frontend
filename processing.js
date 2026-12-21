@@ -2,7 +2,7 @@ import { api } from "./src/api/client.js";
 import { ApiError } from "./src/api/kognitpod-api.js";
 import { isAccountMode } from "./src/api/screen-mode.js";
 
-import { deleteLocalRecording, getLocalRecording } from "./local-recording-store.js";
+import { deleteLocalRecording, getLocalRecording } from "./src/stores/local-recording-store.js";
 
 const sessionKey = "kognitpod-pending-recording-id";
 const recordingCard = document.querySelector("#local-recording-card");

@@ -1,4 +1,4 @@
-import { listTasks, setTaskCompletion, addManualTask } from "./task-store.js";
+import { listTasks, setTaskCompletion, addManualTask } from "./src/stores/task-store.js";
 import { api } from "./src/api/client.js";
 import { useAccountTasks, listAccountTasks, createAccountTask } from "./src/api/task-data.js";
 import { ApiError } from "./src/api/kognitpod-api.js";

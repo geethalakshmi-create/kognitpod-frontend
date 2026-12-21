@@ -176,7 +176,14 @@ export class KognitPod {
       updateSlot: (id, fields) => r("PATCH", `/timetable/slots/${enc(id)}`, { json: fields }), // {room?, start_time?, end_time?, weekday?, subject_id?}
       removeSlot: (id) => r("DELETE", `/timetable/slots/${enc(id)}`),
       importIcs: (file) => { const f = new FormData(); f.append("file", file); return r("POST", "/timetable/import-ics", { form: f }); },
-      importImage: (file) => { const f = new FormData(); f.append("file", file); return r("POST", "/timetable/import-image", { form: f }); },
+      importImage: (file, { commit = false, replace = false } = {}) => {
+  const f = new FormData();
+  f.append("file", file);
+  return r("POST", "/timetable/import-image", {
+    form: f,
+    query: { commit, replace }
+  });
+},: (file) => { const f = new FormData(); f.append("file", file); return r("POST", "/timetable/import-image", { form: f }); },
     };
     this.brief = (subject_id, refresh = false) => r("GET", "/brief", { query: { subject_id, refresh } });
     this.briefNext = (refresh = false) => r("GET", "/brief/next", { query: { refresh } });
