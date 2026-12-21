@@ -1,6 +1,7 @@
 import { listTasks, setTaskCompletion } from "./src/stores/task-store.js";
 import { loadLocalTimetable } from "./src/stores/timetable-store.js";
 import { api } from "./src/api/client.js";
+import { isAccountMode } from "./src/api/screen-mode.js";
 import { useAccountTasks, listAccountTasks } from "./src/api/task-data.js";
 import { ApiError } from "./src/api/kognitpod-api.js";
 
@@ -15,51 +16,125 @@ function formatTime(value) {
   return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${period}`;
 }
 
-function renderNextClass() {
-  const saved = loadLocalTimetable();
-  if (!saved?.classes.length) return;
-
-  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  const now = new Date();
-  const todayName = days[now.getDay()];
-  const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-  const classes = saved.classes;
-  let nextClass = classes
-    .filter((entry) => entry.days.includes(todayName) && entry.end > currentTime)
-    .sort((left, right) => left.start.localeCompare(right.start))[0];
-  let label = "Today";
-
-  if (!nextClass) {
-    for (let offset = 1; offset <= 7 && !nextClass; offset += 1) {
-      const dayName = days[(now.getDay() + offset) % 7];
-      nextClass = classes.filter((entry) => entry.days.includes(dayName)).sort((left, right) => left.start.localeCompare(right.start))[0];
-      if (nextClass) label = dayName;
-    }
-  }
-
+async function renderNextClass() {
   const sourceLabel = document.querySelector("#up-next-source-label");
   const course = document.querySelector("#up-next-course");
   const time = document.querySelector("#up-next-time");
   const title = document.querySelector("#up-next-title");
   const details = document.querySelector("#up-next-details");
   const openLink = document.querySelector(".up-next-card .text-action");
-  sourceLabel.textContent = "Saved locally · not synced";
 
-  if (!nextClass) {
-    course.textContent = "Saved timetable";
-    time.textContent = "No upcoming class";
-    title.textContent = "You're clear for now";
-    details.textContent = "No future classes were found in this browser's saved timetable.";
-    openLink.hidden = true;
+  // 1. Grab the user's saved timetable and find the next class by day & hour
+  const saved = loadLocalTimetable();
+  let nextClass = null;
+  let dayLabel = "Today";
+
+  if (saved?.classes?.length) {
+    const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const now = new Date();
+    const todayName = days[now.getDay()];
+    const currentTime = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    const classes = saved.classes;
+
+    nextClass = classes
+      .filter((entry) => entry.days.includes(todayName) && entry.end > currentTime)
+      .sort((a, b) => a.start.localeCompare(b.start))[0];
+
+    if (!nextClass) {
+      for (let offset = 1; offset <= 7 && !nextClass; offset += 1) {
+        const dayName = days[(now.getDay() + offset) % 7];
+        nextClass = classes
+          .filter((entry) => entry.days.includes(dayName))
+          .sort((a, b) => a.start.localeCompare(b.start))[0];
+        if (nextClass) dayLabel = offset === 1 ? "Tomorrow" : dayName;
+      }
+    }
+  }
+
+  // 2. Fetch real recorded lectures from the backend
+  let sessions = [];
+  if (isAccountMode()) {
+    try {
+      const response = await api.sessions.list();
+      sessions = Array.isArray(response) ? response : (response?.items || []);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) return;
+      console.error("Could not load lectures for Up next:", error);
+    }
+  }
+
+  // 3. If we have a next class from the timetable, pair it with the LAST lecture of that same subject
+  if (nextClass) {
+    const subjectName = nextClass.subject.trim();
+    const subjectLower = subjectName.toLowerCase();
+
+    const lastMatch = sessions.find((s) => {
+      const sSub = (s.subject_name || s.subject_id || "").toLowerCase();
+      const sTitle = (s.title || "").toLowerCase();
+      return sSub === subjectLower || sSub.includes(subjectLower) || sTitle.includes(subjectLower);
+    });
+
+    if (sourceLabel) {
+      sourceLabel.textContent = lastMatch ? "From timetable · last class linked" : "From your timetable";
+      sourceLabel.hidden = false;
+    }
+
+    course.textContent = subjectName;
+    time.textContent = `${dayLabel} · ${formatTime(nextClass.start)}`;
+
+    if (lastMatch) {
+      title.textContent = lastMatch.title || `Last ${subjectName} class`;
+      details.textContent = [
+        nextClass.location,
+        lastMatch.summary
+          ? lastMatch.summary.slice(0, 90) + (lastMatch.summary.length > 90 ? "…" : "")
+          : "Review your last recorded lecture before class."
+      ].filter(Boolean).join(" · ");
+      openLink.href = `lecture-detail.html?id=${encodeURIComponent(lastMatch.id)}&from=today`;
+      openLink.textContent = "Open last lecture";
+      openLink.hidden = false;
+    } else {
+      title.textContent = subjectName;
+      details.textContent = [
+        nextClass.location,
+        "No previous lecture recorded for this subject yet."
+      ].filter(Boolean).join(" · ");
+      openLink.href = "record-processing.html";
+      openLink.textContent = "Record this class";
+      openLink.hidden = false;
+    }
     return;
   }
 
-  course.textContent = nextClass.subject;
-  time.textContent = `${label} · ${formatTime(nextClass.start)}`;
-  title.textContent = nextClass.subject;
-  details.textContent = [nextClass.location, "Saved on this device only"].filter(Boolean).join(" · ");
-  const topic = nextClass.subject.toUpperCase().includes("ECON") ? "ECON 204" : "CHEM 241";
-  openLink.href = `lecture-detail.html?from=today&topic=${encodeURIComponent(topic)}&v=4`;
+  // 4. Fallback if no timetable is saved yet: show the latest recorded lecture
+  const latest = sessions[0];
+  if (latest) {
+    if (sourceLabel) {
+      sourceLabel.textContent = "Latest lecture";
+      sourceLabel.hidden = false;
+    }
+    course.textContent = latest.subject_name || latest.subject_id || "General";
+    time.textContent = latest.started_at
+      ? new Date(latest.started_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+      : "";
+    title.textContent = latest.title || "Untitled lecture";
+    details.textContent = latest.summary
+      ? latest.summary.slice(0, 100) + (latest.summary.length > 100 ? "…" : "")
+      : "Open to review your notes and concepts.";
+    openLink.href = `lecture-detail.html?id=${encodeURIComponent(latest.id)}&from=today`;
+    openLink.textContent = "Open lecture";
+    openLink.hidden = false;
+    return;
+  }
+
+  // 5. Clean empty state
+  if (sourceLabel) sourceLabel.hidden = true;
+  course.textContent = "Up next";
+  time.textContent = "Nothing scheduled";
+  title.textContent = "You're clear for now";
+  details.textContent = "Add your timetable or record a lecture to see what's next.";
+  openLink.href = "record-processing.html";
+  openLink.textContent = "Record a lecture";
   openLink.hidden = false;
 }
 
