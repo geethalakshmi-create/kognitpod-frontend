@@ -15,7 +15,7 @@
     <script src="brand.js" defer></script>
     <script src="app-navigation.js?v=2" defer></script>
     <script src="app-theme.js?v=2" defer></script>
-    <script type="module" src="today.js?v=4"></script>
+    <script type="module" src="today.js?v=9"></script>
   </head>
   <body class="application-page app-light tight-page">
     <main class="application-shell today-shell">
@@ -31,8 +31,8 @@
 
       <section class="app-main today-main" aria-labelledby="today-heading">
         <div class="today-dashboard-header">
-          <p class="today-kicker">TODAY · DEMO DATA</p>
-          <h1 class="today-greeting" id="today-heading">Good morning, Devon</h1>
+          <p class="today-kicker">TODAY</p>
+          <h1 class="today-greeting" id="today-heading">Today</h1>
           <p class="today-intro">Your study day at a glance.</p>
           <div class="today-meta-row">
             <span class="today-meta-chip device-unpaired">Pendant not paired</span>
@@ -45,25 +45,25 @@
             <span class="today-count-label" id="up-next-source-label" hidden></span>
           </div>
           <article class="up-next-card app-card">
-            <div class="up-next-top"><span id="up-next-course">CHEM 241</span><time id="up-next-time">Today · 10:30 AM</time></div>
-            <h3 id="up-next-title">Chirality &amp; Optical Activity</h3>
-            <p id="up-next-details">Organic Chemistry · Course schedule</p>
-            <a class="text-action" href="lecture-detail.html?from=today&amp;v=4">Open lecture</a>
+            <div class="up-next-top"><span id="up-next-course"></span><time id="up-next-time"></time></div>
+            <h3 id="up-next-title">Loading…</h3>
+            <p id="up-next-details"></p>
+            <a class="text-action" href="lectures.html" hidden>Open lecture</a>
           </article>
         </section>
 
         <section class="today-section" aria-labelledby="check-heading">
           <div class="today-section-heading">
             <h2 id="check-heading">Needs your check</h2>
-            <span class="today-count-label">1 item</span>
+            <span class="today-count-label" id="check-count-label"></span>
           </div>
-          <article class="attention-card app-card">
+          <article class="attention-card app-card" id="check-card">
             <div class="attention-card-top">
-              <span class="attention-course">CHEM 241</span>
+              <span class="attention-course" id="check-course"></span>
             </div>
-            <h3>C-3 Substituent Priority</h3>
-            <p>Chalkboard glare obscured the dashed bond at 18:42; AI inferred (S) configuration from spoken context.</p>
-            <a class="attention-action" href="cards-review.html?from=today">Review</a>
+            <h3 id="check-title">Checking your lectures…</h3>
+            <p id="check-description"></p>
+            <a class="attention-action" id="check-action" href="lectures.html" hidden>Review</a>
           </article>
         </section>
 
@@ -71,13 +71,13 @@
           <div class="due-summary-top">
             <div>
               <h2 id="due-heading">Cards due today</h2>
-              <p>Review workload · 2 courses</p>
+              <p id="due-summary-meta">Checking your cards…</p>
             </div>
-            <strong class="due-count">32</strong>
+            <strong class="due-count" id="due-count">—</strong>
           </div>
           <div class="due-actions">
             <a class="app-button today-primary-action" href="cards-review.html?from=today">Start review</a>
-            <a class="today-secondary-action" href="cards-review.html?from=today">Preview cards</a>
+            <a class="today-secondary-action" href="cards-review.html?from=today&amp;mode=preview">Preview cards</a>
           </div>
           <a class="today-record-action" href="record-processing.html">
             <svg class="app-icon app-icon-small" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#microphone" /></svg>
@@ -89,8 +89,8 @@
           <div class="today-section-heading">
             <h2 id="tasks-heading">Tasks due</h2>
           </div>
-          <div class="task-list app-card" id="today-task-list" aria-label="Today's sample tasks">
-            <p class="task-list-empty" id="today-task-empty" hidden>No sample tasks are scheduled for today.</p>
+          <div class="task-list app-card" id="today-task-list" aria-label="Today's tasks">
+            <p class="task-list-empty" id="today-task-empty" hidden>No tasks are scheduled for today.</p>
           </div>
         </section>
 
@@ -99,8 +99,8 @@
             <h2 id="preclass-heading">Pre-class brief</h2>
           </div>
           <article class="preclass-card app-card">
-            <p><strong>Last class</strong><span>Stereochemical priority and molecular symmetry.</span></p>
-            <p><strong>Still pending</strong><span>Verify substituent orientation before assigning R/S.</span></p>
+            <p><strong>Last class</strong><span id="preclass-last">Loading…</span></p>
+            <p><strong>Still pending</strong><span id="preclass-pending"></span></p>
           </article>
         </section>
 
@@ -116,8 +116,8 @@
             <h2 id="digest-heading">Daily digest</h2>
           </div>
           <article class="preclass-card app-card">
-            <p><strong>Review focus</strong><span>Check stereochemistry priority and one sample ECON payoff matrix.</span></p>
-            <p><strong>Next step</strong><span>Complete a short card session, then open your next class.</span></p>
+            <p><strong>Review focus</strong><span id="digest-focus">Loading…</span></p>
+            <p><strong>Next step</strong><span id="digest-next"></span></p>
           </article>
         </section>
 
@@ -125,16 +125,15 @@
           <div class="today-section-heading">
             <h2 id="tomorrow-heading">Tomorrow</h2>
           </div>
-          <div class="tomorrow-list app-card">
-            <div class="tomorrow-row"><span class="tomorrow-mark" aria-hidden="true"></span><p><strong>Review marked moments</strong><small>CHEM 241 · Organic Chemistry</small></p></div>
-            <div class="tomorrow-row"><span class="tomorrow-mark" aria-hidden="true"></span><p><strong>Revisit Nash equilibrium</strong><small>ECON 204 · Game Theory</small></p></div>
+          <div class="tomorrow-list app-card" id="tomorrow-list">
+            <p class="task-list-empty">Loading tomorrow's plan…</p>
           </div>
         </section>
         </div>
       </section>
 
       <p class="today-feedback app-nav-status" id="today-feedback" role="status" aria-live="polite" hidden></p>
-      <p class="today-offline-banner" id="today-offline-banner" role="status" aria-live="polite" hidden>You are offline. This page is showing local sample data.</p>
+      <p class="today-offline-banner" id="today-offline-banner" role="status" aria-live="polite" hidden>You are offline. Some data may not be up to date.</p>
       <kognitpod-bottom-nav active="today"></kognitpod-bottom-nav>
     </main>
   </body>

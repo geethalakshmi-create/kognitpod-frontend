@@ -1,5 +1,5 @@
 import { api, ApiError } from "./src/api/client.js";
-import { isDemoMode } from "./src/api/screen-mode.js";
+import { isAccountMode } from "./src/api/screen-mode.js";
 
 const lectureParams = new URLSearchParams(window.location.search);
 const sessionId = lectureParams.get("id");
@@ -8,6 +8,7 @@ const backTarget = origin === "today" ? "today.html" : origin === "tasks" ? "tas
 const backLinks = [document.querySelector("#lecture-back"), document.querySelector(".lecture-bottom-back")].filter(Boolean);
 const shareButton = document.querySelector("#share-lecture");
 const tabs = [...document.querySelectorAll(".lecture-detail-tabs a")];
+const tabsNav = document.querySelector(".lecture-detail-tabs");
 const boardDialog = document.querySelector("#board-image-dialog");
 const shareDialog = document.querySelector("#lecture-share-sheet");
 const shareStatus = document.querySelector("#share-sheet-status");
@@ -21,83 +22,18 @@ function revokeBlobUrls() {
 
 window.addEventListener("pagehide", revokeBlobUrls);
 
-const sampleLectures = {
-  "CHEM 241": {
-    title: "Lecture 14: Chirality & Optical Activity",
-    course: "CHEM 241 · Organic Chemistry",
-    summary: "This sample lesson introduces how substituent priorities determine stereochemical configuration, then connects molecular symmetry to chirality.",
-    points: [
-      "Rank substituents by atomic number at the first point of difference.",
-      "Read 1 → 2 → 3 with the lowest-priority group pointing away.",
-      "Check for an internal plane of symmetry when identifying meso compounds."
-    ],
-    concepts: [
-      {
-        title: "Cahn–Ingold–Prelog R/S Rules",
-        summary: "Rank substituents by atomic number. With the lowest-priority group pointing away, trace 1 → 2 → 3: clockwise is (R), and counterclockwise is (S).",
-        detail: "If substituent #4 points toward you, reverse the result. Compare the atoms attached at the first point of difference when priorities are tied. This is sample study content and has not been verified against a real transcript.",
-        source: "Source: Lecture 14 · Sample context"
-      },
-      {
-        title: "Meso Compounds",
-        summary: "A meso compound has stereocenters but is achiral because an internal plane of symmetry makes its mirror image superimposable.",
-        detail: "Check for an internal plane of symmetry after assigning the stereocenters. Opposite configurations may cancel the molecule's overall chirality when the molecule remains superimposable on its mirror image. Sample content for review.",
-        source: "Source: Lecture 14 · Sample context"
-      }
-    ],
-    boardAvailable: true
-  },
-  "CHEM 241 SN1": {
-    title: "Sample lecture: SN1 vs SN2 Reaction Mechanisms",
-    course: "CHEM 241 · Organic Chemistry",
-    summary: "This sample lesson compares unimolecular and bimolecular nucleophilic substitution, including their rate behavior and stereochemical outcomes.",
-    points: [
-      "SN1 proceeds through a carbocation intermediate and has a first-order rate law.",
-      "SN2 occurs in one concerted step and has a second-order rate law.",
-      "Nucleophile strength, substrate structure, solvent, and steric hindrance affect the pathway."
-    ],
-    concepts: [
-      {
-        title: "SN1 Mechanism",
-        summary: "The leaving group departs first to form a carbocation; nucleophilic attack follows.",
-        detail: "The rate depends on substrate concentration for the rate-determining ionization step. A planar carbocation can allow attack from either face. Sample study content, not verified against a real transcript.",
-        source: "Source: Sample CHEM 241 lecture · Context unverified"
-      },
-      {
-        title: "SN2 Mechanism",
-        summary: "The nucleophile attacks as the leaving group departs in a single concerted step.",
-        detail: "The rate depends on both substrate and nucleophile concentration. Backside attack produces inversion at a stereogenic center. Sample content for review.",
-        source: "Source: Sample CHEM 241 lecture · Context unverified"
-      }
-    ],
-    boardAvailable: false
-  },
-  "ECON 204": {
-    title: "Sample lecture: Nash Equilibrium & Dominant Strategies",
-    course: "ECON 204 · Game Theory",
-    summary: "This sample lesson introduces strategy profiles, best responses, and the idea of a Nash equilibrium in a payoff setting.",
-    points: [
-      "A strategy is a player's planned action in a game.",
-      "A best response gives the strongest payoff for the other players' choices.",
-      "At a Nash equilibrium, no player benefits from changing strategy alone."
-    ],
-    concepts: [
-      {
-        title: "Nash Equilibrium",
-        summary: "A Nash equilibrium is a strategy profile where each player's choice is a best response to the choices of the others.",
-        detail: "Test a strategy profile by checking each player's unilateral alternatives. This explanation is sample study content and has not been verified against a real transcript.",
-        source: "Source: Sample ECON lecture · Context unverified"
-      },
-      {
-        title: "Dominant Strategies",
-        summary: "A dominant strategy gives a player an equal or better payoff regardless of the other player's choice.",
-        detail: "Compare the player's payoff across every possible action by the other players. This is sample content for study, not verified lecture output.",
-        source: "Source: Sample ECON lecture · Context unverified"
-      }
-    ],
-    boardAvailable: false
-  }
-};
+function formatDuration(seconds) {
+  if (!seconds) return "0 min";
+  const mins = Math.max(1, Math.round(seconds / 60));
+  return `${mins} min`;
+}
+
+function formatTimestamp(sec) {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${m}:${String(rem).padStart(2, "0")}`;
+}
 
 function renderPoints(points) {
   const keyPointsList = document.querySelector("#key-points-list");
@@ -107,6 +43,154 @@ function renderPoints(points) {
     item.textContent = point;
     return item;
   }));
+}
+
+function renderConcepts(blocks) {
+  const section = document.querySelector("#concepts");
+  if (!section) return;
+
+  // Keep the heading row, replace sample concept cards
+  const existing = section.querySelectorAll(".concept-card");
+  existing.forEach((el) => el.remove());
+
+  if (!blocks.length) {
+    const empty = document.createElement("div");
+    empty.className = "lecture-empty-state";
+    empty.textContent = "No concept blocks generated for this lecture yet.";
+    section.appendChild(empty);
+    return;
+  }
+
+  blocks.forEach((block, i) => {
+    const card = document.createElement("article");
+    card.className = "concept-card app-card";
+
+    const num = String(i + 1).padStart(2, "0");
+    const sources = Array.isArray(block.sources) ? block.sources.join(", ") : "audio";
+    const formulasHtml = Array.isArray(block.formulas) && block.formulas.length
+      ? `<div class="concept-formulas">${block.formulas.map((f) => `<pre><code>${f}</code></pre>`).join("")}</div>`
+      : "";
+
+    card.innerHTML = `
+      <div class="concept-card-top">
+        <span class="concept-index">${num}</span>
+        <span class="verify-badge">${block.stressed ? "Stressed" : "From audio"}</span>
+      </div>
+      <h3>${block.title || "Concept"}</h3>
+      <p>${block.explanation || ""}</p>
+      ${formulasHtml}
+      <p class="concept-source">Source: ${sources}</p>
+    `;
+    section.appendChild(card);
+  });
+}
+
+function renderDoubts(doubts) {
+  const section = document.querySelector("#doubts");
+  if (!section) return;
+
+  const oldContent = section.querySelectorAll(".lecture-empty-state, .uncertainty-card");
+  oldContent.forEach((el) => el.remove());
+
+  if (!doubts.length) {
+    const empty = document.createElement("div");
+    empty.className = "lecture-empty-state";
+    empty.textContent = "No student doubts recorded for this lecture.";
+    section.appendChild(empty);
+    return;
+  }
+
+  doubts.forEach((d) => {
+    const card = document.createElement("article");
+    card.className = "uncertainty-card";
+    const badge = d.source === "whisper" ? "Whispered doubt" : "Doubt";
+    card.innerHTML = `
+      <h3>${badge}${d.covered ? " · Covered" : ""}</h3>
+      <p>${d.question || ""}</p>
+      ${d.answer ? `<p><strong>Answer:</strong> ${d.answer}</p>` : ""}
+    `;
+    section.appendChild(card);
+  });
+}
+
+function renderFlags(flags) {
+  const section = document.querySelector("#check-this");
+  if (!section) return;
+
+  const oldCards = section.querySelectorAll(".uncertainty-card, .lecture-empty-state");
+  oldCards.forEach((el) => el.remove());
+
+  if (!flags.length) {
+    const empty = document.createElement("div");
+    empty.className = "lecture-empty-state";
+    empty.textContent = "No transcription flags reported.";
+    section.appendChild(empty);
+    return;
+  }
+
+  flags.forEach((f) => {
+    const card = document.createElement("article");
+    card.className = "uncertainty-card";
+    card.innerHTML = `
+      <h3>${f.issue || "Verify transcript"} (${f.confidence || "check"})</h3>
+      <p><strong>Heard:</strong> "${f.quote || ""}"</p>
+      ${f.suggestion ? `<p><strong>Suggestion:</strong> ${f.suggestion}</p>` : ""}
+    `;
+    section.appendChild(card);
+  });
+}
+
+function renderTranscript(transcriptData) {
+  const section = document.querySelector("#transcript");
+  const summaryEl = document.querySelector("#transcript-heading");
+  const details = section?.querySelector("details");
+  if (!details) return;
+
+  const chunks = Array.isArray(transcriptData?.chunks) ? transcriptData.chunks : [];
+  if (!chunks.length && !transcriptData?.text) {
+    if (summaryEl) summaryEl.textContent = "Transcript · unavailable";
+    return;
+  }
+
+  if (summaryEl) summaryEl.textContent = `Transcript · ${chunks.length} audio track${chunks.length === 1 ? "" : "s"}`;
+
+  const container = document.createElement("div");
+  container.className = "transcript-chunks";
+
+  chunks.forEach((chunk, idx) => {
+    const label = idx === 0 ? "Teacher mic" : idx === 1 ? "Student whisper mic" : `Track ${idx + 1}`;
+    const block = document.createElement("div");
+    block.style.marginTop = "1rem";
+
+    const heading = document.createElement("h4");
+    heading.textContent = label;
+    block.appendChild(heading);
+
+    const segments = Array.isArray(chunk.segments) ? chunk.segments : [];
+    if (segments.length) {
+      const list = document.createElement("ul");
+      list.style.listStyle = "none";
+      list.style.paddingLeft = "0";
+      segments.forEach((seg) => {
+        const li = document.createElement("li");
+        li.style.marginBottom = "0.4rem";
+        li.textContent = `[${formatTimestamp(seg.start)}–${formatTimestamp(Math.max(seg.start, seg.end))}] ${seg.text}`;
+        list.appendChild(li);
+      });
+      block.appendChild(list);
+    } else if (chunk.text) {
+      const p = document.createElement("p");
+      p.textContent = chunk.text;
+      block.appendChild(p);
+    }
+
+    container.appendChild(block);
+  });
+
+  // Replace the placeholder <p> inside <details>
+  const placeholderP = details.querySelector("p");
+  if (placeholderP) placeholderP.remove();
+  details.appendChild(container);
 }
 
 function setBoardUnavailable(message) {
@@ -139,36 +223,6 @@ async function loadBoardPhoto(id, snapId) {
   }
 }
 
-function renderDemoLecture() {
-  const topic = lectureParams.get("topic") || "CHEM 241";
-  const lectureKey = lectureParams.get("lecture") === "sn1"
-    ? "CHEM 241 SN1"
-    : topic.startsWith("ECON") ? "ECON 204" : "CHEM 241";
-  const lecture = sampleLectures[lectureKey];
-
-  document.querySelector("#lecture-title").textContent = lecture.title;
-  document.querySelector("#lecture-course-line").textContent = lecture.course;
-  document.querySelector("#lecture-meta-line").textContent = "Sample lecture · Date and duration unavailable";
-  document.querySelector("#lecture-teacher-line").textContent = "Teacher unavailable · backend data not provided";
-  document.querySelector("#lecture-summary-text").textContent = lecture.summary;
-  document.querySelector("#lecture-formula").innerHTML = lectureParams.get("lecture") === "sn1"
-    ? "<strong>SN1/SN2 rule:</strong> SN1 is stepwise through a carbocation; SN2 is concerted with backside attack."
-    : topic.startsWith("ECON")
-      ? "<strong>Nash equilibrium rule:</strong> No player improves payoff by changing strategy alone."
-      : "<strong>R/S rule:</strong> 1 → 2 → 3 clockwise = R, counterclockwise = S, with priority 4 away.";
-  renderPoints(lecture.points);
-
-  for (const [index, concept] of lecture.concepts.entries()) {
-    const conceptId = index === 0 ? "one" : "two";
-    document.querySelector(`#concept-${conceptId}-title`).textContent = concept.title;
-    document.querySelector(`#concept-${conceptId}-summary`).textContent = concept.summary;
-    document.querySelector(`#concept-${conceptId}-detail`).textContent = concept.detail;
-    document.querySelector(`#concept-${conceptId}-source`).textContent = concept.source;
-  }
-
-  if (!lecture.boardAvailable) setBoardUnavailable();
-}
-
 async function loadAccountLecture() {
   if (!sessionId) {
     document.querySelector("#lecture-title").textContent = "Lecture not found";
@@ -182,22 +236,55 @@ async function loadAccountLecture() {
   document.querySelector("#lecture-title").textContent = "Loading lecture…";
   try {
     const session = await api.sessions.get(sessionId);
-    document.querySelector("#lecture-title").textContent = session.title || "Untitled lecture";
-    document.querySelector("#lecture-course-line").textContent = session.subject_name || "General";
-    document.querySelector("#lecture-meta-line").textContent = session.started_at
-      ? new Date(session.started_at).toLocaleString()
-      : "Date unavailable";
-    document.querySelector("#lecture-teacher-line").textContent = "Teacher unavailable · backend data not provided";
-    document.querySelector("#lecture-summary-text").textContent = session.summary || "No summary available yet.";
+    const note = session.note || {};
 
-    const points = Array.isArray(session.key_points) ? session.key_points : [];
+    document.title = `${session.title || "Lecture"} | KognitPod`;
+    document.querySelector("#lecture-title").textContent = session.title || "Untitled lecture";
+    document.querySelector("#lecture-course-line").textContent = session.subject_name || session.subject_id || "General";
+
+    const dateStr = session.started_at ? new Date(session.started_at).toLocaleString() : "Date unavailable";
+    document.querySelector("#lecture-meta-line").textContent =
+      `${dateStr} · ${formatDuration(session.duration_s)} · ${session.chunk_count ?? 0} audio track(s)`;
+    document.querySelector("#lecture-teacher-line").textContent =
+      `Source: ${session.source || "device"} · Status: ${session.status || "ready"}`;
+    document.querySelector("#lecture-language-line").textContent =
+      `Notes language: ${note.language || session.language || "English"}`;
+
+    document.querySelector("#lecture-summary-text").textContent =
+      note.summary || session.summary || "No summary available yet.";
+
+    const points = Array.isArray(note.key_points)
+      ? note.key_points
+      : Array.isArray(session.key_points)
+        ? session.key_points
+        : [];
     renderPoints(points.length ? points : ["No key points available yet."]);
+
+    const formulaCard = document.querySelector("#lecture-formula");
+    if (formulaCard) {
+      const firstFormula = (note.concept_blocks || []).flatMap((b) => b.formulas || [])[0];
+      formulaCard.textContent = firstFormula || "See concept blocks below for code and formulas.";
+    }
+
+    renderConcepts(Array.isArray(note.concept_blocks) ? note.concept_blocks : []);
+    renderDoubts(Array.isArray(note.doubts) ? note.doubts : []);
+    renderFlags(Array.isArray(note.flags) ? note.flags : []);
 
     const firstSnapId = session.snapshots?.[0]?.id;
     if (firstSnapId) {
       await loadBoardPhoto(session.id, firstSnapId);
     } else {
       setBoardUnavailable("No board photos attached to this lecture.");
+    }
+
+    // Load timestamped dual-track transcript if helper exists
+    if (typeof api.sessions.transcript === "function") {
+      try {
+        const transcript = await api.sessions.transcript(sessionId);
+        renderTranscript(transcript);
+      } catch (_) {
+        // Keep transcript section as-is if unavailable
+      }
     }
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) return;
@@ -210,21 +297,40 @@ async function loadAccountLecture() {
 
 backLinks.forEach((link) => { link.href = backTarget; });
 
-function updateActiveTab() {
+function updateActiveTab(scrollToSection = false) {
   const activeHash = window.location.hash || "#overview";
+
   tabs.forEach((tab) => {
-    if (tab.hash === activeHash) {
+    const isActive = tab.hash === activeHash;
+    if (isActive) {
       tab.setAttribute("aria-current", "location");
-      tab.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+      if (tabsNav) {
+        const left = tab.offsetLeft - tabsNav.clientWidth / 2 + tab.clientWidth / 2;
+        tabsNav.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+      }
     } else {
       tab.removeAttribute("aria-current");
     }
   });
+
+  if (scrollToSection) {
+    const target = document.querySelector(activeHash);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
 }
 
-tabs.forEach((tab) => tab.addEventListener("click", () => window.setTimeout(updateActiveTab, 0)));
-window.addEventListener("hashchange", updateActiveTab);
-updateActiveTab();
+tabs.forEach((tab) => {
+  tab.addEventListener("click", (event) => {
+    event.preventDefault();
+    history.pushState(null, "", tab.hash);
+    updateActiveTab(true);
+  });
+});
+
+window.addEventListener("hashchange", () => updateActiveTab(true));
+updateActiveTab(false);
 
 shareButton?.addEventListener("click", () => {
   shareButton.setAttribute("aria-expanded", "true");
@@ -245,8 +351,6 @@ boardDialog?.addEventListener("click", (event) => {
   if (event.target === boardDialog) boardDialog.close();
 });
 
-if (isDemoMode()) {
-  renderDemoLecture();
-} else {
+if (sessionId || isAccountMode()) {
   loadAccountLecture();
 }

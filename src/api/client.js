@@ -1,4 +1,4 @@
-import { KognitPod } from "./kognitpod-api.js";
+import { KognitPod, ApiError } from "./kognitpod-api.js";
 
 const api = new KognitPod({
   baseUrl: "https://kognitpod.onrender.com",
@@ -18,4 +18,4 @@ const api = new KognitPod({
   }
 });
 
-export { api };
+export { api, ApiError };

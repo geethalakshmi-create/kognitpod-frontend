@@ -14,7 +14,7 @@
     <script src="brand.js" defer></script>
     <script src="app-navigation.js?v=3" defer></script>
     <script src="app-theme.js?v=2" defer></script>
-    <script type="module" src="cards-review.js?v=5"></script>
+    <script type="module" src="cards-review.js?v=7"></script>
   </head>
   <body class="application-page app-light tight-page">
     <main class="application-shell cards-review-shell">
@@ -23,7 +23,7 @@
           <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#close" /></svg>
         </a>
         <div class="review-course-heading">
-          <p>CHEM 241 · Stereochemistry</p>
+          <p id="card-course-heading"></p>
           <span id="card-progress" aria-live="polite">1 of 3</span>
           <div class="review-progress">
             <span class="review-progress-bar" id="progress-bar" style="width:0%"></span>
@@ -39,8 +39,8 @@
         </div>
       </header>
 
-      <p class="review-demo-note">Read the question → think → flip the card → rate your recall. No typed answer is needed.</p>
-      <p class="review-demo-note">Sample flashcard · Review intervals are illustrative</p>
+      <p class="review-demo-note"></p>
+      <p class="review-demo-note"></p>
 
       <div class="flashcard-scene">
         <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-pressed="false" aria-label="Flashcard question. Press to reveal the answer.">

@@ -141,8 +141,9 @@ export class KognitPod {
       timezone,
       consent_recording = false,
     }) => {
+      const tz = timezone === "Asia/Calcutta" ? "Asia/Kolkata" : timezone;
       const out = await r("POST", "/auth/register", {
-        json: { email, password, name, timezone, consent_recording },
+        json: { email, password, name, timezone: tz, consent_recording },
       });
 
       this.setToken(out.access_token);

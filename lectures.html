@@ -18,14 +18,14 @@
     <script src="app-navigation.js?v=3" defer></script>
     <script src="app-theme.js?v=3" defer></script>
     <script src="date-picker.js?v=1" defer></script>
-    <script type="module" src="lectures.js?v=4"></script>
+    <script type="module" src="lectures.js?v=5"></script>
   </head>
   <body class="application-page app-dark">
     <main class="application-shell lectures-shell">
       <header class="app-header">
         <kognitpod-brand></kognitpod-brand>
         <div class="app-header-end">
-          <span class="sample-device">Sample data</span>
+          <span class="sample-device"></span>
           <a class="batch2-label" href="subjects.html">Subjects</a>
         </div>
       </header>
@@ -39,9 +39,7 @@
         </div>
 
         <div class="course-filters" role="group" aria-label="Filter lectures by subject">
-          <button class="app-chip" type="button" data-course-filter="all" aria-pressed="true">All (3)</button>
-          <button class="app-chip" type="button" data-course-filter="chem" aria-pressed="false">CHEM 241</button>
-          <button class="app-chip" type="button" data-course-filter="econ" aria-pressed="false">ECON 204</button>
+          <button class="app-chip" type="button" data-course-filter="all" aria-pressed="true" id="all-lectures-chip">All (0)</button>
         </div>
 
         <div class="lecture-date-filter-row">
@@ -54,34 +52,7 @@
           <button class="clear-lecture-filters" id="clear-lecture-filters" type="button">Clear filters</button>
         </div>
 
-        <div class="lecture-list" id="lecture-list">
-          <section class="lecture-day-group" aria-labelledby="day-dec15">
-            <h2 class="lecture-day-heading" id="day-dec15">Tuesday, Dec 15</h2>
-            <a class="lecture-card app-card" href="lecture-detail.html?topic=CHEM%20241&amp;from=lectures&amp;v=4" data-course="chem" data-date="dec15" data-iso="2026-12-15" data-search="chem 241 chirality optical activity">
-              <div class="lecture-card-top"><span class="lecture-course">CHEM 241</span><span class="lecture-status warning">2 to check</span></div>
-              <h3>Chirality &amp; Optical Activity</h3>
-              <div class="lecture-card-meta"><span>52 min</span><span>4 marked moments</span><span>1 doubt</span></div>
-            </a>
-          </section>
-
-          <section class="lecture-day-group" aria-labelledby="day-dec14">
-            <h2 class="lecture-day-heading" id="day-dec14">Monday, Dec 14</h2>
-            <a class="lecture-card app-card" href="lecture-detail.html?topic=ECON%20204&amp;from=lectures&amp;v=4" data-course="econ" data-date="dec14" data-iso="2026-12-14" data-search="econ 204 nash equilibrium dominant strategies">
-              <div class="lecture-card-top"><span class="lecture-course">ECON 204</span><span class="lecture-status flagged">1 flagged</span></div>
-              <h3>Nash Equilibrium &amp; Dominant Strategies</h3>
-              <div class="lecture-card-meta"><span>64 min</span><span>3 marked moments</span><span>2 doubts</span></div>
-            </a>
-          </section>
-
-          <section class="lecture-day-group" aria-labelledby="day-dec10">
-            <h2 class="lecture-day-heading" id="day-dec10">Thursday, Dec 10</h2>
-            <a class="lecture-card app-card" href="lecture-detail.html?topic=CHEM%20241&amp;lecture=sn1&amp;from=lectures&amp;v=4" data-course="chem" data-date="dec10" data-iso="2026-12-10" data-search="chem 241 sn1 sn2 reaction mechanisms">
-              <div class="lecture-card-top"><span class="lecture-course">CHEM 241</span><span class="lecture-status ready">Ready</span></div>
-              <h3>SN1 vs SN2 Reaction Mechanisms</h3>
-              <div class="lecture-card-meta"><span>55 min</span><span>2 marked moments</span><span>No doubts</span></div>
-            </a>
-          </section>
-        </div>
+        <div class="lecture-list" id="lecture-list"></div>
 
         <div class="empty-lectures" id="empty-lectures" role="status">
           <p>No lectures match your search or filters.</p>

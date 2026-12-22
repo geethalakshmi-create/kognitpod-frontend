@@ -1,7 +1,7 @@
 import { api } from "./src/api/client.js";
 import { ApiError } from "./src/api/kognitpod-api.js";
 import { isAccountMode } from "./src/api/screen-mode.js";
-import { loadStudyPlan, saveStudyPlan, replanStudyBlocks, suggestedHours, suggestedReason, weekdays } from "./src/stores/study-plan-store.js";
+import { loadStudyPlan, saveStudyPlan, suggestedHours, suggestedReason, weekdays } from "./src/stores/study-plan-store.js";
 import { loadLocalTimetable } from "./src/stores/timetable-store.js";
 
 const emptyState = document.querySelector("#study-plan-empty");
@@ -16,6 +16,186 @@ try {
   content.hidden = true;
   document.querySelector("#replan-button").disabled = true;
   feedback.textContent = `Unable to load your study plan: ${error.message}`;
+}
+
+function toMinutes(hhmm) {
+  const [h, m] = String(hhmm || "0:0").split(":").map(Number);
+  return h * 60 + m;
+}
+
+function toHHMM(totalMinutes) {
+  const h = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+function overlaps(aStart, aEnd, bStart, bEnd) {
+  return aStart < bEnd && bStart < aEnd;
+}
+
+function buildWeightedWeeklyPlan(currentState, collegeClasses = []) {
+  const keptBlocks = currentState.blocks.filter(
+    (b) => b.owner === "yours" || b.status === "done" || b.status === "skipped" || b.status === "deleted"
+  );
+
+  const activeSubjects = currentState.subjects || [];
+  const targetMinutes = Math.max(30, Math.round(Number(currentState.weeklyHours || 0) * 60));
+  if (!activeSubjects.length) {
+    return { ...currentState, blocks: keptBlocks };
+  }
+
+  // 1. Weight each subject by confidence (lower = higher weight) + exam proximity
+  const now = Date.now();
+  const weights = activeSubjects.map((subject) => {
+    const conf = Number(subject.confidence) >= 1 && Number(subject.confidence) <= 5
+      ? Number(subject.confidence)
+      : 3;
+    let weight = 6 - conf; // 1/5 -> 5, 2/5 -> 4, 3/5 -> 3, 4/5 -> 2, 5/5 -> 1
+    if (subject.examDate) {
+      const daysUntil = (new Date(subject.examDate).getTime() - now) / (1000 * 60 * 60 * 24);
+      if (daysUntil >= 0 && daysUntil <= 14) weight *= 1.5;
+      else if (daysUntil > 14 && daysUntil <= 30) weight *= 1.2;
+    }
+    return { subject, weight };
+  });
+
+  const totalWeight = weights.reduce((sum, item) => sum + item.weight, 0) || 1;
+
+  // 2. Allocate minutes in 30-min increments so sum matches targetHours exactly
+  const allocations = weights.map(({ subject, weight }) => ({
+    subject,
+    minutes: Math.max(30, Math.round(((weight / totalWeight) * targetMinutes) / 30) * 30)
+  }));
+
+  let allocatedSum = allocations.reduce((sum, a) => sum + a.minutes, 0);
+  while (allocatedSum > targetMinutes) {
+    const biggest = allocations.sort((a, b) => b.minutes - a.minutes)[0];
+    if (!biggest || biggest.minutes <= 30) break;
+    biggest.minutes -= 30;
+    allocatedSum -= 30;
+  }
+  while (allocatedSum < targetMinutes) {
+    const smallest = allocations.sort((a, b) => a.minutes - b.minutes)[0];
+    if (!smallest) break;
+    smallest.minutes += 30;
+    allocatedSum += 30;
+  }
+
+  // 3. Slice into 60-min (or 30-min) chunks, interleaved round-robin by subject
+  const subjectQueues = allocations.map(({ subject, minutes }) => {
+    const chunks = [];
+    let rem = minutes;
+    while (rem > 0) {
+      const size = rem >= 60 ? 60 : 30;
+      chunks.push({ subject, duration: size });
+      rem -= size;
+    }
+    return chunks;
+  });
+
+  const queue = [];
+  let added = true;
+  while (added) {
+    added = false;
+    for (const q of subjectQueues) {
+      if (q.length > 0) {
+        queue.push(q.shift());
+        added = true;
+      }
+    }
+  }
+
+  // 4. Track busy slots per day (college classes + kept blocks)
+  const busyByDay = {};
+  for (const day of weekdays) busyByDay[day] = [];
+
+  for (const cls of collegeClasses) {
+    const days = Array.isArray(cls.days) ? cls.days : [];
+    const s = toMinutes(cls.start);
+    const e = toMinutes(cls.end);
+    for (const d of days) {
+      if (busyByDay[d]) busyByDay[d].push([s, e]);
+    }
+  }
+  for (const blk of keptBlocks) {
+    if (blk.status === "deleted") continue;
+    if (busyByDay[blk.day]) busyByDay[blk.day].push([toMinutes(blk.start), toMinutes(blk.end)]);
+  }
+
+  // 5. Place chunks round-robin across days inside saved free windows
+  const dayCursors = weekdays.map((day) => {
+    const win = currentState.freeWindows[day] || { start: "18:00", end: "21:00" };
+    return {
+      day,
+      cursor: toMinutes(win.start),
+      end: toMinutes(win.end)
+    };
+  });
+
+  const newBlocks = [];
+  let dayIdx = 0;
+
+  for (const chunk of queue) {
+    let placed = false;
+    for (let attempt = 0; attempt < dayCursors.length; attempt += 1) {
+      const slot = dayCursors[(dayIdx + attempt) % dayCursors.length];
+      let candidate = slot.cursor;
+
+      while (candidate + chunk.duration <= slot.end) {
+        const conflict = busyByDay[slot.day].find(([bs, be]) => overlaps(candidate, candidate + chunk.duration, bs, be));
+        if (!conflict) {
+          const endMin = candidate + chunk.duration;
+          newBlocks.push({
+            id: globalThis.crypto?.randomUUID?.() || `plan-${Date.now()}-${newBlocks.length}`,
+            subjectId: chunk.subject.id,
+            subject: chunk.subject.name,
+            day: slot.day,
+            start: toHHMM(candidate),
+            end: toHHMM(endMin),
+            owner: "app",
+            status: "planned"
+          });
+          busyByDay[slot.day].push([candidate, endMin]);
+          slot.cursor = endMin;
+          dayIdx = (dayIdx + attempt + 1) % dayCursors.length;
+          placed = true;
+          break;
+        }
+        candidate = conflict[1];
+      }
+      if (placed) break;
+    }
+  }
+
+  return {
+    ...currentState,
+    blocks: [...keptBlocks, ...newBlocks]
+  };
+}
+
+function updateScheduledSummary() {
+  const summaryEl = document.querySelector("#plan-scheduled-summary");
+  if (!summaryEl) return;
+
+  const activeBlocks = (state.blocks || []).filter(
+    (b) => b.status === "planned" || b.status === "moved" || b.status === "done"
+  );
+  const totalMinutes = activeBlocks.reduce((sum, b) => sum + Math.max(0, toMinutes(b.end) - toMinutes(b.start)), 0);
+  const scheduledHours = (totalMinutes / 60).toFixed(1);
+  const targetHours = Number(state.weeklyHours || 0).toFixed(1);
+  const daysUsed = new Set(activeBlocks.map((b) => b.day)).size;
+
+  if (!activeBlocks.length) {
+    summaryEl.textContent = `0.0h of ${targetHours}h scheduled. Click Re-plan to fill your week.`;
+    return;
+  }
+
+  const diff = Number(state.weeklyHours || 0) - totalMinutes / 60;
+  if (diff > 0.25) {
+    summaryEl.textContent = `${scheduledHours}h of ${targetHours}h scheduled across ${daysUsed} ${daysUsed === 1 ? "day" : "days"} · Add ${diff.toFixed(1)}h more free time to fit your full target.`;
+  } else {
+    summaryEl.textContent = `${scheduledHours}h of ${targetHours}h scheduled across ${daysUsed} ${daysUsed === 1 ? "day" : "days"}.`;
+  }
 }
 
 function persist(message) {
@@ -282,7 +462,8 @@ function render() {
   if (!hasSubjects) return;
 
   document.querySelector("#weekly-hours").value = String(state.weeklyHours);
-  document.querySelector("#weekly-hours-note").textContent = `${state.weeklyHours} hours are available for the full week. Suggested subject time is shown below.`;
+  document.querySelector("#weekly-hours-note").textContent = `${state.weeklyHours} hours targeted for the full week. Suggested subject time is shown below.`;
+  updateScheduledSummary();
   renderSubjects();
   renderFreeWindows();
   renderCollegeClasses();
@@ -299,7 +480,7 @@ weeklyHours.addEventListener("change", () => {
     return;
   }
   state.weeklyHours = value;
-  persist("Weekly study hours saved in this browser.");
+  persist("Weekly study hours saved. Click Re-plan to distribute across your week.");
 });
 
 document.querySelector("#save-free-windows").addEventListener("click", () => {
@@ -319,8 +500,8 @@ document.querySelector("#save-free-windows").addEventListener("click", () => {
 });
 
 document.querySelector("#replan-button").addEventListener("click", () => {
-  state = replanStudyBlocks(state, loadLocalTimetable()?.classes || []);
-  persist("Plan updated locally. Your blocks and completed or skipped blocks were preserved.");
+  state = buildWeightedWeeklyPlan(state, loadLocalTimetable()?.classes || []);
+  persist("Plan updated locally. Your target hours were distributed across your available days.");
 });
 
 const subjectForm = document.querySelector("#subject-form");
@@ -394,6 +575,7 @@ addBlockForm.addEventListener("submit", (event) => {
     addBlockFeedback.textContent = "";
   }
 });
+
 async function loadAccountStudyPlan() {
   if (!isAccountMode()) return;
 
@@ -438,4 +620,4 @@ async function loadAccountStudyPlan() {
 if (state) {
   render();
   loadAccountStudyPlan();
-};
+}
