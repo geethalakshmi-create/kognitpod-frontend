@@ -15,7 +15,7 @@
     <script src="brand.js" defer></script>
     <script src="app-navigation.js?v=3" defer></script>
     <script src="app-theme.js" defer></script>
-    <script type="module" src="record-processing.js?v=3"></script>
+    <script type="module" src="record-processing.js?v=4"></script>
   </head>
   <body class="application-page app-light tight-page">
     <main class="application-shell record-shell">
@@ -77,6 +77,8 @@
 
       <div class="record-control-row">
         <button class="app-button start-recording-button" id="start-recording" type="button" disabled>Start recording</button>
+        <input id="upload-audio-input" type="file" accept="audio/*" hidden />
+        <button class="record-secondary-button" id="upload-audio-button" type="button" disabled>Upload audio file</button>
         <button class="record-secondary-button" id="pause-recording" type="button" hidden>Pause</button>
         <button class="record-secondary-button" id="resume-recording" type="button" hidden>Resume</button>
         <button class="app-button end-recording-button" id="stop-recording" type="button" disabled>Stop recording</button>
