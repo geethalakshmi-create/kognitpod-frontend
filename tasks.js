@@ -162,20 +162,25 @@ async function initializeTasks() {
   try {
     accountMode = useAccountTasks();
     if (accountMode) {
-      document.querySelector(".tasks-sample-label").textContent = "Your tasks";
-      document.querySelector(".tasks-intro").textContent = "Your study follow-ups.";
-      document.querySelector(".tasks-local-notice").textContent = "Task courses are stored in this browser only and do not sync.";
+      const sampleLabel = document.querySelector(".tasks-sample-label");
+      const intro = document.querySelector(".tasks-intro");
+      const localNotice = document.querySelector(".tasks-local-notice");
+
+      if (sampleLabel) sampleLabel.textContent = "Your tasks";
+      if (intro) intro.textContent = "Your study follow-ups.";
+      if (localNotice) localNotice.textContent = "Task courses are stored in this browser only and do not sync.";
+
       feedback.textContent = "Loading tasks…";
-      addTaskButton.disabled = true;
+      if (addTaskButton) addTaskButton.disabled = true;
       accountTasks = await listAccountTasks();
       feedback.textContent = "";
-      addTaskButton.disabled = false;
+      if (addTaskButton) addTaskButton.disabled = false;
     }
     renderTasks();
   } catch (error) {
     taskList.replaceChildren();
     emptyState.hidden = true;
-    addTaskButton.disabled = true;
+    if (addTaskButton) addTaskButton.disabled = true;
     feedback.textContent = error instanceof ApiError || error instanceof Error ? error.message : "Could not load tasks.";
   }
 }
