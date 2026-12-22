@@ -14,7 +14,6 @@ const createAccountButton = document.querySelector("#create-account");
 const nameGroup = document.querySelector("#name-group");
 const signInLink = document.querySelector("#sign-in-link");
 const authSwitchPrompt = document.querySelector("#auth-switch-prompt");
-const demoButton = document.querySelector("#demo-mode-button");
 const ssoButton = document.querySelector("#sso-button");
 let signInMode = false;
 
@@ -76,7 +75,6 @@ form.addEventListener("submit", async (event) => {
 
   createAccountButton.disabled = true;
   signInLink.setAttribute("aria-disabled", "true");
-  demoButton.disabled = true;
   ssoButton.disabled = true;
   createAccountButton.setAttribute("aria-busy", "true");
   createAccountButton.querySelector("span").textContent = signInMode ? "Signing in…" : "Creating account…";
@@ -127,29 +125,12 @@ form.addEventListener("submit", async (event) => {
     createAccountButton.removeAttribute("aria-busy");
     createAccountButton.querySelector("span").textContent = signInMode ? "Sign in" : "Create account";
     signInLink.removeAttribute("aria-disabled");
-    demoButton.disabled = false;
     ssoButton.disabled = false;
   }
 });
 
 ssoButton.addEventListener("click", () => {
   showIntegrationMessage("University SSO isn't connected yet.");
-});
-
-demoButton.addEventListener("click", () => {
-  try {
-    sessionStorage.setItem("kognitpod-demo-mode", "true");
-  } catch (error) {
-    showIntegrationMessage("Demo mode requires browser session storage. Please enable it and try again.");
-    console.error("Could not start demo mode:", error);
-    return;
-  }
-  demoButton.disabled = true;
-  demoButton.setAttribute("aria-busy", "true");
-  showIntegrationMessage("Demo mode — no account created. Your information has not been registered.");
-  window.setTimeout(() => {
-    window.location.assign("./consent.html");
-  }, 700);
 });
 
 signInLink.addEventListener("click", (event) => {
