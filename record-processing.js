@@ -9,17 +9,16 @@ const sourceNote = document.querySelector("#record-source-note");
 const sourceStatus = document.querySelector("#record-preview-note");
 const statusPill = document.querySelector("#recording-status-pill");
 const statusText = document.querySelector("#recording-status");
-const statusDot = document.querySelector("#recording-status-dot");
 const timer = document.querySelector("#recording-timer");
 const timerNote = document.querySelector("#recording-timer-note");
 const meter = document.querySelector(".audio-level-meter");
 const meterBars = [...meter.querySelectorAll("span")];
 const startButton = document.querySelector("#start-recording");
+const uploadButton = document.querySelector("#upload-audio-button");
+const uploadInput = document.querySelector("#upload-audio-input");
 const pauseButton = document.querySelector("#pause-recording");
 const resumeButton = document.querySelector("#resume-recording");
 const stopButton = document.querySelector("#stop-recording");
-const uploadButton = document.querySelector("#upload-audio-button");
-const uploadInput = document.querySelector("#upload-audio-input");
 const markerButtons = [document.querySelector("#mark-moment"), document.querySelector("#mark-doubt")];
 const momentList = document.querySelector("#moment-list");
 const momentCount = document.querySelector("#moment-count");
@@ -36,6 +35,7 @@ const summaryPlayer = document.querySelector("#record-summary-player");
 const summaryAudioUnavailable = document.querySelector("#record-summary-audio-unavailable");
 const summaryMomentList = document.querySelector("#record-summary-moment-list");
 const continueButton = document.querySelector("#continue-processing");
+
 const capture = new BrowserAudioCapture();
 let state = "idle";
 let activeSource = "microphone";
@@ -46,6 +46,80 @@ let markers = [];
 let finishing = false;
 let savedRecordingId = null;
 let savedAudioUrl = null;
+
+function slugifySubject(label) {
+  return String(label || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function extractSubjectsFromTimetable() {
+  const candidateKeys = [
+    "kognitpod-timetable",
+    "kognitpod-subjects",
+    "timetable",
+    "subjects"
+  ];
+
+  for (const key of candidateKeys) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const data = JSON.parse(raw);
+
+      const entries = Array.isArray(data)
+        ? data
+        : data.subjects || data.courses || data.classes || data.slots || data.entries || [];
+
+      const unique = new Map();
+      for (const item of entries) {
+        if (typeof item === "string") {
+          const label = item.trim();
+          if (label) unique.set(slugifySubject(label), label);
+        } else if (item && typeof item === "object") {
+          const label = [item.code, item.name || item.subject || item.title]
+            .filter(Boolean)
+            .join(" - ")
+            .trim();
+          const value = item.id || item.value || slugifySubject(label);
+          if (label) unique.set(value, label);
+        }
+      }
+
+      if (unique.size > 0) {
+        return [...unique.entries()].map(([value, label]) => ({ value, label }));
+      }
+    } catch {
+      // Ignore malformed JSON and continue checking the next key
+    }
+  }
+
+  return [];
+}
+
+function loadSubjectsFromTimetable() {
+  const subjects = extractSubjectsFromTimetable();
+  if (subjects.length === 0) return;
+
+  courseSelect.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Select a subject";
+  placeholder.selected = true;
+  courseSelect.append(placeholder);
+
+  for (const subject of subjects) {
+    const option = document.createElement("option");
+    option.value = subject.value;
+    option.textContent = subject.label;
+    courseSelect.append(option);
+  }
+
+  renderSubjectState();
+}
 
 function renderTimer() {
   const totalSeconds = Math.floor(elapsedMilliseconds / 1000);
@@ -168,13 +242,17 @@ function microphoneErrorMessage(error) {
 
 async function saveAndShowSummary(audioBlob, sourceLabel) {
   const id = globalThis.crypto?.randomUUID?.() || `recording-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const subjectLabel = subjectIsSelected()
+    ? courseSelect.selectedOptions[0].textContent
+    : "Unassigned Subject";
+
   const storedId = await saveLocalRecording({
     id,
     audioBlob,
     metadata: {
-      title: titleInput.value.trim() || `Lecture · ${courseSelect.selectedOptions[0].textContent}`,
-      course: courseSelect.value,
-      subjectLabel: courseSelect.selectedOptions[0].textContent,
+      title: titleInput.value.trim() || `Lecture · ${subjectLabel}`,
+      course: courseSelect.value || "unassigned",
+      subjectLabel,
       source: sourceLabel,
       mimeType: audioBlob.type || "audio/mpeg",
       durationMilliseconds: elapsedMilliseconds,
@@ -191,7 +269,7 @@ async function saveAndShowSummary(audioBlob, sourceLabel) {
       sessionStorage.removeItem("kognitpod-pending-recording-id");
       sessionStorage.removeItem("kognitpod-pending-recording-duration");
     } catch {
-      // Session cleanup is best-effort; the recording cleanup below is still required.
+      // Best-effort cleanup
     }
     try {
       await deleteLocalRecording(storedId || id);
@@ -211,12 +289,14 @@ async function saveAndShowSummary(audioBlob, sourceLabel) {
   summaryDuration.textContent = elapsedMilliseconds > 0
     ? `Duration: ${formatTimestamp(elapsedMilliseconds)} recorded`
     : "Duration: Audio file attached";
-  summarySubject.textContent = `Subject: ${courseSelect.selectedOptions[0].textContent}`;
+  summarySubject.textContent = `Subject: ${subjectLabel}`;
+
   let keepAudio = false;
   try { keepAudio = localStorage.getItem("kognitpod-keep-raw-audio") === "true"; } catch {}
   summaryPlayer.hidden = !keepAudio;
   summaryAudioUnavailable.hidden = keepAudio;
   if (keepAudio) summaryPlayer.src = savedAudioUrl;
+
   summaryMomentList.replaceChildren();
   if (markers.length === 0) {
     const empty = document.createElement("li");
@@ -307,12 +387,6 @@ startButton.addEventListener("click", async () => {
 
 if (uploadButton && uploadInput) {
   uploadButton.addEventListener("click", () => {
-    if (!subjectIsSelected()) {
-      subjectNote.dataset.state = "error";
-      subjectNote.textContent = "Select a subject before uploading an audio file.";
-      courseSelect.focus();
-      return;
-    }
     uploadInput.value = "";
     uploadInput.click();
   });
@@ -320,12 +394,6 @@ if (uploadButton && uploadInput) {
   uploadInput.addEventListener("change", async () => {
     const file = uploadInput.files?.[0];
     if (!file || finishing) return;
-    if (!subjectIsSelected()) {
-      subjectNote.dataset.state = "error";
-      subjectNote.textContent = "Select a subject before uploading an audio file.";
-      courseSelect.focus();
-      return;
-    }
 
     finishing = true;
     actionFeedback.textContent = "";
@@ -454,5 +522,6 @@ window.addEventListener("pagehide", () => {
   if (state === "recording" || state === "paused") capture.discard();
 });
 
+loadSubjectsFromTimetable();
 renderMarkers();
 setState("idle", "Ready · No audio captured");
