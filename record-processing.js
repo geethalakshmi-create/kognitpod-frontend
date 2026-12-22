@@ -99,8 +99,42 @@ function extractSubjectsFromTimetable() {
   return [];
 }
 
-function loadSubjectsFromTimetable() {
-  const subjects = extractSubjectsFromTimetable();
+async function loadSubjectsFromTimetable() {
+  let subjects = extractSubjectsFromTimetable();
+
+  // If not in localStorage, fetch from the backend using kognitpod_token
+  if (subjects.length === 0) {
+    const token = localStorage.getItem("kognitpod_token");
+    if (token) {
+      try {
+        const res = await fetch("https://kognitpod-backend.onrender.com/api/v1/git statussubjects", {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : (data.subjects || data.courses || data.items || []);
+          const unique = new Map();
+          for (const item of list) {
+            if (typeof item === "string") {
+              const label = item.trim();
+              if (label) unique.set(slugifySubject(label), label);
+            } else if (item && typeof item === "object") {
+              const label = [item.code, item.name || item.subject || item.title || item.subject_name]
+                .filter(Boolean)
+                .join(" - ")
+                .trim();
+              const value = item.id || item._id || item.value || slugifySubject(label);
+              if (label) unique.set(value, label);
+            }
+          }
+          subjects = [...unique.entries()].map(([value, label]) => ({ value, label }));
+        }
+      } catch (err) {
+        console.error("Failed to fetch subjects:", err);
+      }
+    }
+  }
+
   if (subjects.length === 0) return;
 
   courseSelect.replaceChildren();
