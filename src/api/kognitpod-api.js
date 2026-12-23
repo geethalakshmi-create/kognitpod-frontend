@@ -197,6 +197,7 @@ export class KognitPod {
 
       create: ({
         source = "phone",
+        mode = "offline",
         title = "",
         subject_id,
         language,
@@ -487,6 +488,7 @@ export class KognitPod {
   async startRecording({
     subject_id,
     title = "",
+    mode = "offline",
     segmentMs = 30000,
     onChunk,
     onError,
@@ -500,6 +502,7 @@ export class KognitPod {
     try {
       session = await this.sessions.create({
         source: "phone",
+        mode,
         title,
         subject_id,
       });
