@@ -54,6 +54,7 @@ function currentWeekBounds() {
   end.setDate(start.getDate() + 6);
   return { start, end, from: localDate(start), to: localDate(end) };
 }
+
 function dateForWeekday(dayName) {
   const { start } = currentWeekBounds();
   const idx = weekdays.indexOf(dayName);
@@ -254,6 +255,7 @@ function updateScheduledSummary() {
     summaryEl.textContent = `${scheduledHours}h of ${targetHours}h scheduled across ${daysUsed} ${daysUsed === 1 ? "day" : "days"}.`;
   }
 }
+
 function persist(message) {
   let saved = false;
   try {
@@ -268,6 +270,7 @@ function persist(message) {
   render();
   return saved;
 }
+
 function renderSubjects() {
   const list = document.querySelector("#subject-plan-list");
   list.replaceChildren();
@@ -446,6 +449,7 @@ function renderBlocks() {
         }
         persist("Study block skipped.");
       });
+
       const move = document.createElement("button");
       move.type = "button";
       move.textContent = "Move";
@@ -612,9 +616,16 @@ document.querySelector("#replan-button").addEventListener("click", async () => {
     state.blocks = apiBlocks.map(mapApiBlock);
     persist("Your weekly plan is ready");
   } catch (error) {
+    const is422 = error instanceof ApiError ? error.status === 422 : String(error?.message || "").includes("422");
+    if (is422) {
+      state = buildWeightedWeeklyPlan(state, loadLocalTimetable()?.classes || []);
+      persist("Updated locally (server rejected block sync).");
+      return;
+    }
     if (feedback) feedback.textContent = `Could not re-plan: ${error.message}`;
   }
 });
+
 const subjectForm = document.querySelector("#subject-form");
 const subjectFeedback = document.querySelector("#subject-feedback");
 function openSubjectForm() {
@@ -695,8 +706,12 @@ addBlockForm?.addEventListener("submit", async (event) => {
       });
       if (created?.id) newBlock = mapApiBlock(created);
     } catch (error) {
-      addBlockFeedback.textContent = `Could not add block: ${error.message}`;
-      return;
+      const is422 = error instanceof ApiError ? error.status === 422 : String(error?.message || "").includes("422");
+      if (!is422) {
+        addBlockFeedback.textContent = `Could not add block: ${error.message}`;
+        return;
+      }
+      addBlockFeedback.textContent = "Saved locally (server rejected block).";
     }
   }
 
@@ -742,18 +757,12 @@ async function loadAccountStudyPlan() {
       );
     }
 
-    savedState = structuredClone(state);
-    saveStudyPlan(state);
-    if (feedback) {
-      feedback.textContent = "Your weekly plan is ready";
-    }
-    render()
     const planLabel = document.querySelector(".batch2-label");
     if (planLabel) planLabel.textContent = "Your study plan";
 
     const introNote = document.querySelector(".study-plan-main > .batch2-note");
     if (introNote) {
-      introNote.textContent ="Your custom blocks stay locked when you re-plan. ";
+      introNote.textContent = "Your custom blocks stay locked when you re-plan.";
     }
 
     savedState = structuredClone(state);
