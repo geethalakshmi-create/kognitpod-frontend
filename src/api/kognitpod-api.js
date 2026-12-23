@@ -214,12 +214,20 @@ export class KognitPod {
           headers: { "Content-Type": "application/octet-stream" },
         }),
 
-      uploadPhoto: (id, blob, kind) =>
-        r("POST", `/sessions/${enc(id)}/snapshots`, {
-          query: { kind },
+      uploadPhoto: (id, blob, kind, options = {}) => {
+        const query = { kind };
+        if (options.concept_block_id != null) {
+          query.concept_block_id = options.concept_block_id;
+        }
+        if (options.captured_at != null) {
+          query.captured_at = options.captured_at;
+        }
+        return r("POST", `/sessions/${enc(id)}/snapshots`, {
+          query,
           body: blob,
           headers: { "Content-Type": blob.type || "image/jpeg" },
-        }),
+        });
+      },
 
       mark: (id, offset_s, kind = "important", label = "") =>
         r("POST", `/sessions/${enc(id)}/marks`, {
