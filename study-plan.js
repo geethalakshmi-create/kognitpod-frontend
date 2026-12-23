@@ -230,6 +230,30 @@ function buildWeightedWeeklyPlan(currentState, collegeClasses = []) {
     blocks: [...keptBlocks, ...newBlocks]
   };
 }
+function windowsToApiPayload() {
+  return weekdays.map((day, weekday) => {
+    const win = state.freeWindows?.[day] || { start: "18:00", end: "21:00" };
+    return { weekday, start: win.start, end: win.end };
+  });
+}
+
+async function syncAccountInputsBeforeReplan() {
+  if (!isAccountMode()) return;
+
+  await Promise.all(
+    state.subjects.map((subject) =>
+      api.subjects.update(subject.id, {
+        confidence: subject.confidence,
+        exam_date: subject.examDate || null,
+      })
+    )
+  );
+
+  await api.studyPlan.saveSettings({
+    weekly_hours: Number(state.weeklyHours),
+    windows: windowsToApiPayload(),
+  });
+}
 function updateScheduledSummary() {
   const summaryEl = document.querySelector("#plan-scheduled-summary");
   if (!summaryEl) return;
