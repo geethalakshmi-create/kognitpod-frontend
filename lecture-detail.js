@@ -353,4 +353,44 @@ boardDialog?.addEventListener("click", (event) => {
 
 if (sessionId || isAccountMode()) {
   loadAccountLecture();
+}/* ----- Deferred notebook photo upload (Offline Mode) ----- */
+function wireNotebookPhotoUploads() {
+  document.querySelectorAll(".js-add-notebook-photo").forEach((btn) => {
+    const blockId = btn.dataset.conceptBlockId;
+    const container = btn.closest(".concept-actions");
+    const input = container?.querySelector(".js-notebook-photo-input");
+    const status = container?.querySelector(".js-photo-status");
+    if (!input) return;
+
+    btn.addEventListener("click", () => {
+      if (!sessionId) {
+        if (status) status.textContent = "Open a real recorded lecture to attach a photo.";
+        return;
+      }
+      input.click();
+    });
+
+    input.addEventListener("change", async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+
+      btn.disabled = true;
+      if (status) status.textContent = "Uploading…";
+
+      try {
+        await api.sessions.uploadPhoto(sessionId, file, "notebook", {
+          concept_block_id: blockId,
+          captured_at: new Date().toISOString(),
+        });
+        if (status) status.textContent = "Notebook photo attached.";
+      } catch (err) {
+        if (status) status.textContent = err?.message || "Upload failed. Try again.";
+      } finally {
+        btn.disabled = false;
+        input.value = "";
+      }
+    });
+  });
 }
+
+wireNotebookPhotoUploads();
