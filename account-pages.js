@@ -166,7 +166,6 @@ async function calendarPage() {
   document.querySelector("#next-week")?.addEventListener("click", () => { offset++; render(); });
   await render();
 }
-
 try {
   if (!isAccountMode()) {
     await import("./src/ui/batch2.js?v=3");
