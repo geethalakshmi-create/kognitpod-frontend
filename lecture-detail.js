@@ -391,7 +391,7 @@ function wireNotebookPhotoUploads() {
       if (status) status.textContent = "Uploading…";
 
       try {
-        await api.sessions.uploadPhoto(sessionId, file, "notebook", {
+        await api.sessions.uploadPhoto(sessionId, file, "notes", {
           concept_block_id: blockId,
           captured_at: new Date().toISOString(),
         });
