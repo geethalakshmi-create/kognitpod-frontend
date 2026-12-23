@@ -609,8 +609,8 @@ async function loadAccountStudyPlan() {
 
     savedState = structuredClone(state);
     saveStudyPlan(state);
-    if (statusEl) {
-      statusEl.textContent = "Your weekly plan is ready";
+    if (feedback) {
+      feedback.textContent = "Your weekly plan is ready";
     }
     render();
   } catch (error) {
