@@ -1,4 +1,10 @@
 .study-plan-shell { padding-bottom: 24px; }
+.study-plan-header-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.study-plan-header-left { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.study-plan-header-left .app-heading { margin: 0; white-space: nowrap; }
+.study-plan-header-row .batch2-actions { margin: 0; flex-shrink: 0; }
+.study-plan-header-left a.back-link { width: 44px; min-width: 44px; padding: 0; justify-content: center; flex-shrink: 0; }
+.study-plan-header-left a.back-link span { display: none; }
 .study-plan-main { min-width: 0; }
 .study-plan-grid { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
 .study-plan-card { padding: var(--space-4); border-radius: var(--radius-4); }

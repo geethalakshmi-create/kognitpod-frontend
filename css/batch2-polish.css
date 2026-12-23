@@ -562,3 +562,46 @@ body.app-dark .batch2-shell .batch2-feedback.success {
     display: none;
   }
 }
+/* ---------- Single-row header (Calendar + Study Plan) ---------- */
+.batch2-shell .calendar-header-row,
+.study-plan-shell .study-plan-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.batch2-shell .calendar-header-left,
+.study-plan-shell .study-plan-header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.batch2-shell .calendar-header-left .app-heading,
+.study-plan-shell .study-plan-header-left .app-heading {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.batch2-shell .calendar-header-row .batch2-actions,
+.study-plan-shell .study-plan-header-row .batch2-actions {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.batch2-shell .calendar-header-left a.back-link,
+.study-plan-shell .study-plan-header-left a.back-link {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.batch2-shell .calendar-header-left a.back-link span,
+.study-plan-shell .study-plan-header-left a.back-link span {
+  display: none;
+}
