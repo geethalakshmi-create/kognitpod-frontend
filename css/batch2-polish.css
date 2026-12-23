@@ -517,21 +517,23 @@ body.app-dark .batch2-shell .batch2-feedback.success {
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  padding: 0 var(--space-4) 0 var(--space-3);
-  border: 1px solid var(--app-border);
+  padding: 0 var(--space-3);
+  border: none;
   border-radius: var(--radius-2);
   color: var(--app-text);
-  background: var(--app-card);
+  background: transparent;
+  box-shadow: none;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease, opacity 140ms ease;
 }
 
 .batch2-shell a.back-link:hover {
-  border-color: var(--outline);
-  background: var(--app-raised);
+  border: none;
+  background: transparent;
+  opacity: 0.75;
 }
 
 .batch2-shell a.back-link svg {
@@ -552,9 +554,10 @@ body.app-dark .batch2-shell .batch2-feedback.success {
 
   .batch2-shell:has(#calendar-grid) a.back-link,
   .study-plan-shell a.back-link {
-    width: 44px;
+    width: auto;
+    min-width: 0;
     justify-content: center;
-    padding: 0;
+    padding: 4px;
   }
 
   .batch2-shell:has(#calendar-grid) a.back-link span,
@@ -562,6 +565,7 @@ body.app-dark .batch2-shell .batch2-feedback.success {
     display: none;
   }
 }
+
 /* ---------- Single-row header (Calendar + Study Plan) ---------- */
 .batch2-shell .calendar-header-row,
 .study-plan-shell .study-plan-header-row {
@@ -594,11 +598,23 @@ body.app-dark .batch2-shell .batch2-feedback.success {
 
 .batch2-shell .calendar-header-left a.back-link,
 .study-plan-shell .study-plan-header-left a.back-link {
-  width: 44px;
-  min-width: 44px;
-  padding: 0;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.batch2-shell .calendar-header-left a.back-link:hover,
+.study-plan-shell .study-plan-header-left a.back-link:hover {
+  border: none;
+  background: transparent;
+  opacity: 0.75;
 }
 
 .batch2-shell .calendar-header-left a.back-link span,
