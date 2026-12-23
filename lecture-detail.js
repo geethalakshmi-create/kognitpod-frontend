@@ -66,6 +66,7 @@ function renderConcepts(blocks) {
     card.className = "concept-card app-card";
 
     const num = String(i + 1).padStart(2, "0");
+    const blockId = block.id ?? block.concept_block_id ?? num;
     const sources = Array.isArray(block.sources) ? block.sources.join(", ") : "audio";
     const formulasHtml = Array.isArray(block.formulas) && block.formulas.length
       ? `<div class="concept-formulas">${block.formulas.map((f) => `<pre><code>${f}</code></pre>`).join("")}</div>`
@@ -80,10 +81,22 @@ function renderConcepts(blocks) {
       <p>${block.explanation || ""}</p>
       ${formulasHtml}
       <p class="concept-source">Source: ${sources}</p>
+      <div class="concept-actions">
+        <button type="button" class="app-button-secondary js-add-notebook-photo" data-concept-block-id="${blockId}">
+          Add notebook photo
+        </button>
+        <input type="file" accept="image/*" capture="environment" class="js-notebook-photo-input" data-concept-block-id="${blockId}" hidden />
+        <span class="js-photo-status" aria-live="polite"></span>
+      </div>
     `;
     section.appendChild(card);
   });
+
+  if (typeof wireNotebookPhotoUploads === "function") {
+    wireNotebookPhotoUploads();
+  }
 }
+
 
 function renderDoubts(doubts) {
   const section = document.querySelector("#doubts");
