@@ -617,7 +617,9 @@ async function loadAccountStudyPlan() {
     render();
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) return;
-    feedback.textContent = `Could not load account Study Plan: ${error.message}`;
+    if (feedback) {
+      feedback.textContent = `Could not load account Study Plan: ${error.message}`;
+    }
   }
 }
 
