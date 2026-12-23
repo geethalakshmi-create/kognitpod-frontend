@@ -627,7 +627,7 @@ async function loadAccountStudyPlan() {
 
     const introNote = document.querySelector(".study-plan-main > .batch2-note");
     if (introNote) {
-      introNote.textContent = "Synced with your account. Re-planning replaces planned app-generated blocks only; blocks marked “Yours” stay in place.";
+      introNote.textContent ="Your custom blocks stay locked when you re-plan. ";
     }
 
     savedState = structuredClone(state);
