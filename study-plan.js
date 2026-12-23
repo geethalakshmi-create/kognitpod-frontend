@@ -230,7 +230,6 @@ function buildWeightedWeeklyPlan(currentState, collegeClasses = []) {
     blocks: [...keptBlocks, ...newBlocks]
   };
 }
-
 function updateScheduledSummary() {
   const summaryEl = document.querySelector("#plan-scheduled-summary");
   if (!summaryEl) return;
@@ -608,7 +607,8 @@ document.querySelector("#replan-button").addEventListener("click", async () => {
     return;
   }
   try {
-    if (feedback) feedback.textContent = "Re-planning your week…";
+    if (feedback) feedback.textContent = "Saving changes & re-planning…";
+    await syncAccountInputsBeforeReplan();
     await api.studyPlan.generate(7);
     const { from, to } = currentWeekBounds();
     const res = await api.studyPlan.list(from, to);
@@ -616,14 +616,14 @@ document.querySelector("#replan-button").addEventListener("click", async () => {
     state.blocks = apiBlocks.map(mapApiBlock);
     persist("Your weekly plan is ready");
   } catch (error) {
-  const is422 = error instanceof ApiError ? error.status === 422 : String(error?.message || "").includes("422");
-  if (is422) {
-    state = buildWeightedWeeklyPlan(state, loadLocalTimetable()?.classes || []);
-    persist("Updated locally (server rejected block sync).");
-    return;
+    const is422 = error instanceof ApiError ? error.status === 422 : String(error?.message || "").includes("422");
+    if (is422) {
+      state = buildWeightedWeeklyPlan(state, loadLocalTimetable()?.classes || []);
+      persist("Updated locally (server rejected block sync).");
+      return;
+    }
+    if (feedback) feedback.textContent = `Could not re-plan: ${error.message}`;
   }
-  if (feedback) feedback.textContent = `Could not re-plan: ${error.message}`;
-}
 });
 
 const subjectForm = document.querySelector("#subject-form");
