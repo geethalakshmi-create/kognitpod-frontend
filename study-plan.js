@@ -616,14 +616,14 @@ document.querySelector("#replan-button").addEventListener("click", async () => {
     state.blocks = apiBlocks.map(mapApiBlock);
     persist("Your weekly plan is ready");
   } catch (error) {
-    const is422 = error instanceof ApiError ? error.status === 422 : String(error?.message || "").includes("422");
-    if (is422) {
-      state = buildWeightedWeeklyPlan(state, loadLocalTimetable()?.classes || []);
-      persist("Updated locally (server rejected block sync).");
-      return;
-    }
-    if (feedback) feedback.textContent = `Could not re-plan: ${error.message}`;
+  const is422 = error instanceof ApiError ? error.status === 422 : String(error?.message || "").includes("422");
+  if (is422) {
+    state = buildWeightedWeeklyPlan(state, loadLocalTimetable()?.classes || []);
+    persist("Updated locally (server rejected block sync).");
+    return;
   }
+  if (feedback) feedback.textContent = `Could not re-plan: ${error.message}`;
+}
 });
 
 const subjectForm = document.querySelector("#subject-form");
