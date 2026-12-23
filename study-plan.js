@@ -501,7 +501,7 @@ document.querySelector("#save-free-windows").addEventListener("click", () => {
 
 document.querySelector("#replan-button").addEventListener("click", () => {
   state = buildWeightedWeeklyPlan(state, loadLocalTimetable()?.classes || []);
-  persist("Plan updated locally. Your target hours were distributed across your available days.");
+  persist("");
 });
 
 const subjectForm = document.querySelector("#subject-form");
