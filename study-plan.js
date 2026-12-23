@@ -6,16 +6,25 @@ import { loadLocalTimetable } from "./src/stores/timetable-store.js";
 
 const emptyState = document.querySelector("#study-plan-empty");
 const content = document.querySelector("#study-plan-content");
-const feedback = document.querySelector("#study-plan-feedback");
+const feedback = document.querySelector("#study-plan-status");
 let state;
 let savedState;
 try {
   state = loadStudyPlan();
   savedState = structuredClone(state);
+  if (isAccountMode()) {
+    const planLabel = document.querySelector(".batch2-label");
+    if (planLabel) planLabel.textContent = "Your study plan";
+    const introNote = document.querySelector(".study-plan-main > .batch2-note");
+    if (introNote) {
+      introNote.textContent = "Synced with your account. Re-planning replaces planned app-generated blocks only; blocks marked “Yours” stay in place.";
+    }
+    if (feedback) feedback.textContent = "Your weekly plan is ready";
+  }
 } catch (error) {
   content.hidden = true;
   document.querySelector("#replan-button").disabled = true;
-  feedback.textContent = `Unable to load your study plan: ${error.message}`;
+  if (feedback) feedback.textContent = `Unable to load your study plan: ${error.message}`;
 }
 
 function toMinutes(hhmm) {
@@ -197,22 +206,20 @@ function updateScheduledSummary() {
     summaryEl.textContent = `${scheduledHours}h of ${targetHours}h scheduled across ${daysUsed} ${daysUsed === 1 ? "day" : "days"}.`;
   }
 }
-
 function persist(message) {
   let saved = false;
   try {
     saveStudyPlan(state);
     savedState = structuredClone(state);
-    feedback.textContent = message;
+    if (feedback) feedback.textContent = message;
     saved = true;
   } catch (error) {
     state = structuredClone(savedState);
-    feedback.textContent = `This browser could not save the Study Plan: ${error.message}`;
+    if (feedback) feedback.textContent = `This browser could not save the Study Plan: ${error.message}`;
   }
   render();
   return saved;
 }
-
 function renderSubjects() {
   const list = document.querySelector("#subject-plan-list");
   list.replaceChildren();
@@ -582,7 +589,7 @@ async function loadAccountStudyPlan() {
   if (!isAccountMode()) return;
 
   try {
-    feedback.textContent = "Loading your account Study Plan...";
+    if (feedback) feedback.textContent = "Syncing your plan…";
 
     const [subjects, settings] = await Promise.all([
       api.subjects.list(),
@@ -607,6 +614,20 @@ async function loadAccountStudyPlan() {
           { start: window.start, end: window.end }
         ])
       );
+    }
+
+    savedState = structuredClone(state);
+    saveStudyPlan(state);
+    if (feedback) {
+      feedback.textContent = "Your weekly plan is ready";
+    }
+    render()
+    const planLabel = document.querySelector(".batch2-label");
+    if (planLabel) planLabel.textContent = "Your study plan";
+
+    const introNote = document.querySelector(".study-plan-main > .batch2-note");
+    if (introNote) {
+      introNote.textContent = "Synced with your account. Re-planning replaces planned app-generated blocks only; blocks marked “Yours” stay in place.";
     }
 
     savedState = structuredClone(state);
