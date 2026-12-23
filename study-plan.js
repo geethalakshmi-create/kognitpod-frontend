@@ -541,15 +541,17 @@ subjectForm.addEventListener("submit", (event) => {
 const addBlockButton = document.querySelector("#add-block-button");
 const addBlockForm = document.querySelector("#add-block-form");
 const addBlockFeedback = document.querySelector("#add-block-feedback");
-addBlockButton.addEventListener("click", () => {
+const cancelAddBlock = document.querySelector("#cancel-add-block");
+addBlockButton?.addEventListener("click", () => {
+  if (!addBlockForm) return;
   addBlockForm.hidden = false;
-  document.querySelector("#add-block-subject").focus();
+  document.querySelector("#add-block-subject")?.focus();
 });
-document.querySelector("#cancel-add-block").addEventListener("click", () => {
-  addBlockForm.hidden = true;
-  addBlockFeedback.textContent = "";
+cancelAddBlock?.addEventListener("click", () => {
+  if (addBlockForm) addBlockForm.hidden = true;
+  if (addBlockFeedback) addBlockFeedback.textContent = "";
 });
-addBlockForm.addEventListener("submit", (event) => {
+addBlockForm?.addEventListener("submit", (event) => {
   event.preventDefault();
   const subjectId = document.querySelector("#add-block-subject").value;
   const subject = state.subjects.find((item) => item.id === subjectId);
