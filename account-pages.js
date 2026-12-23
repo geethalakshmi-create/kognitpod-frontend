@@ -102,19 +102,35 @@ async function calendarPage() {
   notice.id = "account-calendar-notice";
   grid?.before(notice);
   const [slots, tasks] = await Promise.all([api.timetable.list(), api.tasks.list()]);
-  notice.textContent = "Personal study blocks are currently unavailable.";
   let offset = 0;
-  function render() {
+
+  async function render() {
     const base = new Date();
     base.setHours(0, 0, 0, 0);
     base.setDate(base.getDate() - ((base.getDay() + 6) % 7) + offset * 7);
+    const end = new Date(base);
+    end.setDate(base.getDate() + 6);
+
     if (label) {
       label.textContent = `Week of ${base.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`;
     }
+
+    let blocks = [];
+    try {
+      const res = await api.studyPlan.list(localDate(base), localDate(end));
+      blocks = Array.isArray(res) ? res : (res?.blocks || []);
+      notice.textContent = blocks.length ? "" : "No personal study blocks scheduled for this week.";
+      notice.hidden = !notice.textContent;
+    } catch {
+      notice.textContent = "Could not load personal study blocks right now.";
+      notice.hidden = false;
+    }
+
     grid?.replaceChildren();
     for (let day = 0; day < 7; day++) {
       const date = new Date(base);
       date.setDate(base.getDate() + day);
+      const dayKey = localDate(date);
       const section = document.createElement("section");
       section.className = `calendar-day app-card${date.toDateString() === new Date().toDateString() ? " is-today" : ""}`;
       section.append(text("h3", date.toLocaleDateString(undefined, { weekday: "short", day: "numeric" })));
@@ -122,12 +138,24 @@ async function calendarPage() {
         const subjectName = slot.subject?.name ?? "Class";
         section.append(text("p", `${subjectName} · ${slot.start_time}–${slot.end_time} · Class`, "calendar-event class"));
       }
+      for (const block of blocks.filter((item) => {
+        if (item.status === "deleted") return false;
+        if (item.date) return item.date.slice(0, 10) === dayKey;
+        if (item.starts_at) return localDate(new Date(item.starts_at)) === dayKey;
+        if (item.weekday != null) return item.weekday === day;
+        return false;
+      })) {
+        const title = block.subject?.name || block.subject_name || block.subject || "Study block";
+        const start = block.start_time || block.start || (block.starts_at ? block.starts_at.slice(11, 16) : "");
+        const endT = block.end_time || block.end || (block.ends_at ? block.ends_at.slice(11, 16) : "");
+        section.append(text("p", `${title} · ${start}–${endT} · Study`, "calendar-event study"));
+      }
       for (const task of tasks.filter(
         (item) =>
           item.due_at &&
           ["deadline", "exam"].includes(item.kind) &&
           !Number.isNaN(new Date(item.due_at).getTime()) &&
-          localDate(new Date(item.due_at)) === localDate(date)
+          localDate(new Date(item.due_at)) === dayKey
       )) {
         section.append(text("p", `${task.title} · ${task.kind}`, `calendar-event ${task.kind}`));
       }
@@ -136,7 +164,7 @@ async function calendarPage() {
   }
   document.querySelector("#previous-week")?.addEventListener("click", () => { offset--; render(); });
   document.querySelector("#next-week")?.addEventListener("click", () => { offset++; render(); });
-  render();
+  await render();
 }
 
 try {
