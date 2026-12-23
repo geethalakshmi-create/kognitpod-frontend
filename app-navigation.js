@@ -25,6 +25,65 @@ const desktopStudyItems = [
   { id: "ask", label: "Ask your notes", icon: "ask", href: "ask-your-notes.html" }
 ];
 
+/* ----- Live / Offline mode state ----- */
+const MODE_STORAGE_KEY = "kognitpod_mode";
+
+function getSessionMode() {
+  return localStorage.getItem(MODE_STORAGE_KEY) === "live" ? "live" : "offline";
+}
+
+function setSessionMode(mode) {
+  const normalized = mode === "live" ? "live" : "offline";
+  localStorage.setItem(MODE_STORAGE_KEY, normalized);
+  window.dispatchEvent(new CustomEvent("kognitpod:mode-change", { detail: { mode: normalized } }));
+  return normalized;
+}
+
+function setPendantConnected(isPendantConnected) {
+  const mode = isPendantConnected ? "live" : "offline";
+  return setSessionMode(mode);
+}
+
+window.KognitPodMode = {
+  get: getSessionMode,
+  set: setSessionMode,
+  setPendantConnected
+};
+
+function createModeToggle(extraClass = "") {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = `app-mode-toggle ${extraClass}`.trim();
+
+  const updateUI = (mode) => {
+    const isLive = mode === "live";
+    btn.dataset.mode = mode;
+    btn.setAttribute("aria-pressed", String(isLive));
+    btn.setAttribute(
+      "aria-label",
+      isLive
+        ? "Mode: Live (pendant connected). Click to switch to Offline."
+        : "Mode: Offline (sync later). Click to switch to Live."
+    );
+    btn.innerHTML = `<span class="app-mode-dot" aria-hidden="true"></span><span>${
+      isLive ? "Live" : "Offline"
+    }</span>`;
+  };
+
+  updateUI(getSessionMode());
+
+  btn.addEventListener("click", () => {
+    const next = getSessionMode() === "live" ? "offline" : "live";
+    setSessionMode(next);
+  });
+
+  window.addEventListener("kognitpod:mode-change", (event) => {
+    updateUI(event.detail.mode);
+  });
+
+  return btn;
+}
+
 function getRouteName() {
   return location.pathname.split("/").pop() || "index.html";
 }
@@ -148,6 +207,11 @@ class KognitPodBottomNav extends HTMLElement {
     desktopNav.append(groupLabel);
 
     desktopStudyItems.forEach(addDesktopLink);
+
+    const modeLabel = document.createElement("p");
+    modeLabel.className = "app-desktop-group-label";
+    modeLabel.textContent = "Capture mode";
+    desktopNav.append(modeLabel, createModeToggle("app-desktop-mode-toggle"));
 
     const children = [desktopNav, nav, status];
 

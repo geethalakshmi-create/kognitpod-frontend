@@ -488,7 +488,7 @@ export class KognitPod {
   async startRecording({
     subject_id,
     title = "",
-    mode = "offline",
+    mode = window.KognitPodMode?.get() || "offline",
     segmentMs = 30000,
     onChunk,
     onError,
