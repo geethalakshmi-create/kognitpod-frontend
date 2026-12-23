@@ -140,14 +140,17 @@ async function calendarPage() {
       }
       for (const block of blocks.filter((item) => {
         if (item.status === "deleted") return false;
+        const startRaw = item.start_at || item.starts_at;
+        if (startRaw) return localDate(new Date(startRaw)) === dayKey;
         if (item.date) return item.date.slice(0, 10) === dayKey;
-        if (item.starts_at) return localDate(new Date(item.starts_at)) === dayKey;
         if (item.weekday != null) return item.weekday === day;
         return false;
       })) {
         const title = block.subject?.name || block.subject_name || block.subject || "Study block";
-        const start = block.start_time || block.start || (block.starts_at ? block.starts_at.slice(11, 16) : "");
-        const endT = block.end_time || block.end || (block.ends_at ? block.ends_at.slice(11, 16) : "");
+        const s = block.start_at || item.starts_at;
+        const e = block.end_at || block.ends_at;
+        const start = s ? new Date(s).toTimeString().slice(0, 5) : (block.start_time || block.start || "");
+        const endT = e ? new Date(e).toTimeString().slice(0, 5) : (block.end_time || block.end || "");
         section.append(text("p", `${title} · ${start}–${endT} · Study`, "calendar-event study"));
       }
       for (const task of tasks.filter(

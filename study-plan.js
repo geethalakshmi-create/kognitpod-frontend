@@ -54,7 +54,6 @@ function currentWeekBounds() {
   end.setDate(start.getDate() + 6);
   return { start, end, from: localDate(start), to: localDate(end) };
 }
-
 function dateForWeekday(dayName) {
   const { start } = currentWeekBounds();
   const idx = weekdays.indexOf(dayName);
@@ -63,16 +62,22 @@ function dateForWeekday(dayName) {
   return localDate(target);
 }
 
+function isoForDayAndTime(dayName, timeStr) {
+  const dateStr = dateForWeekday(dayName);
+  return new Date(`${dateStr}T${timeStr}:00`).toISOString();
+}
+
 function mapApiBlock(block) {
   let day = block.day;
   if (!day && block.weekday != null) day = weekdays[block.weekday];
-  if (!day && (block.date || block.starts_at)) {
-    const raw = (block.date || block.starts_at).slice(0, 10);
-    const d = new Date(`${raw}T00:00:00`);
+  const startRaw = block.start_at || block.starts_at || block.start_time || block.start;
+  const endRaw = block.end_at || block.ends_at || block.end_time || block.end;
+  if (!day && startRaw && startRaw.includes("T")) {
+    const d = new Date(startRaw);
     if (!Number.isNaN(d.getTime())) day = weekdays[(d.getDay() + 6) % 7];
   }
-  const start = block.start_time || block.start || (block.starts_at ? block.starts_at.slice(11, 16) : "18:00");
-  const end = block.end_time || block.end || (block.ends_at ? block.ends_at.slice(11, 16) : "19:00");
+  const start = startRaw && startRaw.includes("T") ? new Date(startRaw).toTimeString().slice(0, 5) : (startRaw || "18:00");
+  const end = endRaw && endRaw.includes("T") ? new Date(endRaw).toTimeString().slice(0, 5) : (endRaw || "19:00");
   return {
     id: block.id,
     subjectId: block.subject_id || block.subject?.id || "",
@@ -475,11 +480,23 @@ function renderBlocks() {
         cancel.addEventListener("click", () => form.remove());
 
         form.append(day, start, end, save, cancel);
-        form.addEventListener("submit", (event) => {
+        form.addEventListener("submit", async (event) => {
           event.preventDefault();
           if (!start.value || !end.value || start.value >= end.value) {
             details.textContent = "End time must be later than start time.";
             return;
+          }
+          if (isAccountMode()) {
+            try {
+              await api.studyPlan.updateBlock(block.id, {
+                start_at: isoForDayAndTime(day.value, start.value),
+                end_at: isoForDayAndTime(day.value, end.value),
+                status: "moved"
+              });
+            } catch (error) {
+              details.textContent = `Could not move block: ${error.message}`;
+              return;
+            }
           }
           block.day = day.value;
           block.start = start.value;
@@ -672,10 +689,9 @@ addBlockForm?.addEventListener("submit", async (event) => {
     try {
       const created = await api.studyPlan.addBlock({
         subject_id: subject.id,
-        date: dateForWeekday(day),
-        weekday: weekdays.indexOf(day),
-        start_time: start,
-        end_time: end
+        start_at: isoForDayAndTime(day, start),
+        end_at: isoForDayAndTime(day, end),
+        note: ""
       });
       if (created?.id) newBlock = mapApiBlock(created);
     } catch (error) {
