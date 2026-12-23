@@ -42,6 +42,49 @@ function overlaps(aStart, aEnd, bStart, bEnd) {
   return aStart < bEnd && bStart < aEnd;
 }
 
+function localDate(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function currentWeekBounds() {
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  const end = new Date(start);
+  end.setDate(start.getDate() + 6);
+  return { start, end, from: localDate(start), to: localDate(end) };
+}
+
+function dateForWeekday(dayName) {
+  const { start } = currentWeekBounds();
+  const idx = weekdays.indexOf(dayName);
+  const target = new Date(start);
+  target.setDate(start.getDate() + (idx >= 0 ? idx : 0));
+  return localDate(target);
+}
+
+function mapApiBlock(block) {
+  let day = block.day;
+  if (!day && block.weekday != null) day = weekdays[block.weekday];
+  if (!day && (block.date || block.starts_at)) {
+    const raw = (block.date || block.starts_at).slice(0, 10);
+    const d = new Date(`${raw}T00:00:00`);
+    if (!Number.isNaN(d.getTime())) day = weekdays[(d.getDay() + 6) % 7];
+  }
+  const start = block.start_time || block.start || (block.starts_at ? block.starts_at.slice(11, 16) : "18:00");
+  const end = block.end_time || block.end || (block.ends_at ? block.ends_at.slice(11, 16) : "19:00");
+  return {
+    id: block.id,
+    subjectId: block.subject_id || block.subject?.id || "",
+    subject: block.subject?.name || block.subject_name || block.subject || "Study block",
+    day: day || weekdays[0],
+    start: String(start).slice(0, 5),
+    end: String(end).slice(0, 5),
+    owner: block.owner || (block.source === "manual" || block.is_manual ? "yours" : "app"),
+    status: block.status || "planned"
+  };
+}
+
 function buildWeightedWeeklyPlan(currentState, collegeClasses = []) {
   const keptBlocks = currentState.blocks.filter(
     (b) => b.owner === "yours" || b.status === "done" || b.status === "skipped" || b.status === "deleted"
@@ -370,13 +413,34 @@ function renderBlocks() {
       const done = document.createElement("button");
       done.type = "button";
       done.textContent = "Done";
-      done.addEventListener("click", () => { block.status = "done"; persist("Study block marked done."); });
+      done.addEventListener("click", async () => {
+        block.status = "done";
+        if (isAccountMode()) {
+          try {
+            await api.studyPlan.updateBlock(block.id, { status: "done" });
+          } catch (error) {
+            if (feedback) feedback.textContent = `Could not update block: ${error.message}`;
+            return;
+          }
+        }
+        persist("Study block marked done.");
+      });
 
       const skipped = document.createElement("button");
       skipped.type = "button";
       skipped.textContent = "Skip";
-      skipped.addEventListener("click", () => { block.status = "skipped"; persist("Study block skipped."); });
-
+      skipped.addEventListener("click", async () => {
+        block.status = "skipped";
+        if (isAccountMode()) {
+          try {
+            await api.studyPlan.updateBlock(block.id, { status: "skipped" });
+          } catch (error) {
+            if (feedback) feedback.textContent = `Could not update block: ${error.message}`;
+            return;
+          }
+        }
+        persist("Study block skipped.");
+      });
       const move = document.createElement("button");
       move.type = "button";
       move.textContent = "Move";
@@ -431,8 +495,18 @@ function renderBlocks() {
       remove.type = "button";
       remove.className = "danger-action";
       remove.textContent = "Delete";
-      remove.addEventListener("click", () => { block.status = "deleted"; persist("Study block deleted."); });
-
+      remove.addEventListener("click", async () => {
+        block.status = "deleted";
+        if (isAccountMode()) {
+          try {
+            await api.studyPlan.updateBlock(block.id, { status: "deleted" });
+          } catch (error) {
+            if (feedback) feedback.textContent = `Could not update block: ${error.message}`;
+            return;
+          }
+        }
+        persist("Study block deleted.");
+      });
       actions.append(done, skipped, move, remove);
       item.append(actions);
     }
@@ -506,11 +580,24 @@ document.querySelector("#save-free-windows").addEventListener("click", () => {
   persist("Free time windows saved in this browser.");
 });
 
-document.querySelector("#replan-button").addEventListener("click", () => {
-  state = buildWeightedWeeklyPlan(state, loadLocalTimetable()?.classes || []);
-  persist("");
+document.querySelector("#replan-button").addEventListener("click", async () => {
+  if (!isAccountMode()) {
+    state = buildWeightedWeeklyPlan(state, loadLocalTimetable()?.classes || []);
+    persist("");
+    return;
+  }
+  try {
+    if (feedback) feedback.textContent = "Re-planning your week…";
+    await api.studyPlan.generate(7);
+    const { from, to } = currentWeekBounds();
+    const res = await api.studyPlan.list(from, to);
+    const apiBlocks = Array.isArray(res) ? res : (res?.blocks || []);
+    state.blocks = apiBlocks.map(mapApiBlock);
+    persist("Your weekly plan is ready");
+  } catch (error) {
+    if (feedback) feedback.textContent = `Could not re-plan: ${error.message}`;
+  }
 });
-
 const subjectForm = document.querySelector("#subject-form");
 const subjectFeedback = document.querySelector("#subject-feedback");
 function openSubjectForm() {
@@ -558,7 +645,7 @@ cancelAddBlock?.addEventListener("click", () => {
   if (addBlockForm) addBlockForm.hidden = true;
   if (addBlockFeedback) addBlockFeedback.textContent = "";
 });
-addBlockForm?.addEventListener("submit", (event) => {
+addBlockForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const subjectId = document.querySelector("#add-block-subject").value;
   const subject = state.subjects.find((item) => item.id === subjectId);
@@ -569,7 +656,8 @@ addBlockForm?.addEventListener("submit", (event) => {
     addBlockFeedback.textContent = "Choose a subject and enter a valid start and end time.";
     return;
   }
-  state.blocks.push({
+
+  let newBlock = {
     id: globalThis.crypto?.randomUUID?.() || `yours-${Date.now()}`,
     subjectId: subject.id,
     subject: subject.name,
@@ -578,7 +666,25 @@ addBlockForm?.addEventListener("submit", (event) => {
     end,
     owner: "yours",
     status: "planned"
-  });
+  };
+
+  if (isAccountMode()) {
+    try {
+      const created = await api.studyPlan.addBlock({
+        subject_id: subject.id,
+        date: dateForWeekday(day),
+        weekday: weekdays.indexOf(day),
+        start_time: start,
+        end_time: end
+      });
+      if (created?.id) newBlock = mapApiBlock(created);
+    } catch (error) {
+      addBlockFeedback.textContent = `Could not add block: ${error.message}`;
+      return;
+    }
+  }
+
+  state.blocks.push(newBlock);
   if (persist("Added study block marked Yours.")) {
     addBlockForm.hidden = true;
     addBlockFeedback.textContent = "";
@@ -591,10 +697,14 @@ async function loadAccountStudyPlan() {
   try {
     if (feedback) feedback.textContent = "Syncing your plan…";
 
-    const [subjects, settings] = await Promise.all([
+    const { from, to } = currentWeekBounds();
+    const [subjects, settings, planRes] = await Promise.all([
       api.subjects.list(),
-      api.studyPlan.settings()
+      api.studyPlan.settings(),
+      api.studyPlan.list(from, to)
     ]);
+    const apiBlocks = Array.isArray(planRes) ? planRes : (planRes?.blocks || []);
+    state.blocks = apiBlocks.map(mapApiBlock);
 
     state.subjects = subjects.map((subject) => ({
       id: subject.id,
