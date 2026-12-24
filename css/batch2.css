@@ -63,7 +63,10 @@
 .calendar-day.is-today { border:2px solid var(--success); }
 .calendar-day h3 { margin:0 0 6px; font-size:10px; }
 .calendar-event { margin-top:5px; padding:5px; border-radius:var(--radius-pill); background:var(--surface-container); font-size:8px; line-height:1.25; }
-.calendar-event.deadline { border-left:3px solid var(--warning); }
+.calendar-event.deadline { border-left:3px solid #1F4E3D; background:#DCE5DE; color:#023727; }
+.calendar-event.exam { border-left:3px solid #023727; background:#D0DDD3; color:#023727; }
+.calendar-event.class { border-left:3px solid var(--primary-container); background:#E8EFEA; color:#023727; }
+.calendar-event.study { border-left:3px solid #1F4E3D; background:#DCE5DE; color:#023727; }calendar-event.deadline { border-left:3px solid var(--warning); }
 .calendar-event.exam { border-left:3px solid var(--error); }
 .calendar-event.class { border-left:3px solid var(--primary-container); }
 .calendar-event.study { border-left:3px dashed var(--secondary); background:var(--secondary-container); }

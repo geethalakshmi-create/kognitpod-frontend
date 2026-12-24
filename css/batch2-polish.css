@@ -621,3 +621,32 @@ body.app-dark .batch2-shell .batch2-feedback.success {
 .study-plan-shell .study-plan-header-left a.back-link span {
   display: none;
 }
+.batch2-shell .calendar-event.study,
+.batch2-shell .calendar-event.deadline,
+.batch2-shell .calendar-event.class,
+.batch2-shell .calendar-event.exam {
+  background: #DCE5DE !important;
+  border: 1px solid #B7C9BE !important;
+  border-left: 3px solid #023727 !important;
+  border-left-style: solid !important;
+  color: #023727 !important;
+}
+/* Gap between desktop navigation sidebar and Insights content */
+@media (min-width: 768px) {
+  body .batch2-shell:has(kognitpod-bottom-nav) {
+    --page-gutter: 48px;
+  }
+
+  .batch2-shell .batch2-main {
+    padding-left: var(--space-6);
+  }
+}
+@media (min-width: 768px) {
+  body .batch2-shell:has(kognitpod-bottom-nav) {
+    --page-gutter: 48px;
+  }
+
+  .batch2-shell .batch2-main {
+    padding-left: var(--space-6);
+  }
+}
