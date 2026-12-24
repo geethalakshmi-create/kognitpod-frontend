@@ -30,8 +30,8 @@
           <div class="audio-setting-card app-card">
             <div>
               <h3>Keep raw audio after transcription</h3>
-              <p>Intended default: off. Audio-retention behavior is not connected to a backend in this preview.</p>
-              <p class="preference-note" id="audio-preference-note">Frontend preference only · Not connected to server-side audio retention.</p>
+              <p>Local only; mic access unchanged..</p>
+              <p class="preference-note" id="audio-preference-note">Saved locally.</p>
             </div>
             <input class="audio-toggle" id="keep-raw-audio" type="checkbox" role="switch" aria-label="Keep raw audio after transcription" aria-checked="false" />
           </div>
@@ -84,14 +84,17 @@
               <option value="America/New_York">Eastern Time</option>
               <option value="Asia/Calcutta">India Standard Time</option>
             </select>
-            <p class="setting-local-note" id="settings-preference-feedback" role="status" aria-live="polite">Preferences are stored in this browser only. Older lectures keep their original notes language until they are rewritten.</p>
+            <p class="setting-local-note" id="settings-preference-feedback" role="status" aria-live="polite">Saved locally. Old lectures stay as-is until rewritten.</p>
           </div>
         </section>
 
         <section class="setting-section" aria-labelledby="consent-setting-title">
           <h2 class="setting-section-label" id="consent-setting-title">Consent</h2>
           <div class="consent-setting-card app-card">
-            <div><h3>Recording policy consent</h3><p>This local preference does not grant recording permission or update a server account.</p></div>
+            <div>
+              <h3>Recording policy consent</h3>
+              <p>Saves your recording-policy choice in this browser. It does not change device mic permissions.</p>
+            </div>
             <input id="recording-consent-setting" class="audio-toggle" type="checkbox" role="switch" aria-label="Recording policy consent stored in this browser" aria-checked="false" />
           </div>
         </section>
@@ -108,7 +111,7 @@
         <section class="setting-section" aria-labelledby="insights-section-title">
           <h2 class="setting-section-label" id="insights-section-title">Insights</h2>
           <a class="connected-card app-card settings-insights-link" href="insights.html">
-            <div><h3>View Insights</h3><p>View your study activity and revision progress.</p></div>
+            <div><h3>View Insights</h3><p>See your study streaks, activity, and revision progress.</p></div>
             <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#insights" /></svg>
           </a>
         </section>
@@ -116,50 +119,27 @@
         <section class="setting-section" aria-labelledby="connected-section-title">
           <h2 class="setting-section-label" id="connected-section-title">Connected</h2>
           <article class="connected-card app-card">
-            <div><h3>No pendant paired</h3><p>Battery and firmware details unavailable.</p></div>
+            <div><h3>No pendant paired</h3><p>Pair your KognitPod to view battery and firmware status.</p></div>
             <a class="connected-link" href="pair-pendant.html">Pair</a>
           </article>
           <article class="connected-card app-card">
-            <div><h3>No calendar subscription</h3><p>Subscription sync is not configured.</p></div>
+            <div><h3>No timetable synced</h3><p>Import your class schedule to see upcoming blocks here.</p></div>
             <a class="connected-link" href="import-timetable.html?reimport=1">Manage timetable</a>
           </article>
           <a class="connected-card app-card settings-insights-link" href="study-plan.html">
-            <div><h3>Study plan</h3><p>Weekly hours and free windows will appear here.</p></div>
+            <div><h3>Study plan</h3><p>Set weekly hours and open study windows.</p></div>
             <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#calendar" /></svg>
           </a>
         </section>
 
         <section class="setting-section" aria-labelledby="local-recordings-title">
           <h2 class="setting-section-label" id="local-recordings-title">Local recordings</h2>
-          <p class="setting-local-note" id="local-recordings-empty">No audio recordings are stored in this browser.</p>
+          <p class="setting-local-note" id="local-recordings-empty">No recordings saved on this device yet.</p>
           <div class="local-recordings-list" id="local-recordings-list"></div>
           <p class="setting-local-note" id="local-recordings-feedback" role="status" aria-live="polite"></p>
         </section>
 
         <section class="setting-section delete-section" aria-label="Data management">
           <button class="export-data-button" id="sign-out" type="button" hidden>Sign out</button>
-          <button class="export-data-button" id="export-data" type="button">Export all my data</button>
-          <button class="delete-data-button" id="delete-data" type="button">Delete my account</button>
-        </section>
-      </section>
-
-      <kognitpod-bottom-nav active="me"></kognitpod-bottom-nav>
-    </main>
-
-    <dialog class="app-dialog" id="settings-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
-      <h2 id="dialog-title"></h2>
-      <p id="dialog-description"></p>
-      <div class="dialog-actions">
-        <button class="dialog-button" id="close-dialog" type="button">Close</button>
-      </div>
-    </dialog>
-    <dialog class="app-dialog" id="delete-recording-dialog" aria-labelledby="delete-recording-title" aria-describedby="delete-recording-description">
-      <h2 id="delete-recording-title">Delete local recording?</h2>
-      <p id="delete-recording-description">This removes the audio file from this browser only.</p>
-      <div class="dialog-actions">
-        <button class="dialog-button" id="cancel-delete-recording" type="button">Cancel</button>
-        <button class="dialog-button" id="confirm-delete-recording" type="button">Delete</button>
-      </div>
-    </dialog>
-  </body>
-</html>
+          <button class="export-data-button" id="export-data" type="button">Export my data</button>
+          <button

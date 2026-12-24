@@ -113,6 +113,25 @@ function getActiveNavigationId() {
 }
 
 function createIcon(name) {
+  if (name === "ask") {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.classList.add("app-icon");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "16");
+    svg.setAttribute("height", "16");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.8");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z");
+    svg.append(path);
+    return svg;
+  }
+
   const icon = document.createElementNS(SVG_NS, "svg");
   icon.classList.add("app-icon");
   icon.setAttribute("aria-hidden", "true");

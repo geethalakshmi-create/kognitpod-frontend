@@ -184,5 +184,4 @@ async function initializeTasks() {
     feedback.textContent = error instanceof ApiError || error instanceof Error ? error.message : "Could not load tasks.";
   }
 }
-
 initializeTasks();

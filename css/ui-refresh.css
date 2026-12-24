@@ -42,3 +42,23 @@
     top: 24px;
   }
 }
+.ask-notes-form .batch2-field {
+  flex: 1;
+  min-width: 0;
+}
+.ask-notes-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.kp-skeleton-row {
+  height: 52px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.06);
+  margin-bottom: 10px;
+  animation: kpPulse 1.2s ease-in-out infinite;
+}
+@keyframes kpPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}

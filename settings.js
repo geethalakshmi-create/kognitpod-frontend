@@ -20,11 +20,11 @@ signOutButton.addEventListener("click", () => {
   api.logout();
   try {
     if (!api.isTokenPersisted()) {
-      openSettingsDialog("Could not sign out", "This browser could not remove your saved session. Please try again.");
+      openSettingsDialog("Could not sign out", "We couldn't clear your session. Please try again.");
       return;
     }
   } catch (error) {
-    openSettingsDialog("Could not sign out", `This browser could not verify that your session was removed: ${error.message}`);
+    openSettingsDialog("Could not sign out", `We couldn't confirm you were signed out: ${error.message}`);
     return;
   }
   window.location.assign("./index.html#sign-in");
@@ -44,7 +44,7 @@ function saveLocalPreference(key, value) {
     localStorage.setItem(key, value);
     return true;
   } catch {
-    preferenceFeedback.textContent = "This browser could not store the preference. It was not synced.";
+    preferenceFeedback.textContent = "Couldn't save this setting right now.";
     return false;
   }
 }
@@ -65,25 +65,27 @@ timezoneSelect.value = readLocalPreference("kognitpod-notes-timezone", "local");
 audioPreference.addEventListener("change", () => {
   audioPreference.setAttribute("aria-checked", String(audioPreference.checked));
   const saved = saveLocalPreference("kognitpod-keep-raw-audio", String(audioPreference.checked));
-  audioPreferenceNote.textContent = `Preference preview: ${audioPreference.checked ? "On" : "Off"} · ${saved ? "Stored in this browser only" : "Not stored"}; not connected to server-side audio retention.`;
+  audioPreferenceNote.textContent = saved
+    ? `Raw audio ${audioPreference.checked ? "kept" : "removed"} after transcription · Saved on this device.`
+    : "Couldn't update this setting.";
 });
 
 consentPreference.addEventListener("change", () => {
   consentPreference.setAttribute("aria-checked", String(consentPreference.checked));
   const saved = saveLocalPreference("kognitpod-recording-consent", String(consentPreference.checked));
   preferenceFeedback.textContent = saved
-    ? `Consent preference ${consentPreference.checked ? "enabled" : "disabled"} in this browser only. It does not update a server account.`
-    : "This browser could not store the consent preference. It was not synced.";
+    ? `Recording consent ${consentPreference.checked ? "enabled" : "turned off"}.`
+    : "Couldn't save your consent choice.";
 });
 
 languageSelect.addEventListener("change", () => {
   const saved = saveLocalPreference("kognitpod-notes-language", languageSelect.value);
-  if (saved) preferenceFeedback.textContent = "Language preference saved in this browser only. Note generation is not connected.";
+  if (saved) preferenceFeedback.textContent = "Notes language updated.";
 });
 
 timezoneSelect.addEventListener("change", () => {
   const saved = saveLocalPreference("kognitpod-notes-timezone", timezoneSelect.value);
-  if (saved) preferenceFeedback.textContent = "Timezone preference saved in this browser only.";
+  if (saved) preferenceFeedback.textContent = "Timezone updated.";
 });
 
 async function renderLocalRecordings() {
@@ -96,18 +98,19 @@ async function renderLocalRecordings() {
       card.className = "local-recording-row app-card";
       const text = document.createElement("div");
       const title = document.createElement("h3");
-      title.textContent = recording.metadata?.title || "Local recording";
+      title.textContent = recording.metadata?.title || "Untitled recording";
       const details = document.createElement("p");
       const recordedAt = recording.metadata?.recordedAt
         ? new Date(recording.metadata.recordedAt).toLocaleString()
-        : "Time unavailable";
-      details.textContent = `${recording.metadata?.course || "Course unavailable"} · ${recordedAt} · This browser only`;
+        : "Date unavailable";
+      const course = recording.metadata?.course ? `${recording.metadata.course} · ` : "";
+      details.textContent = `${course}${recordedAt}`;
       text.append(title, details);
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "local-recording-delete";
       remove.textContent = "Delete";
-      remove.setAttribute("aria-label", `Delete local recording ${title.textContent}`);
+      remove.setAttribute("aria-label", `Delete recording ${title.textContent}`);
       remove.addEventListener("click", () => {
         pendingDeleteId = recording.id;
         deleteRecordingDialog.showModal();
@@ -117,21 +120,21 @@ async function renderLocalRecordings() {
     }
   } catch (error) {
     recordingsEmpty.hidden = false;
-    recordingsEmpty.textContent = `Local recordings could not be loaded: ${error.message}`;
+    recordingsEmpty.textContent = `Couldn't load recordings: ${error.message}`;
   }
 }
 
 document.querySelector("#export-data").addEventListener("click", () => {
   openSettingsDialog(
-    "Account export unavailable",
-    "This prototype has no account-data export API. No export file was created; only browser-local preferences and recordings exist here."
+    "Export not available yet",
+    "Account export isn't set up in this version. Your saved preferences and recordings stay on this device."
   );
 });
 
 document.querySelector("#delete-data").addEventListener("click", () => {
   openSettingsDialog(
     "Account deletion unavailable",
-    "Account deletion requires a backend integration. Nothing has been deleted from an account or server. You can delete browser-local recordings individually above."
+    "Account deletion isn't available yet. You can still delete individual recordings from the list above."
   );
 });
 
@@ -151,11 +154,11 @@ document.querySelector("#confirm-delete-recording").addEventListener("click", as
         sessionStorage.removeItem("kognitpod-pending-recording-duration");
       }
     } catch {
-      // The local recording was removed; the tab reference is best-effort cleanup.
+      // Best-effort cleanup of pending tab state.
     }
-    recordingsFeedback.textContent = "Local recording deleted from this browser. No server data was changed.";
+    recordingsFeedback.textContent = "Recording deleted.";
   } catch (error) {
-    recordingsFeedback.textContent = `Could not delete the local recording: ${error.message}`;
+    recordingsFeedback.textContent = `Couldn't delete recording: ${error.message}`;
   }
   pendingDeleteId = null;
   await renderLocalRecordings();

@@ -206,16 +206,29 @@ function renderTranscript(transcriptData) {
   details.appendChild(container);
 }
 
-function setBoardUnavailable(message) {
+function setBoardVisibility(show) {
+  const boardSection = document.querySelector("#board-capture");
+  const boardTab = document.querySelector('.lecture-detail-tabs a[href="#board-capture"]');
+  const layout = document.querySelector(".lecture-detail-layout");
   const openBtn = document.querySelector("#open-board-image");
   const caption = document.querySelector(".board-caption");
   const unavailable = document.querySelector("#board-unavailable");
-  if (openBtn) openBtn.hidden = true;
-  if (caption) caption.hidden = true;
-  if (unavailable) {
-    unavailable.hidden = false;
-    if (message) unavailable.textContent = message;
-  }
+
+  if (boardSection) boardSection.hidden = !show;
+  if (boardTab) boardTab.hidden = !show;
+  if (layout) layout.classList.toggle("has-board-capture", show);
+
+  if (openBtn) openBtn.hidden = !show;
+  if (caption) caption.hidden = !show;
+  if (unavailable) unavailable.hidden = true;
+}
+
+function setBoardUnavailable() {
+  const previewImg = document.querySelector("#open-board-image img");
+  const dialogImg = boardDialog?.querySelector("img");
+  if (previewImg) previewImg.removeAttribute("src");
+  if (dialogImg) dialogImg.removeAttribute("src");
+  setBoardVisibility(false);
 }
 
 async function loadBoardPhoto(id, snapId) {
@@ -224,90 +237,18 @@ async function loadBoardPhoto(id, snapId) {
     const blob = await api.sessions.photoBlob(id, snapId);
     const url = URL.createObjectURL(blob);
     activeBlobUrls.push(url);
-    const openBtn = document.querySelector("#open-board-image");
-    const img = boardDialog?.querySelector("img") || openBtn?.querySelector("img");
-    if (img) img.src = url;
-    if (openBtn) openBtn.hidden = false;
-    const unavailable = document.querySelector("#board-unavailable");
-    if (unavailable) unavailable.hidden = true;
+
+    const previewImg = document.querySelector("#open-board-image img");
+    const dialogImg = boardDialog?.querySelector("img");
+    if (previewImg) previewImg.src = url;
+    if (dialogImg) dialogImg.src = url;
+
+    setBoardVisibility(true);
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) return;
-    setBoardUnavailable("Board image could not be loaded.");
+    setBoardUnavailable();
   }
 }
-
-async function loadAccountLecture() {
-  if (!sessionId) {
-    document.querySelector("#lecture-title").textContent = "Lecture not found";
-    document.querySelector("#lecture-course-line").textContent = "Account lecture";
-    document.querySelector("#lecture-summary-text").textContent = "Select a lecture from your Lectures list.";
-    renderPoints([]);
-    setBoardUnavailable("No lecture selected.");
-    return;
-  }
-
-  document.querySelector("#lecture-title").textContent = "Loading lecture…";
-  try {
-    const session = await api.sessions.get(sessionId);
-    const note = session.note || {};
-
-    document.title = `${session.title || "Lecture"} | KognitPod`;
-    document.querySelector("#lecture-title").textContent = session.title || "Untitled lecture";
-    document.querySelector("#lecture-course-line").textContent = session.subject_name || session.subject_id || "General";
-
-    const dateStr = session.started_at ? new Date(session.started_at).toLocaleString() : "Date unavailable";
-    document.querySelector("#lecture-meta-line").textContent =
-      `${dateStr} · ${formatDuration(session.duration_s)} · ${session.chunk_count ?? 0} audio track(s)`;
-    document.querySelector("#lecture-teacher-line").textContent =
-      `Source: ${session.source || "device"} · Status: ${session.status || "ready"}`;
-    document.querySelector("#lecture-language-line").textContent =
-      `Notes language: ${note.language || session.language || "English"}`;
-
-    document.querySelector("#lecture-summary-text").textContent =
-      note.summary || session.summary || "No summary available yet.";
-
-    const points = Array.isArray(note.key_points)
-      ? note.key_points
-      : Array.isArray(session.key_points)
-        ? session.key_points
-        : [];
-    renderPoints(points.length ? points : ["No key points available yet."]);
-
-    const formulaCard = document.querySelector("#lecture-formula");
-    if (formulaCard) {
-      const firstFormula = (note.concept_blocks || []).flatMap((b) => b.formulas || [])[0];
-      formulaCard.textContent = firstFormula || "See concept blocks below for code and formulas.";
-    }
-
-    renderConcepts(Array.isArray(note.concept_blocks) ? note.concept_blocks : []);
-    renderDoubts(Array.isArray(note.doubts) ? note.doubts : []);
-    renderFlags(Array.isArray(note.flags) ? note.flags : []);
-
-    const firstSnapId = session.snapshots?.[0]?.id;
-    if (firstSnapId) {
-      await loadBoardPhoto(session.id, firstSnapId);
-    } else {
-      setBoardUnavailable("No board photos attached to this lecture.");
-    }
-
-    // Load timestamped dual-track transcript if helper exists
-    if (typeof api.sessions.transcript === "function") {
-      try {
-        const transcript = await api.sessions.transcript(sessionId);
-        renderTranscript(transcript);
-      } catch (_) {
-        // Keep transcript section as-is if unavailable
-      }
-    }
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 401) return;
-    document.querySelector("#lecture-title").textContent = "Could not load lecture";
-    document.querySelector("#lecture-summary-text").textContent =
-      err instanceof ApiError ? err.message : "Failed to load this lecture.";
-    setBoardUnavailable("Board image unavailable.");
-  }
-}
-
 backLinks.forEach((link) => { link.href = backTarget; });
 
 function updateActiveTab(scrollToSection = false) {
