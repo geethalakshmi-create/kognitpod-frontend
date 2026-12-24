@@ -1,103 +1,44 @@
-:root {
-  --kp-bg: #f6f7f5;
-  --kp-surface: #ffffff;
-  --kp-ink: #14201b;
-  --kp-muted: #5c6b64;
-  --kp-forest: #023727;
-  --kp-forest-hover: #044d37;
-  --kp-border: rgba(2, 55, 39, 0.12);
-  --kp-radius-card: 16px;
-  --kp-radius-btn: 10px;
-}
-
-body.application-page {
-  background: var(--kp-bg);
-  color: var(--kp-ink);
-  -webkit-font-smoothing: antialiased;
-}
-
-.app-main,
-.batch2-main {
-  max-width: 1140px;
-  margin-inline: auto;
-  padding: 28px 32px 48px;
-}
-
-.app-card,
-.batch2-card,
-.study-plan-card,
-.schedule-column {
-  background: var(--kp-surface);
-  border: 1px solid var(--kp-border);
-  border-radius: var(--kp-radius-card);
-  box-shadow: 0 1px 2px rgba(2, 55, 39, 0.04);
-}
-
-.batch2-button,
-button.primary,
-.btn-primary {
-  border-radius: var(--kp-radius-btn);
-  font-weight: 600;
-  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
-}
-
-.batch2-button:not(.secondary):hover {
-  background-color: var(--kp-forest-hover);
-}
-
-input,
-select,
-textarea {
-  border-radius: 10px;
-  border: 1px solid var(--kp-border);
-  background: #fcfdfb;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  outline: 2px solid rgba(2, 55, 39, 0.2);
-  border-color: var(--kp-forest);
-}
-/* Keep Today page grids and cards aligned without changing layout */
-body[data-page="today"] .today-grid,
-.today-grid,
-.today-cards,
-.today-row {
-  display: grid;
-  align-items: stretch;
-  gap: 16px;
-}
-
-.today-card,
-.today-box,
+/* Reset over-stretching from earlier flex/height rules */
 .app-main .app-card,
-.app-main .batch2-card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+.app-main .batch2-card,
+.today-card,
+.today-box {
+  height: auto;
   min-width: 0;
+  width: 100%;
   box-sizing: border-box;
 }
 
+.app-main .app-card > :last-child,
 .today-card > :last-child,
-.today-box > :last-child,
-.app-main .app-card > :last-child {
-  margin-top: auto;
+.today-box > :last-child {
+  margin-top: revert;
 }
 
-.today-card h2,
-.today-card h3,
-.today-box h2,
-.today-box h3,
-.app-card h2,
-.app-card h3 {
-  margin-top: 0;
-  line-height: 1.25;
-}
+/* Keep Today's left and right columns aligned on desktop */
+@media (min-width: 960px) {
+  .today-layout,
+  .today-grid,
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.85fr);
+    gap: 20px;
+    align-items: start;
+  }
 
-.today-card p,
-.today-box p,
-.app-card p {
-  overflow-wrap: anywhere;
+  .today-main-col,
+  .today-left,
+  .today-side-col,
+  .today-right {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .today-side-col,
+  .today-right {
+    position: sticky;
+    top: 24px;
+  }
 }
