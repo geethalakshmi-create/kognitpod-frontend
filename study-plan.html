@@ -32,9 +32,6 @@
     </a>
     <h1 class="app-heading" id="study-plan-title">Study Plan</h1>
   </div>
-  <div class="batch2-actions">
-    <button class="batch2-button secondary" id="replan-button" type="button">Re-plan</button>
-  </div>
 </div>
 
         <nav class="batch2-chip-row" aria-label="Planning shortcuts">
@@ -62,7 +59,10 @@
         <section id="study-plan-content">
           <div class="study-plan-grid">
             <section class="study-plan-card batch2-card app-card" aria-labelledby="hours-heading">
-              <h2 id="hours-heading">Weekly study hours</h2>
+              <div class="study-plan-card-heading">
+                <h2 id="hours-heading">Weekly study hours</h2>
+                <button class="batch2-button secondary" id="replan-button" type="button">Re-plan</button>
+              </div>
               <label for="weekly-hours">Hours available</label>
               <input id="weekly-hours" type="number" min="1" max="80" step="0.5" placeholder="e.g. 10" />
               <p class="batch2-note" id="weekly-hours-note"></p>
