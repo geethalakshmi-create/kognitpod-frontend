@@ -107,7 +107,7 @@ async function loadSubjectsFromTimetable() {
     const token = localStorage.getItem("kognitpod_token");
     if (token) {
       try {
-        const res = await fetch("https://kognitpod-backend.onrender.com/api/v1/git statussubjects", {
+        const res = await fetch("https://kognitpod-backend.onrender.com/api/v1/subjects", {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (res.ok) {
