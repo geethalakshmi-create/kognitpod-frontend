@@ -305,41 +305,77 @@ boardDialog?.addEventListener("click", (event) => {
   if (event.target === boardDialog) boardDialog.close();
 });
 
-async function loadAccountLecture() {
-  if (!sessionId) return;
+export async function loadAccountLecture(sessionId) {
+  const id = sessionId || new URLSearchParams(location.search).get("id");
+  if (!id) return;
 
-  try {
-    const res = await api.sessions.get(sessionId);
-    const lecture = res?.session ?? res?.data ?? res;
-    if (!lecture) return;
+  const [sessionRes, noteRes, transcriptRes] = await Promise.allSettled([
+    api.sessions.get(id),
+    api.sessions.getNote ? api.sessions.getNote(id) : Promise.resolve(null),
+    api.sessions.getTranscript ? api.sessions.getTranscript(id) : Promise.resolve(null),
+  ]);
 
-    const titleEl = document.querySelector("#lecture-title") || document.querySelector("h1");
-    if (titleEl && lecture.title) titleEl.textContent = lecture.title;
+  const session =
+    sessionRes.status === "fulfilled"
+      ? (sessionRes.value?.session ?? sessionRes.value?.data ?? sessionRes.value)
+      : null;
 
-    const metaEl = document.querySelector("#lecture-meta");
-    if (metaEl) {
-      const parts = [
-        lecture.subject_name || lecture.course_name,
-        lecture.duration_seconds ? formatDuration(lecture.duration_seconds) : null,
-      ].filter(Boolean);
-      if (parts.length) metaEl.textContent = parts.join(" · ");
+  let rawNote = noteRes.status === "fulfilled" ? noteRes.value : null;
+  if (typeof rawNote === "string") {
+    try { rawNote = JSON.parse(rawNote); } catch { rawNote = null; }
+  }
+  const note = rawNote?.note ?? rawNote?.data ?? rawNote;
+
+  const transcriptPayload =
+    transcriptRes.status === "fulfilled" ? transcriptRes.value : null;
+  const transcriptText =
+    typeof transcriptPayload === "string"
+      ? transcriptPayload
+      : (transcriptPayload?.text ?? note?.transcript ?? "");
+
+  const title = note?.title || session?.title;
+  const titleEl = document.querySelector("#lecture-title") || document.querySelector("h1");
+  if (titleEl && title) titleEl.textContent = title;
+
+  const metaEl = document.querySelector("#lecture-meta");
+  if (metaEl && session) {
+    const durationSec = session.duration_s ?? session.duration_seconds;
+    const parts = [
+      session.subject_name || session.course_name,
+      durationSec ? formatDuration(durationSec) : null,
+      session.snapshot_count ? `${session.snapshot_count} snapshot(s)` : null,
+    ].filter(Boolean);
+    if (parts.length) metaEl.textContent = parts.join(" · ");
+  }
+
+  const overviewEl = document.querySelector("#overview-summary") || document.querySelector("#overview p");
+  const summary = note?.summary || session?.summary || session?.overview;
+  if (overviewEl && summary) overviewEl.textContent = summary;
+
+  if (Array.isArray(note?.key_points)) renderPoints(note.key_points);
+  if (Array.isArray(note?.concept_blocks)) renderConcepts(note.concept_blocks);
+  if (Array.isArray(note?.doubts)) renderDoubts(note.doubts);
+  if (Array.isArray(note?.flags)) renderFlags(note.flags);
+
+  if (transcriptText) {
+    renderTranscript(transcriptText);
+  } else if (note?.board_text) {
+    renderTranscript(note.board_text);
+  }
+
+  const snapshotIds = [
+    ...(Array.isArray(note?.concept_blocks)
+      ? note.concept_blocks.flatMap((b) => b.snapshot_ids || [])
+      : []),
+    session?.board_snapshot_id,
+    session?.board_photo_id,
+  ].filter(Boolean);
+
+  const uniqueSnaps = [...new Set(snapshotIds)];
+  for (const snapId of uniqueSnaps) {
+    if (typeof loadBoardPhoto === "function") {
+      await loadBoardPhoto(id, snapId);
     }
-
-    const overviewEl = document.querySelector("#overview-summary") || document.querySelector("#overview p");
-    if (overviewEl && (lecture.summary || lecture.overview)) {
-      overviewEl.textContent = lecture.summary || lecture.overview;
-    }
-
-    if (Array.isArray(lecture.key_points)) renderPoints(lecture.key_points);
-    if (Array.isArray(lecture.concept_blocks)) renderConcepts(lecture.concept_blocks);
-    if (Array.isArray(lecture.doubts)) renderDoubts(lecture.doubts);
-    if (Array.isArray(lecture.flags)) renderFlags(lecture.flags);
-    if (lecture.transcript) renderTranscript(lecture.transcript);
-
-    const boardSnap = lecture.board_snapshot_id ?? lecture.board_photo_id;
-    if (boardSnap) await loadBoardPhoto(sessionId, boardSnap);
-  } catch (err) {
-    console.error("Failed to load lecture:", err);
   }
 }/* ----- Deferred notebook photo upload (Offline Mode) ----- */
 if (sessionId || isAccountMode()) {
