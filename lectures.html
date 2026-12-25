@@ -18,7 +18,7 @@
     <script src="app-navigation.js?v=3" defer></script>
     <script src="app-theme.js?v=3" defer></script>
     <script src="date-picker.js?v=1" defer></script>
-    <script type="module" src="lectures.js?v=5"></script>
+    <script type="module" src="lectures.js?v=6"></script>
   </head>
   <body class="application-page app-dark">
     <main class="application-shell lectures-shell">
@@ -52,6 +52,8 @@
           <button class="clear-lecture-filters" id="clear-lecture-filters" type="button">Clear filters</button>
         </div>
 
+        <p class="lectures-status" id="lectures-status" role="status" aria-live="polite"></p>
+
         <div class="lecture-list" id="lecture-list"></div>
 
         <div class="empty-lectures" id="empty-lectures" role="status">
@@ -59,6 +61,16 @@
           <button class="app-button app-button--secondary" id="empty-clear-filters" type="button">Clear filters</button>
         </div>
       </section>
+
+      <dialog class="app-dialog" id="delete-lecture-dialog" aria-labelledby="delete-lecture-title">
+        <h2 id="delete-lecture-title">Delete lecture?</h2>
+        <p id="delete-lecture-message">This lecture will be permanently removed. This cannot be undone.</p>
+        <div class="dialog-actions">
+          <button class="app-button app-button--secondary" type="button" id="cancel-delete-lecture">Cancel</button>
+          <button class="app-button app-button--danger" type="button" id="confirm-delete-lecture">Delete</button>
+        </div>
+        <p id="delete-lecture-error" role="alert" aria-live="assertive"></p>
+      </dialog>
 
       <kognitpod-bottom-nav active="lectures"></kognitpod-bottom-nav>
     </main>
