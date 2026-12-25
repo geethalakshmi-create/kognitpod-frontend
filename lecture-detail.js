@@ -341,8 +341,7 @@ async function loadAccountLecture() {
   } catch (err) {
     console.error("Failed to load lecture:", err);
   }
-}
-* ----- Deferred notebook photo upload (Offline Mode) ----- */
+}/* ----- Deferred notebook photo upload (Offline Mode) ----- */
 if (sessionId || isAccountMode()) {
   loadAccountLecture();
 }
