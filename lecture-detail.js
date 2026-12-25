@@ -15,6 +15,12 @@ const boardDialog = document.querySelector("#board-image-dialog");
 const shareDialog = document.querySelector("#lecture-share-sheet");
 const shareStatus = document.querySelector("#share-sheet-status");
 
+const toggleDeleteBtn = document.querySelector("#toggle-delete-lecture");
+const deletePanel = document.querySelector("#lecture-delete-panel");
+const cancelDeleteBtn = document.querySelector("#cancel-delete-lecture");
+const confirmDeleteBtn = document.querySelector("#confirm-delete-lecture");
+const deleteStatus = document.querySelector("#delete-lecture-status");
+
 let activeBlobUrls = [];
 
 function revokeBlobUrls() {
@@ -308,6 +314,12 @@ async function loadBoardPhoto(id, snapId) {
   }
 }
 
+function resetDeletePanel() {
+  if (deletePanel) deletePanel.hidden = true;
+  if (deleteStatus) deleteStatus.textContent = "";
+  if (confirmDeleteBtn) confirmDeleteBtn.disabled = false;
+}
+
 backLinks.forEach((link) => {
   link.href = backTarget;
 });
@@ -352,6 +364,7 @@ shareButton?.addEventListener("click", () => {
   if (shareStatus) {
     shareStatus.textContent = "Lecture sharing is not configured. No public link has been created.";
   }
+  resetDeletePanel();
   shareDialog?.showModal();
 });
 
@@ -360,7 +373,39 @@ document.querySelector("#close-share-sheet")?.addEventListener("click", () => {
   shareButton?.setAttribute("aria-expanded", "false");
 });
 
-shareDialog?.addEventListener("close", () => shareButton?.setAttribute("aria-expanded", "false"));
+shareDialog?.addEventListener("close", () => {
+  shareButton?.setAttribute("aria-expanded", "false");
+  resetDeletePanel();
+});
+
+toggleDeleteBtn?.addEventListener("click", () => {
+  if (!deletePanel) return;
+  deletePanel.hidden = !deletePanel.hidden;
+  if (deleteStatus) deleteStatus.textContent = "";
+});
+
+cancelDeleteBtn?.addEventListener("click", resetDeletePanel);
+
+confirmDeleteBtn?.addEventListener("click", async () => {
+  if (!sessionId) return;
+  confirmDeleteBtn.disabled = true;
+  if (deleteStatus) deleteStatus.textContent = "Deleting…";
+
+  try {
+    const deleteFn = api.sessions.delete ?? api.sessions.remove;
+    if (typeof deleteFn !== "function") {
+      throw new Error("Delete endpoint is not wired in the API client.");
+    }
+    await deleteFn.call(api.sessions, sessionId);
+    shareDialog?.close();
+    window.location.replace(backTarget);
+  } catch (err) {
+    confirmDeleteBtn.disabled = false;
+    if (deleteStatus) {
+      deleteStatus.textContent = err?.message || "Could not delete lecture.";
+    }
+  }
+});
 
 document.querySelector("#open-board-image")?.addEventListener("click", () => boardDialog?.showModal());
 document.querySelector("#close-board-image")?.addEventListener("click", () => boardDialog?.close());
