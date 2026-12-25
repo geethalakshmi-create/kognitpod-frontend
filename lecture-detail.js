@@ -305,6 +305,14 @@ boardDialog?.addEventListener("click", (event) => {
   if (event.target === boardDialog) boardDialog.close();
 });
 
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 export async function loadAccountLecture(sessionId) {
   const id = sessionId || new URLSearchParams(location.search).get("id");
   if (!id) return;
@@ -324,7 +332,7 @@ export async function loadAccountLecture(sessionId) {
   if (typeof rawNote === "string") {
     try { rawNote = JSON.parse(rawNote); } catch { rawNote = null; }
   }
-  const note = rawNote?.note ?? rawNote?.data ?? rawNote;
+  const note = rawNote?.note ?? rawNote?.data ?? rawNote ?? {};
 
   const transcriptPayload =
     transcriptRes.status === "fulfilled" ? transcriptRes.value : null;
@@ -333,36 +341,103 @@ export async function loadAccountLecture(sessionId) {
       ? transcriptPayload
       : (transcriptPayload?.text ?? note?.transcript ?? "");
 
+  // Title
   const title = note?.title || session?.title;
   const titleEl = document.querySelector("#lecture-title") || document.querySelector("h1");
-  if (titleEl && title) titleEl.textContent = title;
+  if (titleEl && title) {
+    titleEl.textContent = title;
+    document.title = `${title} | KognitPod`;
+  }
 
-  const metaEl = document.querySelector("#lecture-meta");
-  if (metaEl && session) {
+  // Course & meta lines
+  if (session) {
     const durationSec = session.duration_s ?? session.duration_seconds;
-    const parts = [
-      session.subject_name || session.course_name,
-      durationSec ? formatDuration(durationSec) : null,
-      session.snapshot_count ? `${session.snapshot_count} snapshot(s)` : null,
-    ].filter(Boolean);
-    if (parts.length) metaEl.textContent = parts.join(" · ");
+    const courseEl = document.querySelector("#lecture-course-line");
+    const metaEl = document.querySelector("#lecture-meta-line");
+    if (courseEl && (session.subject_name || session.course_name)) {
+      courseEl.textContent = session.subject_name || session.course_name;
+    }
+    if (metaEl) {
+      const parts = [
+        durationSec ? formatDuration(durationSec) : null,
+        session.snapshot_count ? `${session.snapshot_count} snapshot(s)` : null,
+        session.chunk_count ? `${session.chunk_count} audio chunk(s)` : null,
+      ].filter(Boolean);
+      metaEl.textContent = parts.join(" · ");
+    }
   }
 
-  const overviewEl = document.querySelector("#overview-summary") || document.querySelector("#overview p");
-  const summary = note?.summary || session?.summary || session?.overview;
-  if (overviewEl && summary) overviewEl.textContent = summary;
-
-  if (Array.isArray(note?.key_points)) renderPoints(note.key_points);
-  if (Array.isArray(note?.concept_blocks)) renderConcepts(note.concept_blocks);
-  if (Array.isArray(note?.doubts)) renderDoubts(note.doubts);
-  if (Array.isArray(note?.flags)) renderFlags(note.flags);
-
-  if (transcriptText) {
-    renderTranscript(transcriptText);
-  } else if (note?.board_text) {
-    renderTranscript(note.board_text);
+  // Summary
+  const summaryEl =
+    document.querySelector("#lecture-summary-text") ||
+    document.querySelector("#overview-summary");
+  if (summaryEl) {
+    summaryEl.textContent =
+      note?.summary || session?.summary || session?.overview || "No summary available.";
   }
 
+  // Key points
+  const kpEl = document.querySelector("#key-points-list");
+  if (kpEl) {
+    const points = Array.isArray(note?.key_points) ? note.key_points : [];
+    kpEl.innerHTML = points.length
+      ? points.map((p) => `<li>${escapeHtml(p)}</li>`).join("")
+      : "<li>No key points available.</li>";
+  }
+
+  // Concept blocks
+  const conceptsEl = document.querySelector("#concepts-list");
+  if (conceptsEl) {
+    const blocks = Array.isArray(note?.concept_blocks) ? note.concept_blocks : [];
+    conceptsEl.innerHTML = blocks.length
+      ? blocks
+          .map(
+            (b, i) => `
+          <article class="concept-card app-card" data-concept="${i}">
+            <div class="concept-card-top">
+              <span class="concept-index">${String(i + 1).padStart(2, "0")}</span>
+            </div>
+            <h3>${escapeHtml(b.title || "Untitled concept")}</h3>
+            <p>${escapeHtml(b.explanation || "")}</p>
+            ${
+              Array.isArray(b.formulas) && b.formulas.length
+                ? `<pre class="concept-formulas">${b.formulas.map(escapeHtml).join("\n")}</pre>`
+                : ""
+            }
+          </article>`
+          )
+          .join("")
+      : `<div class="lecture-empty-state">No concept blocks available.</div>`;
+  }
+
+  // Doubts
+  const doubtsEl = document.querySelector("#doubts");
+  if (doubtsEl) {
+    const doubts = Array.isArray(note?.doubts) ? note.doubts : [];
+    const heading = doubtsEl.querySelector(".detail-section-heading")?.outerHTML || "";
+    const body = doubts.length
+      ? `<ul class="doubts-list">${doubts.map((d) => `<li>${escapeHtml(d?.question ?? d)}</li>`).join("")}</ul>`
+      : `<div class="lecture-empty-state">No doubts synced for this lecture.</div>`;
+    doubtsEl.innerHTML = heading + body;
+  }
+
+  // Flags
+  if (Array.isArray(note?.flags) && typeof renderFlags === "function") {
+    renderFlags(note.flags);
+  }
+
+  // Transcript / board text fallback
+  const transcriptBody = document.querySelector("#transcript-body");
+  const transcriptSummary = document.querySelector("#transcript-heading");
+  const effectiveTranscript = transcriptText || note?.board_text || "";
+  if (transcriptBody) {
+    transcriptBody.textContent = effectiveTranscript || "No transcript available for this lecture.";
+  }
+  if (transcriptSummary && effectiveTranscript) {
+    transcriptSummary.textContent = transcriptText ? "Transcript" : "Board text";
+  }
+
+  // Board / snapshot images
   const snapshotIds = [
     ...(Array.isArray(note?.concept_blocks)
       ? note.concept_blocks.flatMap((b) => b.snapshot_ids || [])
