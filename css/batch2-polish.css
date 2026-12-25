@@ -621,16 +621,30 @@ body.app-dark .batch2-shell .batch2-feedback.success {
 .study-plan-shell .study-plan-header-left a.back-link span {
   display: none;
 }
-.batch2-shell .calendar-event.study,
-.batch2-shell .calendar-event.deadline,
-.batch2-shell .calendar-event.class,
-.batch2-shell .calendar-event.exam {
-  background: #DCE5DE !important;
-  border: 1px solid #B7C9BE !important;
-  border-left: 3px solid #023727 !important;
-  border-left-style: solid !important;
-  color: #023727 !important;
+
+.batch2-shell .calendar-event.study {
+  background: #DCE5DE;
+  border-left: 3px dashed #023727;
+  color: #023727;
 }
+
+.batch2-shell .calendar-event.deadline {
+  background: #DCE5DE;
+  border-left: 3px solid #1F4E3D;
+  color: #023727;
+}
+
+.batch2-shell .calendar-event.exam {
+  background: #D0DDD3;
+  border-left: 3px solid #023727;
+  color: #023727;
+}
+.batch2-shell .calendar-event.class {
+  background: #ECEEE9;
+  border-left: 3px solid #023727;
+  color: #023727;
+}
+
 /* Gap between desktop navigation sidebar and Insights content */
 @media (min-width: 768px) {
   body .batch2-shell:has(kognitpod-bottom-nav) {
@@ -649,4 +663,154 @@ body.app-dark .batch2-shell .batch2-feedback.success {
   .batch2-shell .batch2-main {
     padding-left: var(--space-6);
   }
+}
+.batch2-shell .insights-header-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.batch2-shell .insights-header-row .back-link {
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+  margin: 0;
+}
+
+.batch2-shell .insights-header-row .app-heading {
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  body.application-page .batch2-shell:has(kognitpod-bottom-nav) {
+    --page-gutter: 56px;
+    margin-left: calc(var(--sidebar-w, 220px) + 24px);
+    padding-left: var(--page-gutter);
+    padding-right: var(--page-gutter);
+    column-gap: 44px;
+  }
+
+  body.application-page .batch2-shell .batch2-main {
+    padding-left: 32px;
+    box-sizing: border-box;
+  }
+}
+/* Inline back arrow next to Insights heading */
+.batch2-shell .insights-header-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.batch2-shell .insights-header-row .back-link {
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+  margin: 0;
+}
+
+.batch2-shell .insights-header-row .app-heading {
+  margin: 0;
+}
+
+/* Desktop gap between sidebar and Insights content */
+@media (min-width: 768px) {
+  body.application-page .batch2-shell:has(kognitpod-bottom-nav) {
+    --page-gutter: 56px;
+    margin-left: calc(var(--sidebar-w, 220px) + 24px);
+    padding-left: var(--page-gutter);
+    padding-right: var(--page-gutter);
+    column-gap: 44px;
+  }
+
+  body.application-page .batch2-shell .batch2-main {
+    padding-left: 32px;
+    box-sizing: border-box;
+  }
+}
+
+/* Insights page: main content container spacing only */
+body.insights-page .batch2-main {
+  padding-top: 28px;
+  padding-left: 20px;
+  padding-right: 20px;
+  box-sizing: border-box;
+}
+
+body.insights-page .insights-header-row {
+  margin-bottom: 10px;
+}
+
+body.insights-page .batch2-note {
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+body.insights-page .insight-grid {
+  margin-top: 0;
+  margin-bottom: 24px;
+  gap: 14px;
+}
+
+body.insights-page .app-section-label {
+  margin-top: 24px;
+  margin-bottom: 12px;
+}
+
+body.insights-page .batch2-grid {
+  margin-top: 0;
+  gap: 14px;
+}
+
+/* Desktop: generous clearance from the fixed left sidebar and top edge */
+@media (min-width: 768px) {
+  body.insights-page .batch2-main {
+    padding-top: 40px;
+    padding-left: 48px;
+    padding-right: 40px;
+  }
+}
+/* Insights-only spacing override (higher specificity than tight-spacing.css) */
+body.application-page.insights-page .batch2-shell .app-main.batch2-main {
+  padding-top: 40px;
+  padding-left: 36px;
+  padding-right: 24px;
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+  body.application-page.insights-page .batch2-shell .app-main.batch2-main {
+    padding-top: 40px;
+    padding-left: 40px;
+    padding-right: 32px;
+  }
+}
+
+body.application-page.insights-page .batch2-main .insights-header-row {
+  margin-bottom: 10px;
+}
+
+body.application-page.insights-page .batch2-main .batch2-note {
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+body.application-page.insights-page .batch2-main .insight-grid {
+  margin-top: 0;
+  margin-bottom: 24px;
+  gap: 14px;
+}
+
+body.application-page.insights-page .batch2-main .app-section-label {
+  margin-top: 24px;
+  margin-bottom: 12px;
+}
+
+body.application-page.insights-page .batch2-main .batch2-grid {
+  margin-top: 0;
+  gap: 14px;
 }
