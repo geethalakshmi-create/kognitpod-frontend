@@ -305,9 +305,47 @@ boardDialog?.addEventListener("click", (event) => {
   if (event.target === boardDialog) boardDialog.close();
 });
 
+async function loadAccountLecture() {
+  if (!sessionId) return;
+
+  try {
+    const res = await api.sessions.get(sessionId);
+    const lecture = res?.session ?? res?.data ?? res;
+    if (!lecture) return;
+
+    const titleEl = document.querySelector("#lecture-title") || document.querySelector("h1");
+    if (titleEl && lecture.title) titleEl.textContent = lecture.title;
+
+    const metaEl = document.querySelector("#lecture-meta");
+    if (metaEl) {
+      const parts = [
+        lecture.subject_name || lecture.course_name,
+        lecture.duration_seconds ? formatDuration(lecture.duration_seconds) : null,
+      ].filter(Boolean);
+      if (parts.length) metaEl.textContent = parts.join(" · ");
+    }
+
+    const overviewEl = document.querySelector("#overview-summary") || document.querySelector("#overview p");
+    if (overviewEl && (lecture.summary || lecture.overview)) {
+      overviewEl.textContent = lecture.summary || lecture.overview;
+    }
+
+    if (Array.isArray(lecture.key_points)) renderPoints(lecture.key_points);
+    if (Array.isArray(lecture.concept_blocks)) renderConcepts(lecture.concept_blocks);
+    if (Array.isArray(lecture.doubts)) renderDoubts(lecture.doubts);
+    if (Array.isArray(lecture.flags)) renderFlags(lecture.flags);
+    if (lecture.transcript) renderTranscript(lecture.transcript);
+
+    const boardSnap = lecture.board_snapshot_id ?? lecture.board_photo_id;
+    if (boardSnap) await loadBoardPhoto(sessionId, boardSnap);
+  } catch (err) {
+    console.error("Failed to load lecture:", err);
+  }
+}
+* ----- Deferred notebook photo upload (Offline Mode) ----- */
 if (sessionId || isAccountMode()) {
   loadAccountLecture();
-}/* ----- Deferred notebook photo upload (Offline Mode) ----- */
+}
 function wireNotebookPhotoUploads() {
   document.querySelectorAll(".js-add-notebook-photo").forEach((btn) => {
     const blockId = btn.dataset.conceptBlockId;
