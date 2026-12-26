@@ -22,13 +22,149 @@ const confirmDeleteBtn = document.querySelector("#confirm-delete-lecture");
 const deleteStatus = document.querySelector("#delete-lecture-status");
 
 let activeBlobUrls = [];
+let activeAudioObjectUrl = null;
 
 function revokeBlobUrls() {
   for (const url of activeBlobUrls) URL.revokeObjectURL(url);
   activeBlobUrls = [];
+  if (activeAudioObjectUrl) {
+    URL.revokeObjectURL(activeAudioObjectUrl);
+    activeAudioObjectUrl = null;
+  }
 }
 
 window.addEventListener("pagehide", revokeBlobUrls);
+
+const AUDIO_DB_NAME = "kognitpod_audio_db";
+const AUDIO_STORE = "recordings";
+
+function openAudioDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(AUDIO_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(AUDIO_STORE)) {
+        db.createObjectStore(AUDIO_STORE, { keyPath: "sessionId" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function getLocalAudio(id) {
+  const db = await openAudioDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(AUDIO_STORE, "readonly");
+    const req = tx.objectStore(AUDIO_STORE).get(id);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function saveLocalAudio(id, blob, mime) {
+  const db = await openAudioDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(AUDIO_STORE, "readwrite");
+    tx.objectStore(AUDIO_STORE).put({
+      sessionId: id,
+      blob,
+      mime: mime || blob.type || "audio/wav",
+      savedAt: Date.now(),
+    });
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function bindAudioBlob(blob, filename) {
+  const player = document.getElementById("raw-audio-player");
+  const dl = document.getElementById("raw-audio-download");
+  if (!player) return;
+
+  if (activeAudioObjectUrl) {
+    URL.revokeObjectURL(activeAudioObjectUrl);
+  }
+  activeAudioObjectUrl = URL.createObjectURL(blob);
+  player.src = activeAudioObjectUrl;
+
+  if (dl) {
+    dl.href = activeAudioObjectUrl;
+    dl.download = filename;
+    dl.hidden = false;
+  }
+}
+
+async function initRawAudioSection(session, apiBase = API_BASE, authToken = api.token || localStorage.getItem("kognitpod_token")) {
+  const section = document.getElementById("raw-audio-section");
+  const statusEl = document.getElementById("raw-audio-status");
+  if (!section || !session?.id) return;
+
+  const filename = `${(session.title || session.id).replace(/[^a-z0-9-_]+/gi, "_")}.wav`;
+
+  // 1. Check device storage (IndexedDB) first
+  try {
+    const cached = await getLocalAudio(session.id);
+    if (cached?.blob) {
+      bindAudioBlob(cached.blob, filename);
+      if (statusEl) statusEl.textContent = "Saved on device";
+      return;
+    }
+  } catch (err) {
+    console.warn("IndexedDB read failed, falling back to backend:", err);
+  }
+
+  // 2. Otherwise fetch from backend if stitched WAV is ready
+  if (!session.raw_audio_ready || !session.raw_audio_url) {
+    if (statusEl) {
+      statusEl.textContent =
+        session.status === "processing" ? "Stitching audio…" : "Audio unavailable";
+    }
+    return;
+  }
+
+  if (statusEl) statusEl.textContent = "Syncing audio to device…";
+
+  const headers = authToken ? { Authorization: `Bearer ${authToken}` } : {};
+  const audioUrl = new URL(session.raw_audio_url, apiBase).toString();
+
+  let res;
+  try {
+    res = await fetch(audioUrl, { headers });
+  } catch (err) {
+    console.warn("Audio fetch failed:", err);
+    if (statusEl) statusEl.textContent = "Could not load audio";
+    return;
+  }
+
+  if (!res.ok) {
+    if (statusEl) statusEl.textContent = "Could not load audio";
+    return;
+  }
+
+  const rawBlob = await res.blob();
+  const mime = session.raw_audio_mime || rawBlob.type || "audio/wav";
+  const blob = rawBlob.type === mime ? rawBlob : new Blob([rawBlob], { type: mime });
+  bindAudioBlob(blob, filename);
+
+  // 3. Persist locally and confirm back to Neon
+  try {
+    await saveLocalAudio(session.id, blob, mime);
+    await fetch(`${apiBase}/api/v1/sessions/${encodeURIComponent(session.id)}/audio-saved`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        bytes: blob.size,
+        mime,
+        storage_kind: "indexeddb",
+      }),
+    });
+    if (statusEl) statusEl.textContent = "Saved on device";
+  } catch (err) {
+    console.warn("Failed to persist audio in IndexedDB:", err);
+    if (statusEl) statusEl.textContent = "Playing from server";
+  }
+}
 
 function escapeHtml(str) {
   return String(str ?? "")
