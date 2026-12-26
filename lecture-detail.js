@@ -23,6 +23,7 @@ const deleteStatus = document.querySelector("#delete-lecture-status");
 
 let activeBlobUrls = [];
 let activeAudioObjectUrl = null;
+let currentSession = null;
 
 function revokeBlobUrls() {
   for (const url of activeBlobUrls) URL.revokeObjectURL(url);
@@ -95,7 +96,7 @@ function bindAudioBlob(blob, filename) {
   }
 }
 
-async function initRawAudioSection(session, apiBase = API_BASE, authToken = api.token || localStorage.getItem("kognitpod_token")) {
+async function initRawAudioSection(session) {
   const section = document.getElementById("raw-audio-section");
   const statusEl = document.getElementById("raw-audio-status");
   if (!section || !session?.id) return;
@@ -125,39 +126,26 @@ async function initRawAudioSection(session, apiBase = API_BASE, authToken = api.
 
   if (statusEl) statusEl.textContent = "Syncing audio to device…";
 
-  const headers = authToken ? { Authorization: `Bearer ${authToken}` } : {};
-  const audioUrl = new URL(session.raw_audio_url, apiBase).toString();
-
-  let res;
+  let rawBlob;
   try {
-    res = await fetch(audioUrl, { headers });
+    rawBlob = await api.sessions.audioBlob(session.id, session.raw_audio_url);
   } catch (err) {
     console.warn("Audio fetch failed:", err);
     if (statusEl) statusEl.textContent = "Could not load audio";
     return;
   }
 
-  if (!res.ok) {
-    if (statusEl) statusEl.textContent = "Could not load audio";
-    return;
-  }
-
-  const rawBlob = await res.blob();
   const mime = session.raw_audio_mime || rawBlob.type || "audio/wav";
   const blob = rawBlob.type === mime ? rawBlob : new Blob([rawBlob], { type: mime });
   bindAudioBlob(blob, filename);
 
-  // 3. Persist locally and confirm back to Neon
+  // 3. Persist locally and confirm back to Neon via kognitpod-api.js
   try {
     await saveLocalAudio(session.id, blob, mime);
-    await fetch(`${apiBase}/api/v1/sessions/${encodeURIComponent(session.id)}/audio-saved`, {
-      method: "POST",
-      headers: { ...headers, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        bytes: blob.size,
-        mime,
-        storage_kind: "indexeddb",
-      }),
+    await api.sessions.markAudioSaved(session.id, {
+      bytes: blob.size,
+      mime,
+      storage_kind: "indexeddb",
     });
     if (statusEl) statusEl.textContent = "Saved on device";
   } catch (err) {
@@ -203,6 +191,43 @@ function renderPoints(points) {
       return item;
     })
   );
+}
+
+function wireNotebookPhotoUploads() {
+  const buttons = document.querySelectorAll(".js-add-notebook-photo");
+  buttons.forEach((btn) => {
+    if (btn.dataset.wired === "true") return;
+    btn.dataset.wired = "true";
+
+    const blockId = btn.dataset.conceptBlockId;
+    const input = document.querySelector(
+      `.js-notebook-photo-input[data-concept-block-id="${CSS.escape(blockId || "")}"]`
+    );
+    const status = btn.parentElement?.querySelector(".js-photo-status");
+    if (!input) return;
+
+    btn.addEventListener("click", () => input.click());
+    input.addEventListener("change", async () => {
+      const file = input.files?.[0];
+      if (!file || !sessionId) return;
+
+      btn.disabled = true;
+      if (status) status.textContent = "Uploading…";
+
+      try {
+        await api.sessions.uploadPhoto(sessionId, file, "notes", {
+          concept_block_id: blockId || undefined,
+          captured_at: new Date().toISOString(),
+        });
+        if (status) status.textContent = "Photo attached";
+      } catch (err) {
+        if (status) status.textContent = err?.message || "Upload failed";
+      } finally {
+        btn.disabled = false;
+        input.value = "";
+      }
+    });
+  });
 }
 
 function renderConcepts(blocks) {
@@ -415,7 +440,7 @@ function setBoardUnavailable() {
 }
 
 async function fetchNoteFallback(id) {
-  const token = localStorage.getItem("kognitpod_token");
+  const token = api.token || localStorage.getItem("kognitpod_token");
   if (!token) return null;
 
   const res = await fetch(`${API_BASE}/api/v1/sessions/${encodeURIComponent(id)}/note`, {
@@ -495,7 +520,18 @@ tabs.forEach((tab) => {
 window.addEventListener("hashchange", () => updateActiveTab(true));
 updateActiveTab(false);
 
-// --- Share sheet only (unchanged elsewhere) ---
+// --- Board modal ---
+document.querySelector("#open-board-image")?.addEventListener("click", () => {
+  if (boardDialog?.querySelector("img")?.getAttribute("src")) {
+    boardDialog.showModal();
+  }
+});
+
+document.querySelector("#close-board-image")?.addEventListener("click", () => {
+  boardDialog?.close();
+});
+
+// --- Share sheet ---
 const shareCopyBtn = shareDialog?.querySelector("#copy-share-link");
 const shareStopBtn = shareDialog?.querySelector("#stop-sharing");
 const shareOpenLink = shareDialog?.querySelector('a[href="shared-view.html"]');
@@ -526,6 +562,7 @@ async function copyTextWithFallback(text) {
     return ok;
   }
 }
+
 function syncShareOpenHref() {
   if (!shareOpenLink) return;
   if (activeShareToken && typeof api.shareViewUrl === "function") {
@@ -617,4 +654,86 @@ shareDialog?.addEventListener("close", () => {
   shareButton?.setAttribute("aria-expanded", "false");
   resetDeletePanel();
 });
-// --- End share sheet ---
+
+// --- Delete lecture ---
+toggleDeleteBtn?.addEventListener("click", () => {
+  if (!deletePanel) return;
+  deletePanel.hidden = !deletePanel.hidden;
+  if (deleteStatus) deleteStatus.textContent = "";
+});
+
+cancelDeleteBtn?.addEventListener("click", resetDeletePanel);
+
+confirmDeleteBtn?.addEventListener("click", async () => {
+  if (!sessionId) return;
+  confirmDeleteBtn.disabled = true;
+  if (deleteStatus) deleteStatus.textContent = "Deleting lecture…";
+
+  try {
+    await api.sessions.remove(sessionId);
+    revokeBlobUrls();
+    window.location.href = backTarget;
+  } catch (err) {
+    if (deleteStatus) deleteStatus.textContent = err?.message || "Could not delete lecture.";
+    confirmDeleteBtn.disabled = false;
+  }
+});
+
+// --- Main session loader ---
+async function loadAccountLecture() {
+  if (!sessionId) {
+    const titleEl = document.querySelector("#lecture-title");
+    if (titleEl) titleEl.textContent = "Lecture not found";
+    return;
+  }
+
+  const session = await api.sessions.get(sessionId);
+  currentSession = session;
+
+  const titleEl = document.querySelector("#lecture-title");
+  if (titleEl) titleEl.textContent = session.note?.title || session.title || "Untitled lecture";
+
+  const metaEl = document.querySelector("#lecture-meta");
+  if (metaEl) {
+    const parts = [
+      session.status ? `Status: ${session.status}` : null,
+      session.duration_s ? formatDuration(session.duration_s) : null,
+      session.mode ? `Mode: ${session.mode}` : null,
+    ].filter(Boolean);
+    metaEl.textContent = parts.join(" · ");
+  }
+
+  const note = session.note || (await fetchNoteFallback(sessionId));
+  const summaryEl = document.querySelector("#lecture-summary");
+  if (summaryEl) summaryEl.textContent = note?.summary || "No summary available yet.";
+
+  renderPoints(note?.key_points);
+  renderConcepts(note?.concept_blocks);
+  renderDoubts(note?.doubts);
+  renderFlags(note?.flags);
+
+  try {
+    const transcript = await api.sessions.transcript(sessionId);
+    renderTranscript(transcript);
+  } catch {
+    renderTranscript(note?.transcript || "");
+  }
+
+  const snaps = Array.isArray(session.snapshots) ? session.snapshots : [];
+  if (snaps.length) {
+    const loaded = await loadBoardPhoto(sessionId, snaps[0].id);
+    if (!loaded) setBoardUnavailable();
+  } else {
+    setBoardUnavailable();
+  }
+
+  await initRawAudioSection(session);
+}
+
+if (isAccountMode()) {
+  loadAccountLecture().catch((err) => {
+    console.error("Failed to load lecture detail:", err);
+    const titleEl = document.querySelector("#lecture-title");
+    if (titleEl && err?.status === 401) titleEl.textContent = "Sign in to view this lecture";
+  });
+}
