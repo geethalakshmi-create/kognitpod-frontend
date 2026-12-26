@@ -337,9 +337,9 @@ async function renderDashboard() {
   course.textContent = "Up next";
   time.textContent = "Nothing scheduled";
   title.textContent = "You're clear for now";
-  details.textContent = "Add your timetable or record a lecture to see what's next.";
+  details.textContent = "Add your timetable or upload a lecture to see what's next.";
   openLink.href = "record-processing.html";
-  openLink.textContent = "Record a lecture";
+  openLink.textContent = "Upload a lecture";
   openLink.hidden = false;
 }
 

@@ -203,7 +203,7 @@ class KognitPodBottomNav extends HTMLElement {
     record.className = "app-desktop-record";
     record.href = "record-processing.html";
     const recordLabel = document.createElement("span");
-    recordLabel.textContent = "Record a lecture";
+    recordLabel.textContent = "Upload a lecture";
     record.append(createIcon("microphone"), recordLabel);
 
     desktopNav.append(brand, record);
@@ -241,7 +241,7 @@ class KognitPodBottomNav extends HTMLElement {
       fab.className = "app-fab-record";
       fab.href = "record-processing.html";
       const fabLabel = document.createElement("span");
-      fabLabel.textContent = "Record";
+      fabLabel.textContent = "Upload a lecture";
       fab.append(createIcon("microphone"), fabLabel);
       children.push(fab);
     }
