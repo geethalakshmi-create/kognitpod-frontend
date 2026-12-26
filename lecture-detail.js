@@ -278,21 +278,6 @@ function renderConcepts(blocks) {
       </div>
     `;
     target.appendChild(card);
-
-    card.addEventListener("click", (e) => {
-      if (e.target.closest(".js-add-notebook-photo")) return;
-      openItemSheet({
-        type: "concept",
-        typeLabel: "Concept",
-        title: block.title || "Concept",
-        editable: true,
-        label: block.title || "",
-        notes: block.explanation || "",
-        meta: [{ k: "Source", v: sources }],
-        impactText: "Removes this concept card and optionally re-indexes notes.",
-        onDelete: () => card.remove(),
-      });
-    });
   });
 
   wireNotebookPhotoUploads();
