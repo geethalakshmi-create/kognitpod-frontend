@@ -84,6 +84,23 @@ async function deleteLocalAudio(id) {
   });
 }
 
+function getAuthToken() {
+  return api.token || localStorage.getItem("kognitpod_token") || "";
+}
+
+async function deleteSessionDirect(targetId) {
+  const token = getAuthToken();
+  const res = await fetch(`${API_BASE}/api/v1/sessions/${encodeURIComponent(targetId)}`, {
+    method: "DELETE",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(errText || `Delete failed (HTTP ${res.status})`);
+  }
+}
+
 function bindAudioBlob(blob, filename) {
   const player = document.getElementById("raw-audio-player");
   const dl = document.getElementById("raw-audio-download");
@@ -443,7 +460,7 @@ function setBoardUnavailable() {
 }
 
 async function fetchNoteFallback(id) {
-  const token = api.token || localStorage.getItem("kognitpod_token");
+  const token = getAuthToken();
   if (!token) return null;
 
   const res = await fetch(`${API_BASE}/api/v1/sessions/${encodeURIComponent(id)}/note`, {
@@ -750,11 +767,7 @@ confirmLectureDeleteBtn?.addEventListener("click", async () => {
   if (vaultStatus) vaultStatus.textContent = "Deleting lecture permanently…";
 
   try {
-    const deleteFn = api.sessions?.remove ?? api.sessions?.delete;
-    if (typeof deleteFn !== "function") {
-      throw new Error("Delete API is not available.");
-    }
-    await deleteFn.call(api.sessions, targetId);
+    await deleteSessionDirect(targetId);
 
     try {
       await deleteLocalAudio(targetId);
@@ -906,11 +919,7 @@ document.querySelector(".lecture-title-block")?.addEventListener("click", () => 
     impactText: "Revokes share state, clears IndexedDB audio, and deletes the lecture.",
     onDelete: async ({ report }) => {
       report("Deleting session…");
-      const deleteFn = api.sessions?.remove ?? api.sessions?.delete;
-      if (typeof deleteFn !== "function") {
-        throw new Error("Delete API is not available.");
-      }
-      await deleteFn.call(api.sessions, currentSession.id);
+      await deleteSessionDirect(currentSession.id);
     },
   });
 });
