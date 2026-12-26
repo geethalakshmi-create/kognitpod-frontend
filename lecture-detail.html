@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="css/application.css?v=8" />
     <link rel="stylesheet" href="css/lecture-detail.css?v=17" />
     <script src="brand.js" defer></script>
-    <script type="module" src="lecture-detail.js?v=10"></script>
+    <script type="module" src="lecture-detail.js?v=11"></script>
     <script src="app-navigation.js?v=3" defer></script>
     <script src="app-theme.js?v=2" defer></script>
     <link rel="icon" href="assets/app-icons.svg">
@@ -130,6 +130,16 @@
       </section>
 
       <p class="lecture-detail-feedback" id="lecture-detail-feedback" role="status" aria-live="polite"></p>
+      <section id="raw-audio-section" class="raw-audio-card" aria-label="Raw lecture recording">
+        <div class="raw-audio-header">
+          <h3>Raw Lecture Audio</h3>
+          <span id="raw-audio-status" class="raw-audio-status">Checking device storage…</span>
+        </div>
+        <audio id="raw-audio-player" controls preload="metadata" style="width: 100%;"></audio>
+        <div class="raw-audio-actions">
+          <a id="raw-audio-download" download="lecture-recording.wav" hidden>Download WAV</a>
+        </div>
+      </section>
       <a class="lecture-bottom-back" href="lectures.html">Back to Lectures</a>
     </main>
 

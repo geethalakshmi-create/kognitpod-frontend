@@ -359,11 +359,55 @@ tabs.forEach((tab) => {
 window.addEventListener("hashchange", () => updateActiveTab(true));
 updateActiveTab(false);
 
+// --- Share sheet only (unchanged elsewhere) ---
+const shareCopyBtn = shareDialog?.querySelector("#copy-share-link");
+const shareStopBtn = shareDialog?.querySelector("#stop-sharing");
+const shareOpenLink = shareDialog?.querySelector('a[href="shared-view.html"]');
+const shareReadOnlyInput = shareDialog?.querySelector("#share-read-only");
+const sharePhotosInput = shareDialog?.querySelector("#share-photos");
+
+function setShareFeedback(message) {
+  if (shareStatus) shareStatus.textContent = message;
+}
+
+async function copyTextWithFallback(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const input = document.createElement("textarea");
+    input.value = text;
+    input.setAttribute("readonly", "");
+    input.style.position = "fixed";
+    input.style.opacity = "0";
+    document.body.appendChild(input);
+    input.select();
+    const ok = document.execCommand("copy");
+    input.remove();
+    return ok;
+  }
+}
+
+function buildShareUrl() {
+  const url = new URL("shared-view.html", window.location.href);
+  if (sessionId) url.searchParams.set("id", sessionId);
+  if (shareReadOnlyInput?.checked) url.searchParams.set("readonly", "1");
+  if (sharePhotosInput?.checked) url.searchParams.set("photos", "1");
+  return url.toString();
+}
+
+function syncShareOpenHref() {
+  if (shareOpenLink) {
+    shareOpenLink.href = sessionId
+      ? `shared-view.html?id=${encodeURIComponent(sessionId)}`
+      : "shared-view.html";
+  }
+}
+
 shareButton?.addEventListener("click", () => {
   shareButton.setAttribute("aria-expanded", "true");
-  if (shareStatus) {
-    shareStatus.textContent = "Lecture sharing is not configured. No public link has been created.";
-  }
+  syncShareOpenHref();
+  setShareFeedback("Lecture sharing is not configured. No public link has been created.");
   resetDeletePanel();
   shareDialog?.showModal();
 });
@@ -373,10 +417,31 @@ document.querySelector("#close-share-sheet")?.addEventListener("click", () => {
   shareButton?.setAttribute("aria-expanded", "false");
 });
 
+shareCopyBtn?.addEventListener("click", async () => {
+  const shareUrl = buildShareUrl();
+  const copied = await copyTextWithFallback(shareUrl);
+  setShareFeedback(
+    copied
+      ? "Demo link copied (backend sharing is not configured yet)."
+      : "Could not copy link."
+  );
+});
+
+shareStopBtn?.addEventListener("click", () => {
+  if (shareReadOnlyInput) shareReadOnlyInput.checked = false;
+  if (sharePhotosInput) sharePhotosInput.checked = false;
+  setShareFeedback("Sharing stopped. No public link is active.");
+});
+
+shareOpenLink?.addEventListener("click", () => {
+  syncShareOpenHref();
+});
+
 shareDialog?.addEventListener("close", () => {
   shareButton?.setAttribute("aria-expanded", "false");
   resetDeletePanel();
 });
+// --- End share sheet ---
 
 toggleDeleteBtn?.addEventListener("click", () => {
   if (!deletePanel) return;
