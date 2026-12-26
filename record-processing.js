@@ -1,3 +1,4 @@
+import { api } from "./src/api/client.js";
 import { BrowserAudioCapture } from "./browser-audio-capture.js";
 import { deleteLocalRecording, saveLocalRecording } from "./src/stores/local-recording-store.js";
 
@@ -96,42 +97,40 @@ function extractSubjectsFromTimetable() {
 }
 
 async function loadSubjectsFromTimetable() {
-  let subjects = extractSubjectsFromTimetable();
+  let subjects = [];
 
-  // If not in localStorage, fetch from the backend using kognitpod_token
-  if (subjects.length === 0) {
-    const token = localStorage.getItem("kognitpod_token");
-    if (token) {
-      try {
-        const res = await fetch("https://kognitpod-backend.onrender.com/api/v1/subjects", {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const list = Array.isArray(data) ? data : (data.subjects || data.courses || data.items || []);
-          const unique = new Map();
-          for (const item of list) {
-            if (typeof item === "string") {
-              const label = item.trim();
-              if (label) unique.set(slugifySubject(label), label);
-            } else if (item && typeof item === "object") {
-              const label = [item.code, item.name || item.subject || item.title || item.subject_name]
-                .filter(Boolean)
-                .join(" - ")
-                .trim();
-              const value = item.id || item._id || item.value || slugifySubject(label);
-              if (label) unique.set(value, label);
-            }
-          }
-          subjects = [...unique.entries()].map(([value, label]) => ({ value, label }));
-        }
-      } catch (err) {
-        console.error("Failed to fetch subjects:", err);
+  try {
+    const list = await api.subjects.list();
+    const unique = new Map();
+
+    for (const item of list || []) {
+      if (typeof item === "string") {
+        const label = item.trim();
+        if (label) unique.set(slugifySubject(label), label);
+      } else if (item && typeof item === "object") {
+        const label = [item.code, item.name || item.subject || item.title]
+          .filter(Boolean)
+          .join(" - ")
+          .trim();
+        const value = item.id || item._id || slugifySubject(label);
+        if (label) unique.set(value, label);
       }
     }
+
+    subjects = [...unique.entries()].map(([value, label]) => ({ value, label }));
+  } catch (err) {
+    console.error("Failed to load subjects:", err);
   }
 
-  if (subjects.length === 0) return;
+  if (subjects.length === 0) {
+    subjects = extractSubjectsFromTimetable();
+  }
+
+  if (subjects.length === 0) {
+    subjectNote.dataset.state = "error";
+    subjectNote.textContent = "Sign in or add subjects to load your course list.";
+    return;
+  }
 
   courseSelect.replaceChildren();
 
@@ -150,7 +149,6 @@ async function loadSubjectsFromTimetable() {
 
   renderSubjectState();
 }
-
 function renderTimer() {
   const totalSeconds = Math.floor(elapsedMilliseconds / 1000);
   const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
