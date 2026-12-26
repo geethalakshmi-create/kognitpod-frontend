@@ -747,20 +747,23 @@ confirmItemDeleteBtn?.addEventListener("click", async () => {
 
   try {
     runStep("Removing…");
-    if (activeSheetItem.type === "audio" || activeSheetItem.type === "lecture") {
-      const db = await openAudioDb();
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction(AUDIO_STORE, "readwrite");
-        tx.objectStore(AUDIO_STORE).delete(sessionId);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-      revokeBlobUrls();
-      runStep("Cleared local audio…");
-    }
-
     if (typeof activeSheetItem.onDelete === "function") {
       await activeSheetItem.onDelete({ rebuild: shouldRebuild, report: runStep });
+    }
+
+    if (activeSheetItem.type === "audio" || activeSheetItem.type === "lecture") {
+      const targetSessionId = currentSession?.id || sessionId;
+      if (targetSessionId) {
+        const db = await openAudioDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(AUDIO_STORE, "readwrite");
+          tx.objectStore(AUDIO_STORE).delete(targetSessionId);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+      revokeBlobUrls();
+      runStep("Cleared local audio…");
     }
 
     if (shouldRebuild && activeSheetItem.type !== "lecture") {
@@ -795,7 +798,11 @@ document.querySelector(".lecture-title-block")?.addEventListener("click", () => 
     impactText: "Revokes share state, clears IndexedDB audio, and deletes the lecture.",
     onDelete: async ({ report }) => {
       report("Deleting session…");
-      if (api.sessions?.delete) await api.sessions.delete(currentSession.id);
+      const deleteFn = api.sessions?.remove ?? api.sessions?.delete;
+      if (typeof deleteFn !== "function") {
+        throw new Error("Delete API is not available.");
+      }
+      await deleteFn.call(api.sessions, currentSession.id);
     },
   });
 });
