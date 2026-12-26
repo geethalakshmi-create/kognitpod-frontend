@@ -109,7 +109,6 @@ async function initRawAudioSection(session) {
 
   const filename = `${(session.title || session.id).replace(/[^a-z0-9-_]+/gi, "_")}.wav`;
 
-  // 1. Check device storage (IndexedDB) first
   try {
     const cached = await getLocalAudio(session.id);
     if (cached?.blob) {
@@ -121,7 +120,6 @@ async function initRawAudioSection(session) {
     console.warn("IndexedDB read failed, falling back to backend:", err);
   }
 
-  // 2. Otherwise fetch from backend if stitched WAV is ready
   if (!session.raw_audio_ready || !session.raw_audio_url) {
     if (statusEl) {
       statusEl.textContent =
@@ -145,7 +143,6 @@ async function initRawAudioSection(session) {
   const blob = rawBlob.type === mime ? rawBlob : new Blob([rawBlob], { type: mime });
   bindAudioBlob(blob, filename);
 
-  // 3. Persist locally and confirm back to Neon via kognitpod-api.js
   try {
     await saveLocalAudio(session.id, blob, mime);
     await api.sessions.markAudioSaved(session.id, {
@@ -709,12 +706,11 @@ shareDialog?.addEventListener("close", () => {
   shareButton?.setAttribute("aria-expanded", "false");
 });
 
-// --- Whole-lecture Vault sheet ("Treasure Lock") ---
+// --- Whole-lecture Manage / permanent delete sheet ---
 const vaultTriggerBtn = document.querySelector("#vault-lecture-trigger");
 const vaultDialog = document.querySelector("#lecture-vault-sheet");
 const vaultCloseBtn = document.querySelector("#close-vault-sheet");
 const vaultStatus = document.querySelector("#vault-sheet-status");
-const archiveLectureBtn = document.querySelector("#archive-lecture-btn");
 const vaultMore = document.querySelector("#lecture-vault-more");
 const confirmDeleteInput = document.querySelector("#confirm-lecture-delete-input");
 const confirmLectureDeleteBtn = document.querySelector("#confirm-lecture-delete");
@@ -723,9 +719,8 @@ function resetVaultDialog() {
   if (vaultMore) vaultMore.open = false;
   if (confirmDeleteInput) confirmDeleteInput.value = "";
   if (confirmLectureDeleteBtn) confirmLectureDeleteBtn.disabled = true;
-  if (archiveLectureBtn) archiveLectureBtn.disabled = false;
   if (vaultStatus) {
-    vaultStatus.textContent = "Move this lecture out of your daily feed without losing your notes.";
+    vaultStatus.textContent = "Permanent removal is tucked under More to prevent accidental deletes.";
   }
 }
 
@@ -745,27 +740,6 @@ vaultDialog?.addEventListener("close", () => {
 confirmDeleteInput?.addEventListener("input", () => {
   if (!confirmLectureDeleteBtn) return;
   confirmLectureDeleteBtn.disabled = confirmDeleteInput.value.trim() !== "DELETE";
-});
-
-archiveLectureBtn?.addEventListener("click", async () => {
-  const targetId = currentSession?.id || sessionId;
-  if (!targetId) return;
-
-  archiveLectureBtn.disabled = true;
-  if (vaultStatus) vaultStatus.textContent = "Moving lecture to Vault…";
-
-  try {
-    if (typeof api.sessions?.archive === "function") {
-      await api.sessions.archive(targetId);
-    } else {
-      throw new Error("Archive endpoint is not configured yet. Use More → Delete for permanent removal.");
-    }
-    vaultDialog?.close();
-    window.location.href = backTarget;
-  } catch (err) {
-    if (vaultStatus) vaultStatus.textContent = err?.message || "Could not move lecture to Vault.";
-    archiveLectureBtn.disabled = false;
-  }
 });
 
 confirmLectureDeleteBtn?.addEventListener("click", async () => {

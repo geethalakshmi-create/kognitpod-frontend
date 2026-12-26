@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="css/application.css?v=9" />
     <link rel="stylesheet" href="css/lecture-detail.css?v=17" />
     <script src="brand.js" defer></script>
-    <script type="module" src="lecture-detail.js?v=12"></script>
+    <script type="module" src="lecture-detail.js?v=13"></script>
     <script src="app-navigation.js?v=3" defer></script>
     <script src="app-theme.js?v=2" defer></script>
     <link rel="icon" href="assets/app-icons.svg">
@@ -39,7 +39,7 @@
           <span>Share</span>
         </button>
         <button class="batch2-button secondary" id="vault-lecture-trigger" type="button" aria-haspopup="dialog" aria-controls="lecture-vault-sheet" aria-expanded="false">
-          <span>Vault</span>
+          <span>Manage</span>
         </button>
       </header>
 
@@ -237,18 +237,13 @@
     </dialog>
 
     <dialog class="lecture-share-dialog" id="lecture-vault-sheet" aria-labelledby="vault-sheet-title" aria-describedby="vault-sheet-status">
-      <h2 id="vault-sheet-title">Lecture Vault</h2>
-      <p id="vault-sheet-status" role="status">Move this lecture out of your daily feed without losing your notes.</p>
-
-      <div class="dialog-actions">
-        <button class="batch2-button" id="archive-lecture-btn" type="button">Move to Vault (Recoverable)</button>
-        <button class="batch2-button secondary" id="close-vault-sheet" type="button">Cancel</button>
-      </div>
+      <h2 id="vault-sheet-title">Manage lecture</h2>
+      <p id="vault-sheet-status" role="status">Permanent removal is tucked under More to prevent accidental deletes.</p>
 
       <details class="item-sheet-more" id="lecture-vault-more">
         <summary>More</summary>
         <div class="item-sheet-more-panel">
-          <p class="share-exclusion-note">Hard topics still count toward mastery — permanent delete cannot be undone.</p>
+          <p class="share-exclusion-note">Deleting this lecture is permanent and cannot be undone.</p>
           <label class="share-option" for="confirm-lecture-delete-input">
             <span>Type <code>DELETE</code> to unlock</span>
             <input id="confirm-lecture-delete-input" type="text" autocomplete="off" placeholder="DELETE" />
@@ -258,6 +253,10 @@
           </div>
         </div>
       </details>
+
+      <div class="dialog-actions">
+        <button class="batch2-button secondary" id="close-vault-sheet" type="button">Cancel</button>
+      </div>
     </dialog>
   </body>
 </html>
