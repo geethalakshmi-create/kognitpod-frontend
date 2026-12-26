@@ -1,4 +1,3 @@
-
 // KognitPod API client: plain ES module, no dependencies. Works in any frontend (React, Vue, plain JS, PWA).
 //
 //   import { KognitPod } from "./kognitpod-api.js";
@@ -195,6 +194,24 @@ export class KognitPod {
 
       transcript: (id) => r("GET", `/sessions/${enc(id)}/transcript`),
 
+      audioBlob: async (id, rawAudioUrl) => {
+        const path =
+          rawAudioUrl && rawAudioUrl.startsWith("/api/v1")
+            ? rawAudioUrl.slice("/api/v1".length)
+            : `/sessions/${enc(id)}/audio`;
+        const res = await r("GET", path, { raw: true });
+        return res.blob();
+      },
+
+      markAudioSaved: (id, payload = {}) =>
+        r("POST", `/sessions/${enc(id)}/audio-saved`, {
+          json: {
+            storage_kind: "indexeddb",
+            mime: "audio/wav",
+            ...payload,
+          },
+        }),
+
       create: ({
         source = "phone",
         mode = "offline",
@@ -204,7 +221,7 @@ export class KognitPod {
         started_at,
       } = {}) =>
         r("POST", "/sessions", {
-          json: { source, title, subject_id, language, started_at },
+          json: { source, mode, title, subject_id, language, started_at },
         }),
 
       uploadChunk: (id, seq, blob, { fmt, track = "teacher" } = {}) =>

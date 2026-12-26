@@ -8,7 +8,7 @@
 
 /* ---------- 1. Tokens ---------- */
 :root {
-  --sidebar-w: 220px;
+  --sidebar-w: 240px;
   --page-gutter: 24px; /* space between the sidebar and the page content */
 
   /* Kept so other page stylesheets that still reference them keep working */

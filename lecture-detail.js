@@ -278,6 +278,21 @@ function renderConcepts(blocks) {
       </div>
     `;
     target.appendChild(card);
+
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".js-add-notebook-photo")) return;
+      openItemSheet({
+        type: "concept",
+        typeLabel: "Concept",
+        title: block.title || "Concept",
+        editable: true,
+        label: block.title || "",
+        notes: block.explanation || "",
+        meta: [{ k: "Source", v: sources }],
+        impactText: "Removes this concept card and optionally re-indexes notes.",
+        onDelete: () => card.remove(),
+      });
+    });
   });
 
   wireNotebookPhotoUploads();
@@ -654,6 +669,7 @@ shareDialog?.addEventListener("close", () => {
   shareButton?.setAttribute("aria-expanded", "false");
   resetDeletePanel();
 });
+
 // --- Shared Item Detail Sheet ---
 const itemSheet = document.querySelector("#item-detail-sheet");
 const itemBadge = document.querySelector("#item-sheet-badge");
@@ -777,6 +793,7 @@ confirmItemDeleteBtn?.addEventListener("click", async () => {
     runStep(err?.message || "Delete failed");
   }
 });
+
 document.querySelector(".lecture-title-block")?.addEventListener("click", () => {
   if (!currentSession) return;
   openItemSheet({
@@ -797,20 +814,7 @@ document.querySelector(".lecture-title-block")?.addEventListener("click", () => 
     },
   });
 });
-card.addEventListener("click", (e) => {
-  if (e.target.closest(".js-add-notebook-photo")) return;
-  openItemSheet({
-    type: "concept",
-    typeLabel: "Concept",
-    title: block.title || "Concept",
-    editable: true,
-    label: block.title || "",
-    notes: block.explanation || "",
-    meta: [{ k: "Source", v: sources }],
-    impactText: "Removes this concept card and optionally re-indexes notes.",
-    onDelete: () => card.remove(),
-  });
-});
+
 document.querySelector("#raw-audio-section .raw-audio-header")?.addEventListener("click", () => {
   openItemSheet({
     type: "audio",
@@ -826,7 +830,9 @@ document.querySelector("#raw-audio-section .raw-audio-header")?.addEventListener
       if (statusEl) statusEl.textContent = "Removed from device";
     },
   });
-});document.querySelector("#transcript summary")?.addEventListener("click", (e) => {
+});
+
+document.querySelector("#transcript summary")?.addEventListener("click", (e) => {
   if (!e.shiftKey && !e.altKey) return; // keeps normal <details> toggle; or add a small "Inspect" link inside summary
   e.preventDefault();
   openItemSheet({
@@ -838,16 +844,6 @@ document.querySelector("#raw-audio-section .raw-audio-header")?.addEventListener
     impactText: "Clears rendered transcript view and queues re-sync.",
     onDelete: () => renderTranscript(""),
   });
-});
-openItemSheet({
-  type: "task",
-  typeLabel: "Task",
-  title: taskTitle,
-  editable: true,
-  label: taskTitle,
-  notes: taskNotes || "",
-  meta: [{ k: "Linked lecture", v: currentSession?.title || sessionId || "" }],
-  impactText: "Removes this task from the lecture view.",
 });
 
 // --- Delete lecture ---
