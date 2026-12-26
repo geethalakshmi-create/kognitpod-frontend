@@ -366,6 +366,9 @@ const shareOpenLink = shareDialog?.querySelector('a[href="shared-view.html"]');
 const shareReadOnlyInput = shareDialog?.querySelector("#share-read-only");
 const sharePhotosInput = shareDialog?.querySelector("#share-photos");
 
+let activeShareToken = null;
+let activeShareUrl = null;
+
 function setShareFeedback(message) {
   if (shareStatus) shareStatus.textContent = message;
 }
@@ -387,27 +390,29 @@ async function copyTextWithFallback(text) {
     return ok;
   }
 }
-
-function buildShareUrl() {
-  const url = new URL("shared-view.html", window.location.href);
-  if (sessionId) url.searchParams.set("id", sessionId);
-  if (shareReadOnlyInput?.checked) url.searchParams.set("readonly", "1");
-  if (sharePhotosInput?.checked) url.searchParams.set("photos", "1");
-  return url.toString();
-}
-
 function syncShareOpenHref() {
-  if (shareOpenLink) {
+  if (!shareOpenLink) return;
+  if (activeShareToken && typeof api.shareViewUrl === "function") {
+    shareOpenLink.href = api.shareViewUrl(activeShareToken);
+    shareOpenLink.target = "_blank";
+    shareOpenLink.rel = "noopener noreferrer";
+  } else {
     shareOpenLink.href = sessionId
       ? `shared-view.html?id=${encodeURIComponent(sessionId)}`
       : "shared-view.html";
+    shareOpenLink.removeAttribute("target");
+    shareOpenLink.removeAttribute("rel");
   }
 }
 
 shareButton?.addEventListener("click", () => {
   shareButton.setAttribute("aria-expanded", "true");
   syncShareOpenHref();
-  setShareFeedback("Lecture sharing is not configured. No public link has been created.");
+  setShareFeedback(
+    activeShareUrl
+      ? "Share link is active."
+      : "Lecture sharing is not configured. No public link has been created."
+  );
   resetDeletePanel();
   shareDialog?.showModal();
 });
@@ -418,23 +423,58 @@ document.querySelector("#close-share-sheet")?.addEventListener("click", () => {
 });
 
 shareCopyBtn?.addEventListener("click", async () => {
-  const shareUrl = buildShareUrl();
-  const copied = await copyTextWithFallback(shareUrl);
-  setShareFeedback(
-    copied
-      ? "Demo link copied (backend sharing is not configured yet)."
-      : "Could not copy link."
-  );
+  if (!sessionId) {
+    setShareFeedback("No lecture ID found to share.");
+    return;
+  }
+  shareCopyBtn.disabled = true;
+  setShareFeedback("Creating share link…");
+
+  try {
+    const includeImages = Boolean(sharePhotosInput?.checked);
+    const res = await api.sessions.share(sessionId, includeImages);
+    const token = res?.token ?? res?.share_token ?? res?.data?.token ?? null;
+    const shareUrl =
+      res?.share_url ||
+      res?.url ||
+      (token && typeof api.shareViewUrl === "function" ? api.shareViewUrl(token) : null);
+
+    activeShareToken = token;
+    activeShareUrl = shareUrl;
+    syncShareOpenHref();
+
+    if (!shareUrl) {
+      setShareFeedback("Share created, but no link URL was returned.");
+      return;
+    }
+
+    const copied = await copyTextWithFallback(shareUrl);
+    setShareFeedback(copied ? "Share link copied." : `Share link: ${shareUrl}`);
+  } catch (err) {
+    setShareFeedback(err?.message || "Could not create share link.");
+  } finally {
+    shareCopyBtn.disabled = false;
+  }
 });
 
-shareStopBtn?.addEventListener("click", () => {
-  if (shareReadOnlyInput) shareReadOnlyInput.checked = false;
-  if (sharePhotosInput) sharePhotosInput.checked = false;
-  setShareFeedback("Sharing stopped. No public link is active.");
-});
+shareStopBtn?.addEventListener("click", async () => {
+  if (!sessionId) return;
+  shareStopBtn.disabled = true;
+  setShareFeedback("Stopping share…");
 
-shareOpenLink?.addEventListener("click", () => {
-  syncShareOpenHref();
+  try {
+    await api.sessions.unshare(sessionId);
+    activeShareToken = null;
+    activeShareUrl = null;
+    if (shareReadOnlyInput) shareReadOnlyInput.checked = false;
+    if (sharePhotosInput) sharePhotosInput.checked = false;
+    syncShareOpenHref();
+    setShareFeedback("Sharing stopped. No public link is active.");
+  } catch (err) {
+    setShareFeedback(err?.message || "Could not stop sharing.");
+  } finally {
+    shareStopBtn.disabled = false;
+  }
 });
 
 shareDialog?.addEventListener("close", () => {
@@ -442,189 +482,3 @@ shareDialog?.addEventListener("close", () => {
   resetDeletePanel();
 });
 // --- End share sheet ---
-
-toggleDeleteBtn?.addEventListener("click", () => {
-  if (!deletePanel) return;
-  deletePanel.hidden = !deletePanel.hidden;
-  if (deleteStatus) deleteStatus.textContent = "";
-});
-
-cancelDeleteBtn?.addEventListener("click", resetDeletePanel);
-
-confirmDeleteBtn?.addEventListener("click", async () => {
-  if (!sessionId) return;
-  confirmDeleteBtn.disabled = true;
-  if (deleteStatus) deleteStatus.textContent = "Deleting…";
-
-  try {
-    const deleteFn = api.sessions.delete ?? api.sessions.remove;
-    if (typeof deleteFn !== "function") {
-      throw new Error("Delete endpoint is not wired in the API client.");
-    }
-    await deleteFn.call(api.sessions, sessionId);
-    shareDialog?.close();
-    window.location.replace(backTarget);
-  } catch (err) {
-    confirmDeleteBtn.disabled = false;
-    if (deleteStatus) {
-      deleteStatus.textContent = err?.message || "Could not delete lecture.";
-    }
-  }
-});
-
-document.querySelector("#open-board-image")?.addEventListener("click", () => boardDialog?.showModal());
-document.querySelector("#close-board-image")?.addEventListener("click", () => boardDialog?.close());
-boardDialog?.addEventListener("click", (event) => {
-  if (event.target === boardDialog) boardDialog.close();
-});
-
-export async function loadAccountLecture(targetSessionId) {
-  const id = targetSessionId || new URLSearchParams(location.search).get("id");
-  if (!id) return;
-
-  const [sessionRes, noteRes, transcriptRes] = await Promise.allSettled([
-    api.sessions.get(id),
-    api.sessions.getNote ? api.sessions.getNote(id) : Promise.resolve(null),
-    api.sessions.getTranscript ? api.sessions.getTranscript(id) : Promise.resolve(null),
-  ]);
-
-  const session =
-    sessionRes.status === "fulfilled"
-      ? (sessionRes.value?.session ?? sessionRes.value?.data ?? sessionRes.value)
-      : null;
-
-  let rawNote = noteRes.status === "fulfilled" ? noteRes.value : null;
-  if (!rawNote) {
-    rawNote = await fetchNoteFallback(id);
-  }
-  if (typeof rawNote === "string") {
-    try {
-      rawNote = JSON.parse(rawNote);
-    } catch {
-      rawNote = null;
-    }
-  }
-  const note = rawNote?.note ?? rawNote?.data ?? rawNote ?? {};
-
-  const transcriptPayload = transcriptRes.status === "fulfilled" ? transcriptRes.value : null;
-
-  // Title
-  const title = note?.title || session?.title;
-  const titleEl = document.querySelector("#lecture-title") || document.querySelector("h1");
-  if (titleEl && title) {
-    titleEl.textContent = title;
-    document.title = `${title} | KognitPod`;
-  }
-
-  // Course & meta lines
-  if (session) {
-    const durationSec = session.duration_s ?? session.duration_seconds;
-    const courseEl = document.querySelector("#lecture-course-line");
-    const metaEl = document.querySelector("#lecture-meta-line");
-    if (courseEl && (session.subject_name || session.course_name)) {
-      courseEl.textContent = session.subject_name || session.course_name;
-    }
-    if (metaEl) {
-      const parts = [
-        durationSec ? formatDuration(durationSec) : null,
-        session.snapshot_count ? `${session.snapshot_count} snapshot(s)` : null,
-        session.chunk_count ? `${session.chunk_count} audio chunk(s)` : null,
-      ].filter(Boolean);
-      metaEl.textContent = parts.join(" · ");
-    }
-  }
-
-  // Summary
-  const summaryEl =
-    document.querySelector("#lecture-summary-text") ||
-    document.querySelector("#overview-summary");
-  if (summaryEl) {
-    summaryEl.textContent =
-      note?.summary || session?.summary || session?.overview || "No summary available.";
-  }
-
-  // Key points, Concepts, Doubts, Flags
-  renderPoints(note?.key_points);
-  renderConcepts(note?.concept_blocks);
-  renderDoubts(note?.doubts);
-  renderFlags(note?.flags);
-
-  // Transcript / board text fallback
-  if (transcriptPayload) {
-    renderTranscript(transcriptPayload);
-  } else if (note?.transcript || note?.board_text) {
-    renderTranscript(note.transcript || note.board_text);
-  }
-
-  // Board / snapshot images
-  revokeBlobUrls();
-  const snapshotIds = [
-    ...(Array.isArray(note?.concept_blocks)
-      ? note.concept_blocks.flatMap((b) => [...(b.snapshot_ids || []), ...(b.board_refs || [])])
-      : []),
-    ...(Array.isArray(session?.snapshots)
-      ? session.snapshots.map((s) => (typeof s === "string" ? s : s?.id))
-      : []),
-    session?.board_snapshot_id,
-    session?.board_photo_id,
-  ].filter(Boolean);
-
-  const uniqueSnaps = [...new Set(snapshotIds)];
-  let loadedAnyBoard = false;
-  for (const snapId of uniqueSnaps) {
-    const ok = await loadBoardPhoto(id, snapId);
-    if (ok) loadedAnyBoard = true;
-  }
-  if (!loadedAnyBoard) {
-    setBoardUnavailable();
-  }
-}
-
-/* ----- Deferred notebook photo upload (Offline Mode) ----- */
-function wireNotebookPhotoUploads() {
-  document.querySelectorAll(".js-add-notebook-photo").forEach((btn) => {
-    if (btn.dataset.wired === "true") return;
-    btn.dataset.wired = "true";
-
-    const blockId = btn.dataset.conceptBlockId;
-    const container = btn.closest(".concept-actions");
-    const input = container?.querySelector(".js-notebook-photo-input");
-    const status = container?.querySelector(".js-photo-status");
-    if (!input) return;
-
-    btn.addEventListener("click", () => {
-      if (!sessionId) {
-        if (status) status.textContent = "Open a real recorded lecture to attach a photo.";
-        return;
-      }
-      input.click();
-    });
-
-    input.addEventListener("change", async () => {
-      const file = input.files?.[0];
-      if (!file) return;
-
-      btn.disabled = true;
-      if (status) status.textContent = "Uploading…";
-
-      try {
-        await api.sessions.uploadPhoto(sessionId, file, "notes", {
-          concept_block_id: blockId,
-          captured_at: new Date().toISOString(),
-        });
-        if (status) status.textContent = "Notebook photo attached.";
-      } catch (err) {
-        if (status) status.textContent = err?.message || "Upload failed. Try again.";
-      } finally {
-        btn.disabled = false;
-        input.value = "";
-      }
-    });
-  });
-}
-
-if (sessionId || isAccountMode()) {
-  loadAccountLecture();
-} else {
-  wireNotebookPhotoUploads();
-}
