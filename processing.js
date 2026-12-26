@@ -4,6 +4,7 @@ import { isAccountMode } from "./src/api/screen-mode.js";
 
 import { deleteLocalRecording, getLocalRecording } from "./src/stores/local-recording-store.js";
 
+const activeSessionKey = "kognitpod-active-session-id";
 const sessionKey = "kognitpod-pending-recording-id";
 const recordingCard = document.querySelector("#local-recording-card");
 const recordingDetails = document.querySelector("#local-recording-details");
@@ -93,7 +94,12 @@ document.querySelector("#confirm-delete-local").addEventListener("click", async 
   deleteDialog.close();
   try {
     if (recordingId) await deleteLocalRecording(recordingId);
-    resetToNoRecording("Local recording deleted. No server data was changed.");
+    const hasActiveServerSession = Boolean(sessionStorage.getItem(activeSessionKey));
+    resetToNoRecording(
+      hasActiveServerSession
+      ? "Local recording deleted. Your uploaded lecture session remains on the server."
+      : "Local recording deleted. No server data was changed."
+);
   } catch (error) {
     setProcessingUnavailable(`Could not delete the local recording: ${error.message}`);
   }
@@ -101,40 +107,105 @@ document.querySelector("#confirm-delete-local").addEventListener("click", async 
 
 const retryButton = document.querySelector("#retry-processing");
 
-function setDemoStageState(state) {
-  stages.forEach((stage) => {
-    stage.dataset.state = "waiting";
-    stage.querySelector(".stage-state").textContent = "Not started";
+function applyBackendSession(session) {
+  if (!session) return;
+  if (session.title) lectureTitle.textContent = session.title;
+
+  const status = String(session.status || "uploaded").toLowerCase();
+  const stageOrder = [
+    "uploaded",
+    "transcribing",
+    "reading-photos",
+    "writing-notes",
+    "checking",
+    "making-cards",
+  ];
+
+  const activeIndex =
+    status === "ready" || status === "completed"
+      ? stageOrder.length
+      : Math.max(0, stageOrder.indexOf(status));
+
+  stages.forEach((stage, idx) => {
+    const label = stage.querySelector(".stage-state");
+    if (status === "failed" && idx === activeIndex) {
+      stage.dataset.state = "failed";
+      if (label) label.textContent = "Failed";
+    } else if (idx < activeIndex) {
+      stage.dataset.state = "complete";
+      if (label) label.textContent = "Complete";
+    } else if (idx === activeIndex) {
+      stage.dataset.state = "in-progress";
+      if (label) label.textContent = "In progress";
+    } else {
+      stage.dataset.state = "waiting";
+      if (label) label.textContent = "Waiting";
+    }
   });
 
-  const stateNames = { processing:["uploaded","in-progress"], failed:["uploaded","failed"], completed:["uploaded","complete"] };
-  if (state === "processing") {
-    stages.slice(0,2).forEach((stage,index)=>{ stage.dataset.state=index===0?"complete":"in-progress"; stage.querySelector(".stage-state").textContent=index===0?"Complete":"Current demo"; });
-    processingState.textContent="Demo processing: the sample workflow is paused before any transcription or AI work.";
-  } else if (state === "failed") {
-    stages[0].dataset.state="complete"; stages[0].querySelector(".stage-state").textContent="Complete";
-    stages[1].dataset.state="failed"; stages[1].querySelector(".stage-state").textContent="Demo failure";
-    processingState.textContent="Demo failure: transcription could not start because no processing service is configured. Your local recording was not changed.";
+  if (status === "ready" || status === "completed") {
+    processingState.textContent = "Lecture processing complete.";
+    retryButton.hidden = true;
+  } else if (status === "failed") {
+    processingState.textContent = session.error || "Processing failed on the server.";
+    retryButton.hidden = false;
   } else {
-    stages.forEach(stage=>{stage.dataset.state="complete";stage.querySelector(".stage-state").textContent="Demo complete";});
-    processingState.textContent="Demo completed state only. No real transcription, note writing or card generation occurred.";
+    processingState.textContent = `Processing on server (${status})…`;
+    retryButton.hidden = true;
   }
-  retryButton.hidden = state !== "failed";
 }
 
-document.querySelectorAll("[data-processing-state]").forEach(button=>button.addEventListener("click",()=>setDemoStageState(button.dataset.processingState)));
-retryButton.addEventListener("click",()=>setDemoStageState("processing"));
-
-loadLocalRecording();
-
-async function checkAccountSessionStatus() {
-  if (!isAccountMode() || !recordingId) return;
+retryButton.addEventListener("click", async () => {
+  let activeSessionId = null;
   try {
-    await api.sessions.get(recordingId);
+    activeSessionId = sessionStorage.getItem(activeSessionKey);
+  } catch {
+    activeSessionId = null;
+  }
+  if (!activeSessionId) return;
+
+  retryButton.hidden = true;
+  processingState.textContent = "Retrying server processing…";
+  try {
+    await api.sessions.reprocess(activeSessionId);
+    const finalSession = await api.sessions.waitUntilReady(activeSessionId, {
+      onUpdate: applyBackendSession,
+    });
+    applyBackendSession(finalSession);
+  } catch (error) {
+    setProcessingUnavailable(`Retry failed: ${error.message}`);
+  }
+});
+async function initProcessingPage() {
+  let activeSessionId = null;
+  try {
+    activeSessionId = sessionStorage.getItem(activeSessionKey);
+  } catch {
+    activeSessionId = null;
+  }
+
+  if (!activeSessionId) {
+    await loadLocalRecording();
+    return;
+  }
+
+  recordingCard.hidden = true;
+  processingState.textContent = "Connecting to server session…";
+
+  try {
+    const initial = await api.sessions.get(activeSessionId);
+    applyBackendSession(initial);
+
+    if (initial?.status !== "ready" && initial?.status !== "failed") {
+      const finalSession = await api.sessions.waitUntilReady(activeSessionId, {
+        onUpdate: applyBackendSession,
+      });
+      applyBackendSession(finalSession);
+    }
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) return;
-    console.error("Failed to fetch session status:", error);
+    setProcessingUnavailable(`Could not load server session: ${error.message}`);
   }
 }
 
-checkAccountSessionStatus();
+initProcessingPage();

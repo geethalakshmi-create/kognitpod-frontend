@@ -15,7 +15,7 @@
     <script src="brand.js" defer></script>
     <script src="app-navigation.js?v=3" defer></script>
     <script src="app-theme.js" defer></script>
-    <script type="module" src="record-processing.js?v=9"></script>
+    <script type="module" src="record-processing.js?v=10"></script>
   </head>
   <body class="application-page app-light tight-page">
     <main class="application-shell record-shell">
@@ -45,7 +45,7 @@
       <p class="record-source-note" id="record-source-note">Microphone permission is requested only when recording starts.</p>
 
       <div class="recording-status-pill" id="recording-status-pill" data-state="ready"><span class="status-dot" id="recording-status-dot" aria-hidden="true"></span><span id="recording-status">Ready · No audio captured</span></div>
-      <p class="record-privacy-note">Phone / Laptop mic captures microphone input only, not system or tab audio. Audio stays on this device until deleted.</p>
+      <p class="record-privacy-note">Phone / Laptop mic captures microphone input only, not system or tab audio. Uploaded lectures sync to your account; local audio stays on this device until deleted.</p>
 
       <section class="record-timer-section" aria-label="Recording timer">
         <p class="record-timer" id="recording-timer" aria-live="off">00:00:00</p>
@@ -79,7 +79,7 @@
       </div>
 
       <section class="record-summary app-card" id="record-summary" aria-labelledby="record-summary-title" hidden>
-        <h2 id="record-summary-title">Recording saved locally</h2>
+        <h2 id="record-summary-title">Recording synced &amp; saved</h2>
         <p id="record-summary-duration"></p>
         <p id="record-summary-subject"></p>
         <audio id="record-summary-player" controls preload="metadata" hidden></audio>

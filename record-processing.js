@@ -125,6 +125,22 @@ async function loadSubjectsFromTimetable() {
   if (subjects.length === 0) {
     subjects = extractSubjectsFromTimetable();
   }
+  if (subjects.length === 0) {
+    try {
+      const slots = await api.timetable.list();
+      const unique = new Map();
+      for (const slot of slots || []) {
+        const label = slot?.subject?.name || slot?.subject_name || slot?.subject || "";
+        const clean = String(label).trim();
+        if (!clean) continue;
+        const value = slot?.subject_id || slot?.subject?.id || slugifySubject(clean);
+        unique.set(value, clean);
+      }
+      subjects = [...unique.entries()].map(([value, label]) => ({ value, label }));
+    } catch (err) {
+      console.error("Failed to load subjects from timetable:", err);
+    }
+  }
 
   if (subjects.length === 0) {
     subjectNote.dataset.state = "error";
@@ -247,6 +263,44 @@ function readAudioDurationMs(file) {
     audio.src = probeUrl;
   });
 }
+function detectAudioFmt(file) {
+  const name = (file?.name || "").toLowerCase();
+  const type = (file?.type || "").toLowerCase();
+  if (name.endsWith(".m4a") || type.includes("mp4") || type.includes("m4a")) return "m4a";
+  if (name.endsWith(".wav") || type.includes("wav")) return "wav";
+  if (name.endsWith(".ogg") || type.includes("ogg")) return "ogg";
+  if (name.endsWith(".webm") || type.includes("webm")) return "webm";
+  return "mp3";
+}
+
+async function uploadLectureToBackend(file) {
+  const subjectId = courseSelect.value || undefined;
+  const title = titleInput.value.trim() || file.name;
+
+  const session = await api.sessions.create({
+    source: "phone",
+    title,
+    subject_id: subjectId,
+    started_at: new Date().toISOString(),
+  });
+
+  await api.sessions.uploadChunk(session.id, 0, file, {
+    fmt: detectAudioFmt(file),
+  });
+
+  for (const m of markers) {
+    await api.sessions.mark(
+      session.id,
+      m.seconds ?? 0,
+      m.kind === "doubt" ? "doubt" : "important",
+      m.note || ""
+    );
+  }
+
+  await api.sessions.finish(session.id, 1);
+  sessionStorage.setItem("kognitpod-active-session-id", session.id);
+  return session.id;
+}
 
 async function saveAndShowSummary(audioBlob, sourceLabel) {
   const id = globalThis.crypto?.randomUUID?.() || `recording-${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -354,18 +408,26 @@ if (uploadButton && uploadInput) {
     const file = uploadInput.files?.[0];
     if (!file || finishing) return;
 
+    if (!subjectIsSelected()) {
+      subjectNote.dataset.state = "error";
+      subjectNote.textContent = "Select a subject before uploading a lecture.";
+      courseSelect.focus();
+      return;
+    }
+
     finishing = true;
     actionFeedback.textContent = "";
-    setState("saving", `Loading ${file.name}…`);
+    setState("saving", `Uploading ${file.name}…`);
     try {
       elapsedMilliseconds = await readAudioDurationMs(file);
       renderTimer();
-      timerNote.textContent = "Uploaded audio duration · Stored locally only";
+      timerNote.textContent = "Uploaded audio duration · Syncing to account";
+      await uploadLectureToBackend(file);
       await saveAndShowSummary(file, "uploaded-audio");
     } catch (error) {
       finishing = false;
-      setState("error", `Audio file couldn't be saved locally: ${error.message}`);
-      sourceStatus.textContent = "No upload or transcription occurred. Review the error before trying again.";
+      setState("error", `Upload failed: ${error.message}`);
+      sourceStatus.textContent = "No server session was finalized. Fix the error and try again.";
       uploadButton.hidden = false;
       uploadButton.disabled = false;
     }
