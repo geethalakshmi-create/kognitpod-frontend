@@ -158,6 +158,18 @@
       <label class="share-option"><input id="share-read-only" type="checkbox" checked /><span>Share a read-only link</span></label>
       <label class="share-option"><input id="share-photos" type="checkbox" /><span>Include photos</span></label>
       <p class="share-exclusion-note">Transcript, doubts, AI verification flags, and tasks are not shared.</p>
+              <label class="share-option" for="share-scope">
+          <span>Share what</span>
+          <select id="share-scope" name="scope">
+            <option value="lecture" selected>Whole lecture</option>
+            <option value="concept">Single concept</option>
+          </select>
+        </label>
+
+        <label class="share-option" id="share-concept-row" for="share-concept-select" hidden>
+          <span>Concept</span>
+          <select id="share-concept-select" name="concept"></select>
+        </label>
       <div class="dialog-actions share-icon-actions">
         <button class="share-icon-action" id="copy-share-link" type="button" aria-label="Copy demo link" title="Copy demo link">
           <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#link" /></svg>

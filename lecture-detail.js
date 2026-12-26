@@ -24,6 +24,7 @@ const deleteStatus = document.querySelector("#delete-lecture-status");
 let activeBlobUrls = [];
 let activeAudioObjectUrl = null;
 let currentSession = null;
+let currentConceptBlocks = [];
 
 function revokeBlobUrls() {
   for (const url of activeBlobUrls) URL.revokeObjectURL(url);
@@ -537,9 +538,75 @@ const shareStopBtn = shareDialog?.querySelector("#stop-sharing");
 const shareOpenLink = shareDialog?.querySelector('a[href="shared-view.html"]');
 const shareReadOnlyInput = shareDialog?.querySelector("#share-read-only");
 const sharePhotosInput = shareDialog?.querySelector("#share-photos");
+const shareScopeSelect = shareDialog?.querySelector("#share-scope");
+const shareConceptRow = shareDialog?.querySelector("#share-concept-row");
+const shareConceptSelect = shareDialog?.querySelector("#share-concept-select");
 
 let activeShareToken = null;
 let activeShareUrl = null;
+
+function populateShareConceptOptions(blocks) {
+  currentConceptBlocks = Array.isArray(blocks) ? blocks : [];
+  if (!shareConceptSelect) return;
+
+  shareConceptSelect.innerHTML = "";
+  currentConceptBlocks.forEach((block, idx) => {
+    const opt = document.createElement("option");
+    const id = String(block.id ?? block.concept_block_id ?? idx + 1);
+    opt.value = id;
+    opt.dataset.index = String(idx);
+    opt.textContent = `${String(idx + 1).padStart(2, "0")} · ${block.title || "Concept"}`;
+    shareConceptSelect.appendChild(opt);
+  });
+}
+
+function getShareSelection() {
+  const scope = shareScopeSelect?.value === "concept" ? "concept" : "lecture";
+  const conceptId = scope === "concept" ? shareConceptSelect?.value || "" : "";
+  const selectedOpt = shareConceptSelect?.selectedOptions?.[0];
+  const conceptIndex = scope === "concept" ? selectedOpt?.dataset.index ?? "" : "";
+  return { scope, conceptId, conceptIndex };
+}
+
+function buildSharedViewUrl(baseHref) {
+  const { scope, conceptId, conceptIndex } = getShareSelection();
+  const url = new URL(baseHref, window.location.href);
+  if (sessionId) url.searchParams.set("id", sessionId);
+  url.searchParams.set("scope", scope);
+  if (scope === "concept") {
+    if (conceptId) url.searchParams.set("concept", conceptId);
+    if (conceptIndex !== "") url.searchParams.set("concept_index", conceptIndex);
+  } else {
+    url.searchParams.delete("concept");
+    url.searchParams.delete("concept_index");
+  }
+  return url.toString();
+}
+
+function syncShareOpenHref() {
+  if (!shareOpenLink) return;
+  const rawHref =
+    activeShareToken && typeof api.shareViewUrl === "function"
+      ? api.shareViewUrl(activeShareToken)
+      : "shared-view.html";
+  shareOpenLink.href = buildSharedViewUrl(rawHref);
+  if (activeShareToken && typeof api.shareViewUrl === "function") {
+    shareOpenLink.target = "_blank";
+    shareOpenLink.rel = "noopener noreferrer";
+  } else {
+    shareOpenLink.removeAttribute("target");
+    shareOpenLink.removeAttribute("rel");
+  }
+}
+
+function syncShareScopeUi() {
+  const isConcept = shareScopeSelect?.value === "concept" && currentConceptBlocks.length > 0;
+  if (shareConceptRow) shareConceptRow.hidden = !isConcept;
+  syncShareOpenHref();
+}
+
+shareScopeSelect?.addEventListener("change", syncShareScopeUi);
+shareConceptSelect?.addEventListener("change", syncShareOpenHref);
 
 function setShareFeedback(message) {
   if (shareStatus) shareStatus.textContent = message;
@@ -563,24 +630,9 @@ async function copyTextWithFallback(text) {
   }
 }
 
-function syncShareOpenHref() {
-  if (!shareOpenLink) return;
-  if (activeShareToken && typeof api.shareViewUrl === "function") {
-    shareOpenLink.href = api.shareViewUrl(activeShareToken);
-    shareOpenLink.target = "_blank";
-    shareOpenLink.rel = "noopener noreferrer";
-  } else {
-    shareOpenLink.href = sessionId
-      ? `shared-view.html?id=${encodeURIComponent(sessionId)}`
-      : "shared-view.html";
-    shareOpenLink.removeAttribute("target");
-    shareOpenLink.removeAttribute("rel");
-  }
-}
-
 shareButton?.addEventListener("click", () => {
   shareButton.setAttribute("aria-expanded", "true");
-  syncShareOpenHref();
+  syncShareScopeUi();
   setShareFeedback(
     activeShareUrl
       ? "Share link is active."
@@ -605,12 +657,17 @@ shareCopyBtn?.addEventListener("click", async () => {
 
   try {
     const includeImages = Boolean(sharePhotosInput?.checked);
-    const res = await api.sessions.share(sessionId, includeImages);
+    const { scope, conceptId } = getShareSelection();
+    const res = await api.sessions.share(sessionId, includeImages, {
+      scope,
+      concept_id: conceptId || undefined,
+    });
     const token = res?.token ?? res?.share_token ?? res?.data?.token ?? null;
-    const shareUrl =
+    const baseUrl =
       res?.share_url ||
       res?.url ||
       (token && typeof api.shareViewUrl === "function" ? api.shareViewUrl(token) : null);
+    const shareUrl = baseUrl ? buildSharedViewUrl(baseUrl) : null;
 
     activeShareToken = token;
     activeShareUrl = shareUrl;
@@ -825,7 +882,7 @@ document.querySelector("#raw-audio-section .raw-audio-header")?.addEventListener
 });
 
 document.querySelector("#transcript summary")?.addEventListener("click", (e) => {
-  if (!e.shiftKey && !e.altKey) return; // keeps normal <details> toggle; or add a small "Inspect" link inside summary
+  if (!e.shiftKey && !e.altKey) return;
   e.preventDefault();
   openItemSheet({
     type: "transcript",
@@ -876,7 +933,7 @@ async function loadAccountLecture() {
   const titleEl = document.querySelector("#lecture-title");
   if (titleEl) titleEl.textContent = session.note?.title || session.title || "Untitled lecture";
 
-  const metaEl = document.querySelector("#lecture-meta");
+  const metaEl = document.querySelector("#lecture-meta-line");
   if (metaEl) {
     const parts = [
       session.status ? `Status: ${session.status}` : null,
@@ -887,7 +944,10 @@ async function loadAccountLecture() {
   }
 
   const note = session.note || (await fetchNoteFallback(sessionId));
-  const summaryEl = document.querySelector("#lecture-summary");
+  populateShareConceptOptions(note?.concept_blocks);
+  syncShareScopeUi();
+
+  const summaryEl = document.querySelector("#lecture-summary-text");
   if (summaryEl) summaryEl.textContent = note?.summary || "No summary available yet.";
 
   renderPoints(note?.key_points);
