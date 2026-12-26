@@ -151,6 +151,7 @@
       <p></p>
     </dialog>
 
+
     <dialog class="lecture-share-dialog" id="lecture-share-sheet" aria-labelledby="share-sheet-title" aria-describedby="share-sheet-status">
       <h2 id="share-sheet-title">Share lecture</h2>
       <p id="share-sheet-status" role="status">Lecture sharing is not configured. No public link has been created.</p>
@@ -170,6 +171,53 @@
         <button class="share-icon-action" id="close-share-sheet" type="button" aria-label="Close share lecture" title="Close">
           <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#close" /></svg>
         </button>
+      </div>
+    </dialog>
+    <dialog class="item-detail-sheet" id="item-detail-sheet" aria-labelledby="item-sheet-title">
+      <div class="item-sheet-header">
+        <div>
+          <span class="item-sheet-badge" id="item-sheet-badge">Item</span>
+          <h2 id="item-sheet-title">Details</h2>
+        </div>
+        <button class="app-icon-button" id="close-item-sheet" type="button" aria-label="Close details">
+          <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#close" /></svg>
+        </button>
+      </div>
+
+      <div class="item-sheet-body">
+        <section class="item-sheet-meta" id="item-sheet-meta"></section>
+
+        <form class="item-sheet-form" id="item-sheet-form">
+          <label for="item-sheet-label">Title / Label</label>
+          <input id="item-sheet-label" name="label" type="text" />
+
+          <label for="item-sheet-notes">Content / Notes</label>
+          <textarea id="item-sheet-notes" name="notes" rows="5"></textarea>
+
+          <div class="item-sheet-actions">
+            <button class="batch2-button" id="save-item-sheet" type="submit">Save changes</button>
+            <span class="item-sheet-status" id="item-sheet-status" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <details class="item-sheet-more" id="item-sheet-more">
+          <summary>More</summary>
+          <div class="item-sheet-more-panel">
+            <button class="item-danger-trigger" id="reveal-item-delete" type="button">Delete</button>
+
+            <div class="item-delete-confirm" id="item-delete-confirm" hidden>
+              <p class="item-delete-impact" id="item-delete-impact"></p>
+              <label class="share-option" id="item-rebuild-row">
+                <input id="item-rebuild-toggle" type="checkbox" checked />
+                <span>Re-process notes / cache after delete</span>
+              </label>
+              <div class="item-delete-buttons">
+                <button class="batch2-button secondary" id="cancel-item-delete" type="button">Cancel</button>
+                <button class="item-danger-confirm" id="confirm-item-delete" type="button">Confirm delete</button>
+              </div>
+            </div>
+          </div>
+        </details>
       </div>
     </dialog>
   </body>

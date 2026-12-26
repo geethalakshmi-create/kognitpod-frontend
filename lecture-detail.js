@@ -654,6 +654,201 @@ shareDialog?.addEventListener("close", () => {
   shareButton?.setAttribute("aria-expanded", "false");
   resetDeletePanel();
 });
+// --- Shared Item Detail Sheet ---
+const itemSheet = document.querySelector("#item-detail-sheet");
+const itemBadge = document.querySelector("#item-sheet-badge");
+const itemTitle = document.querySelector("#item-sheet-title");
+const itemMeta = document.querySelector("#item-sheet-meta");
+const itemForm = document.querySelector("#item-sheet-form");
+const itemLabelInput = document.querySelector("#item-sheet-label");
+const itemNotesInput = document.querySelector("#item-sheet-notes");
+const itemSaveBtn = document.querySelector("#save-item-sheet");
+const itemStatus = document.querySelector("#item-sheet-status");
+const itemMore = document.querySelector("#item-sheet-more");
+const revealDeleteBtn = document.querySelector("#reveal-item-delete");
+const deleteConfirmBox = document.querySelector("#item-delete-confirm");
+const deleteImpactEl = document.querySelector("#item-delete-impact");
+const rebuildToggle = document.querySelector("#item-rebuild-toggle");
+const cancelItemDeleteBtn = document.querySelector("#cancel-item-delete");
+const confirmItemDeleteBtn = document.querySelector("#confirm-item-delete");
+
+let activeSheetItem = null;
+
+function openItemSheet(payload) {
+  if (!itemSheet || !payload) return;
+  activeSheetItem = payload;
+
+  if (itemBadge) itemBadge.textContent = payload.typeLabel || payload.type;
+  if (itemTitle) itemTitle.textContent = payload.title || "Details";
+
+  if (itemMeta) {
+    const rows = Array.isArray(payload.meta) ? payload.meta : [];
+    itemMeta.innerHTML = rows
+      .map((r) => `<div class="meta-row"><span>${escapeHtml(r.k)}</span><strong>${escapeHtml(r.v)}</strong></div>`)
+      .join("");
+  }
+
+  const editable = Boolean(payload.editable);
+  if (itemForm) itemForm.hidden = !editable;
+  if (editable) {
+    if (itemLabelInput) itemLabelInput.value = payload.label ?? "";
+    if (itemNotesInput) itemNotesInput.value = payload.notes ?? "";
+  }
+
+  if (itemStatus) itemStatus.textContent = "";
+  if (itemMore) itemMore.open = false;
+  if (deleteConfirmBox) deleteConfirmBox.hidden = true;
+  if (rebuildToggle) rebuildToggle.checked = payload.type !== "audio";
+  if (confirmItemDeleteBtn) confirmItemDeleteBtn.disabled = false;
+
+  if (deleteImpactEl) {
+    deleteImpactEl.textContent =
+      payload.impactText || "This removes the item and runs cleanup.";
+  }
+
+  itemSheet.showModal();
+}
+
+document.querySelector("#close-item-sheet")?.addEventListener("click", () => itemSheet?.close());
+revealDeleteBtn?.addEventListener("click", () => {
+  if (deleteConfirmBox) deleteConfirmBox.hidden = false;
+});
+cancelItemDeleteBtn?.addEventListener("click", () => {
+  if (deleteConfirmBox) deleteConfirmBox.hidden = true;
+});
+
+itemForm?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!activeSheetItem?.onSave) return;
+  itemSaveBtn.disabled = true;
+  itemStatus.textContent = "Saving…";
+  try {
+    await activeSheetItem.onSave({
+      label: itemLabelInput?.value ?? "",
+      notes: itemNotesInput?.value ?? "",
+    });
+    itemStatus.textContent = "Saved";
+  } catch (err) {
+    itemStatus.textContent = err?.message || "Save failed";
+  } finally {
+    itemSaveBtn.disabled = false;
+  }
+});
+
+confirmItemDeleteBtn?.addEventListener("click", async () => {
+  if (!activeSheetItem) return;
+  confirmItemDeleteBtn.disabled = true;
+  const shouldRebuild = Boolean(rebuildToggle?.checked);
+
+  const runStep = (msg) => {
+    if (itemStatus) itemStatus.textContent = msg;
+  };
+
+  try {
+    runStep("Removing…");
+    if (activeSheetItem.type === "audio" || activeSheetItem.type === "lecture") {
+      const db = await openAudioDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(AUDIO_STORE, "readwrite");
+        tx.objectStore(AUDIO_STORE).delete(sessionId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      revokeBlobUrls();
+      runStep("Cleared local audio…");
+    }
+
+    if (typeof activeSheetItem.onDelete === "function") {
+      await activeSheetItem.onDelete({ rebuild: shouldRebuild, report: runStep });
+    }
+
+    if (shouldRebuild && activeSheetItem.type !== "lecture") {
+      runStep("Updating notes…");
+    }
+
+    runStep("Done");
+    itemSheet?.close();
+
+    if (activeSheetItem.type === "lecture") {
+      window.location.href = backTarget;
+    }
+  } catch (err) {
+    confirmItemDeleteBtn.disabled = false;
+    runStep(err?.message || "Delete failed");
+  }
+});
+document.querySelector(".lecture-title-block")?.addEventListener("click", () => {
+  if (!currentSession) return;
+  openItemSheet({
+    type: "lecture",
+    typeLabel: "Lecture",
+    title: currentSession.title || "Lecture",
+    editable: true,
+    label: currentSession.title || "",
+    notes: currentSession.summary || "",
+    meta: [
+      { k: "Status", v: currentSession.status || "ready" },
+      { k: "Duration", v: formatDuration(currentSession.duration_sec) },
+    ],
+    impactText: "Revokes share state, clears IndexedDB audio, and deletes the lecture.",
+    onDelete: async ({ report }) => {
+      report("Deleting session…");
+      if (api.sessions?.delete) await api.sessions.delete(currentSession.id);
+    },
+  });
+});
+card.addEventListener("click", (e) => {
+  if (e.target.closest(".js-add-notebook-photo")) return;
+  openItemSheet({
+    type: "concept",
+    typeLabel: "Concept",
+    title: block.title || "Concept",
+    editable: true,
+    label: block.title || "",
+    notes: block.explanation || "",
+    meta: [{ k: "Source", v: sources }],
+    impactText: "Removes this concept card and optionally re-indexes notes.",
+    onDelete: () => card.remove(),
+  });
+});
+document.querySelector("#raw-audio-section .raw-audio-header")?.addEventListener("click", () => {
+  openItemSheet({
+    type: "audio",
+    typeLabel: "Audio",
+    title: "Raw Lecture Audio",
+    editable: false,
+    meta: [{ k: "Storage", v: document.querySelector("#raw-audio-status")?.textContent || "Unknown" }],
+    impactText: "Deletes cached WAV from IndexedDB and detaches the player.",
+    onDelete: () => {
+      const player = document.getElementById("raw-audio-player");
+      if (player) player.removeAttribute("src");
+      const statusEl = document.getElementById("raw-audio-status");
+      if (statusEl) statusEl.textContent = "Removed from device";
+    },
+  });
+});document.querySelector("#transcript summary")?.addEventListener("click", (e) => {
+  if (!e.shiftKey && !e.altKey) return; // keeps normal <details> toggle; or add a small "Inspect" link inside summary
+  e.preventDefault();
+  openItemSheet({
+    type: "transcript",
+    typeLabel: "Transcript",
+    title: "Lecture Transcript",
+    editable: false,
+    meta: [{ k: "Section", v: document.querySelector("#transcript-heading")?.textContent || "Transcript" }],
+    impactText: "Clears rendered transcript view and queues re-sync.",
+    onDelete: () => renderTranscript(""),
+  });
+});
+openItemSheet({
+  type: "task",
+  typeLabel: "Task",
+  title: taskTitle,
+  editable: true,
+  label: taskTitle,
+  notes: taskNotes || "",
+  meta: [{ k: "Linked lecture", v: currentSession?.title || sessionId || "" }],
+  impactText: "Removes this task from the lecture view.",
+});
 
 // --- Delete lecture ---
 toggleDeleteBtn?.addEventListener("click", () => {
