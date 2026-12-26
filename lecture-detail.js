@@ -15,12 +15,6 @@ const boardDialog = document.querySelector("#board-image-dialog");
 const shareDialog = document.querySelector("#lecture-share-sheet");
 const shareStatus = document.querySelector("#share-sheet-status");
 
-const toggleDeleteBtn = document.querySelector("#toggle-delete-lecture");
-const deletePanel = document.querySelector("#lecture-delete-panel");
-const cancelDeleteBtn = document.querySelector("#cancel-delete-lecture");
-const confirmDeleteBtn = document.querySelector("#confirm-delete-lecture");
-const deleteStatus = document.querySelector("#delete-lecture-status");
-
 let activeBlobUrls = [];
 let activeAudioObjectUrl = null;
 let currentSession = null;
@@ -74,6 +68,17 @@ async function saveLocalAudio(id, blob, mime) {
       mime: mime || blob.type || "audio/wav",
       savedAt: Date.now(),
     });
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function deleteLocalAudio(id) {
+  if (!id) return;
+  const db = await openAudioDb();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(AUDIO_STORE, "readwrite");
+    tx.objectStore(AUDIO_STORE).delete(id);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
@@ -476,12 +481,6 @@ async function loadBoardPhoto(id, snapId) {
   }
 }
 
-function resetDeletePanel() {
-  if (deletePanel) deletePanel.hidden = true;
-  if (deleteStatus) deleteStatus.textContent = "";
-  if (confirmDeleteBtn) confirmDeleteBtn.disabled = false;
-}
-
 backLinks.forEach((link) => {
   link.href = backTarget;
 });
@@ -638,7 +637,6 @@ shareButton?.addEventListener("click", () => {
       ? "Share link is active."
       : "Lecture sharing is not configured. No public link has been created."
   );
-  resetDeletePanel();
   shareDialog?.showModal();
 });
 
@@ -709,7 +707,94 @@ shareStopBtn?.addEventListener("click", async () => {
 
 shareDialog?.addEventListener("close", () => {
   shareButton?.setAttribute("aria-expanded", "false");
-  resetDeletePanel();
+});
+
+// --- Whole-lecture Vault sheet ("Treasure Lock") ---
+const vaultTriggerBtn = document.querySelector("#vault-lecture-trigger");
+const vaultDialog = document.querySelector("#lecture-vault-sheet");
+const vaultCloseBtn = document.querySelector("#close-vault-sheet");
+const vaultStatus = document.querySelector("#vault-sheet-status");
+const archiveLectureBtn = document.querySelector("#archive-lecture-btn");
+const vaultMore = document.querySelector("#lecture-vault-more");
+const confirmDeleteInput = document.querySelector("#confirm-lecture-delete-input");
+const confirmLectureDeleteBtn = document.querySelector("#confirm-lecture-delete");
+
+function resetVaultDialog() {
+  if (vaultMore) vaultMore.open = false;
+  if (confirmDeleteInput) confirmDeleteInput.value = "";
+  if (confirmLectureDeleteBtn) confirmLectureDeleteBtn.disabled = true;
+  if (archiveLectureBtn) archiveLectureBtn.disabled = false;
+  if (vaultStatus) {
+    vaultStatus.textContent = "Move this lecture out of your daily feed without losing your notes.";
+  }
+}
+
+vaultTriggerBtn?.addEventListener("click", () => {
+  resetVaultDialog();
+  vaultTriggerBtn.setAttribute("aria-expanded", "true");
+  vaultDialog?.showModal();
+});
+
+vaultCloseBtn?.addEventListener("click", () => vaultDialog?.close());
+
+vaultDialog?.addEventListener("close", () => {
+  vaultTriggerBtn?.setAttribute("aria-expanded", "false");
+  resetVaultDialog();
+});
+
+confirmDeleteInput?.addEventListener("input", () => {
+  if (!confirmLectureDeleteBtn) return;
+  confirmLectureDeleteBtn.disabled = confirmDeleteInput.value.trim() !== "DELETE";
+});
+
+archiveLectureBtn?.addEventListener("click", async () => {
+  const targetId = currentSession?.id || sessionId;
+  if (!targetId) return;
+
+  archiveLectureBtn.disabled = true;
+  if (vaultStatus) vaultStatus.textContent = "Moving lecture to Vault…";
+
+  try {
+    if (typeof api.sessions?.archive === "function") {
+      await api.sessions.archive(targetId);
+    } else {
+      throw new Error("Archive endpoint is not configured yet. Use More → Delete for permanent removal.");
+    }
+    vaultDialog?.close();
+    window.location.href = backTarget;
+  } catch (err) {
+    if (vaultStatus) vaultStatus.textContent = err?.message || "Could not move lecture to Vault.";
+    archiveLectureBtn.disabled = false;
+  }
+});
+
+confirmLectureDeleteBtn?.addEventListener("click", async () => {
+  const targetId = currentSession?.id || sessionId;
+  if (!targetId) return;
+
+  confirmLectureDeleteBtn.disabled = true;
+  if (vaultStatus) vaultStatus.textContent = "Deleting lecture permanently…";
+
+  try {
+    const deleteFn = api.sessions?.remove ?? api.sessions?.delete;
+    if (typeof deleteFn !== "function") {
+      throw new Error("Delete API is not available.");
+    }
+    await deleteFn.call(api.sessions, targetId);
+
+    try {
+      await deleteLocalAudio(targetId);
+    } catch (dbErr) {
+      console.warn("IndexedDB cleanup skipped:", dbErr);
+    }
+
+    revokeBlobUrls();
+    vaultDialog?.close();
+    window.location.href = backTarget;
+  } catch (err) {
+    if (vaultStatus) vaultStatus.textContent = err?.message || "Could not delete lecture.";
+    confirmLectureDeleteBtn.disabled = confirmDeleteInput?.value.trim() !== "DELETE";
+  }
 });
 
 // --- Shared Item Detail Sheet ---
@@ -810,15 +895,7 @@ confirmItemDeleteBtn?.addEventListener("click", async () => {
 
     if (activeSheetItem.type === "audio" || activeSheetItem.type === "lecture") {
       const targetSessionId = currentSession?.id || sessionId;
-      if (targetSessionId) {
-        const db = await openAudioDb();
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(AUDIO_STORE, "readwrite");
-          tx.objectStore(AUDIO_STORE).delete(targetSessionId);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-      }
+      await deleteLocalAudio(targetSessionId);
       revokeBlobUrls();
       runStep("Cleared local audio…");
     }
@@ -850,7 +927,7 @@ document.querySelector(".lecture-title-block")?.addEventListener("click", () => 
     notes: currentSession.summary || "",
     meta: [
       { k: "Status", v: currentSession.status || "ready" },
-      { k: "Duration", v: formatDuration(currentSession.duration_sec) },
+      { k: "Duration", v: formatDuration(currentSession.duration_s ?? currentSession.duration_sec) },
     ],
     impactText: "Revokes share state, clears IndexedDB audio, and deletes the lecture.",
     onDelete: async ({ report }) => {
@@ -893,30 +970,6 @@ document.querySelector("#transcript summary")?.addEventListener("click", (e) => 
     impactText: "Clears rendered transcript view and queues re-sync.",
     onDelete: () => renderTranscript(""),
   });
-});
-
-// --- Delete lecture ---
-toggleDeleteBtn?.addEventListener("click", () => {
-  if (!deletePanel) return;
-  deletePanel.hidden = !deletePanel.hidden;
-  if (deleteStatus) deleteStatus.textContent = "";
-});
-
-cancelDeleteBtn?.addEventListener("click", resetDeletePanel);
-
-confirmDeleteBtn?.addEventListener("click", async () => {
-  if (!sessionId) return;
-  confirmDeleteBtn.disabled = true;
-  if (deleteStatus) deleteStatus.textContent = "Deleting lecture…";
-
-  try {
-    await api.sessions.remove(sessionId);
-    revokeBlobUrls();
-    window.location.href = backTarget;
-  } catch (err) {
-    if (deleteStatus) deleteStatus.textContent = err?.message || "Could not delete lecture.";
-    confirmDeleteBtn.disabled = false;
-  }
 });
 
 // --- Main session loader ---

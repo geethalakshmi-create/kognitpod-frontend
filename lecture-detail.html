@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="css/application.css?v=9" />
     <link rel="stylesheet" href="css/lecture-detail.css?v=17" />
     <script src="brand.js" defer></script>
-    <script type="module" src="lecture-detail.js?v=11"></script>
+    <script type="module" src="lecture-detail.js?v=12"></script>
     <script src="app-navigation.js?v=3" defer></script>
     <script src="app-theme.js?v=2" defer></script>
     <link rel="icon" href="assets/app-icons.svg">
@@ -37,6 +37,9 @@
         <button class="share-lecture-button" id="share-lecture" type="button" aria-label="Share lecture" aria-haspopup="dialog" aria-controls="lecture-share-sheet" aria-expanded="false">
           <svg class="app-icon app-icon-small" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M5 13v7h14v-7" /></svg>
           <span>Share</span>
+        </button>
+        <button class="batch2-button secondary" id="vault-lecture-trigger" type="button" aria-haspopup="dialog" aria-controls="lecture-vault-sheet" aria-expanded="false">
+          <span>Vault</span>
         </button>
       </header>
 
@@ -131,14 +134,14 @@
 
       <p class="lecture-detail-feedback" id="lecture-detail-feedback" role="status" aria-live="polite"></p>
       <section id="raw-audio-section" class="raw-audio-card lecture-audio-card" aria-label="Raw lecture recording">
-          <div class="raw-audio-header">
-            <h3>Raw Lecture Audio</h3>
-            <span id="raw-audio-status" class="raw-audio-status">Checking device storage…</span>
-          </div>
-          <audio id="raw-audio-player" controls preload="metadata" style="width: 100%;"></audio>
-          <div class="raw-audio-actions lecture-audio-actions">
-            <a id="raw-audio-download" class="local-download-button" download="lecture-recording.wav" hidden>Download WAV</a>
-          </div>
+        <div class="raw-audio-header">
+          <h3>Raw Lecture Audio</h3>
+          <span id="raw-audio-status" class="raw-audio-status">Checking device storage…</span>
+        </div>
+        <audio id="raw-audio-player" controls preload="metadata" style="width: 100%;"></audio>
+        <div class="raw-audio-actions lecture-audio-actions">
+          <a id="raw-audio-download" class="local-download-button" download="lecture-recording.wav" hidden>Download WAV</a>
+        </div>
       </section>
       <a class="lecture-bottom-back" href="lectures.html">Back to Lectures</a>
     </main>
@@ -151,25 +154,24 @@
       <p></p>
     </dialog>
 
-
     <dialog class="lecture-share-dialog" id="lecture-share-sheet" aria-labelledby="share-sheet-title" aria-describedby="share-sheet-status">
       <h2 id="share-sheet-title">Share lecture</h2>
       <p id="share-sheet-status" role="status">Lecture sharing is not configured. No public link has been created.</p>
       <label class="share-option"><input id="share-read-only" type="checkbox" checked /><span>Share a read-only link</span></label>
       <label class="share-option"><input id="share-photos" type="checkbox" /><span>Include photos</span></label>
       <p class="share-exclusion-note">Transcript, doubts, AI verification flags, and tasks are not shared.</p>
-              <label class="share-option" for="share-scope">
-          <span>Share what</span>
-          <select id="share-scope" name="scope">
-            <option value="lecture" selected>Whole lecture</option>
-            <option value="concept">Single concept</option>
-          </select>
-        </label>
+      <label class="share-option" for="share-scope">
+        <span>Share what</span>
+        <select id="share-scope" name="scope">
+          <option value="lecture" selected>Whole lecture</option>
+          <option value="concept">Single concept</option>
+        </select>
+      </label>
 
-        <label class="share-option" id="share-concept-row" for="share-concept-select" hidden>
-          <span>Concept</span>
-          <select id="share-concept-select" name="concept"></select>
-        </label>
+      <label class="share-option" id="share-concept-row" for="share-concept-select" hidden>
+        <span>Concept</span>
+        <select id="share-concept-select" name="concept"></select>
+      </label>
       <div class="dialog-actions share-icon-actions">
         <button class="share-icon-action" id="copy-share-link" type="button" aria-label="Copy demo link" title="Copy demo link">
           <svg class="app-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="assets/app-icons.svg#link" /></svg>
@@ -185,6 +187,7 @@
         </button>
       </div>
     </dialog>
+
     <dialog class="item-detail-sheet" id="item-detail-sheet" aria-labelledby="item-sheet-title">
       <div class="item-sheet-header">
         <div>
@@ -231,6 +234,30 @@
           </div>
         </details>
       </div>
+    </dialog>
+
+    <dialog class="lecture-share-dialog" id="lecture-vault-sheet" aria-labelledby="vault-sheet-title" aria-describedby="vault-sheet-status">
+      <h2 id="vault-sheet-title">Lecture Vault</h2>
+      <p id="vault-sheet-status" role="status">Move this lecture out of your daily feed without losing your notes.</p>
+
+      <div class="dialog-actions">
+        <button class="batch2-button" id="archive-lecture-btn" type="button">Move to Vault (Recoverable)</button>
+        <button class="batch2-button secondary" id="close-vault-sheet" type="button">Cancel</button>
+      </div>
+
+      <details class="item-sheet-more" id="lecture-vault-more">
+        <summary>More</summary>
+        <div class="item-sheet-more-panel">
+          <p class="share-exclusion-note">Hard topics still count toward mastery — permanent delete cannot be undone.</p>
+          <label class="share-option" for="confirm-lecture-delete-input">
+            <span>Type <code>DELETE</code> to unlock</span>
+            <input id="confirm-lecture-delete-input" type="text" autocomplete="off" placeholder="DELETE" />
+          </label>
+          <div class="item-delete-buttons">
+            <button class="item-danger-confirm" id="confirm-lecture-delete" type="button" disabled>Delete forever</button>
+          </div>
+        </div>
+      </details>
     </dialog>
   </body>
 </html>
