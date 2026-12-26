@@ -779,6 +779,7 @@ confirmLectureDeleteBtn?.addEventListener("click", async () => {
     vaultDialog?.close();
     window.location.href = backTarget;
   } catch (err) {
+    console.error("Delete lecture failed:", err);
     if (vaultStatus) vaultStatus.textContent = err?.message || "Could not delete lecture.";
     confirmLectureDeleteBtn.disabled = confirmDeleteInput?.value.trim() !== "DELETE";
   }
@@ -979,7 +980,9 @@ async function loadAccountLecture() {
     metaEl.textContent = parts.join(" · ");
   }
 
-  const note = session.note || (await fetchNoteFallback(sessionId));
+  const note =
+    session.note ||
+    (session.status !== "recording" ? await fetchNoteFallback(sessionId) : null);
   populateShareConceptOptions(note?.concept_blocks);
   syncShareScopeUi();
 
