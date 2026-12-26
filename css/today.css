@@ -6,6 +6,7 @@
 
 .today-shell {
   padding-top: var(--space-3);
+  overflow-x: clip;
 }
 
 /* ---------- Header ---------- */
@@ -542,19 +543,17 @@
 
 /* ---------- Tablet: slightly larger greeting ---------- */
 @media (min-width: 768px) {
-  .today-greeting {
-    font-size: 34px;
-  }
-
-  .today-kicker {
-    margin-top: var(--space-4);
+  body :is(.application-shell, .batch2-shell, main.welcome-page, main.consent-page):has(kognitpod-bottom-nav) {
+    width: min(var(--content-max), calc(100vw - var(--sidebar-w)));
+    margin-left: calc(var(--sidebar-w) + max(0px, (100vw - var(--sidebar-w) - min(var(--content-max), calc(100vw - var(--sidebar-w)))) / 2));
+    margin-right: auto;
   }
 }
 
 /* ---------- Desktop dashboard ----------
    Width and left offset come from application.css (--content-max: 1180px).
    Here only the inside of <main> is a grid. */
-@media (min-width: 1200px) {
+   @media (min-width: 1024px){
   .application-shell.today-shell {
     padding: var(--space-5) var(--page-gutter) var(--space-6);
   }

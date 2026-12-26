@@ -348,6 +348,11 @@ kognitpod-bottom-nav {
   border-top: 1px solid var(--app-border);
   background: var(--app-bg);
 }
+@media (min-width: 1024px) {
+  .app-bottom-nav {
+    display: none;
+  }
+}
 
 .app-nav-item {
   display: flex;
