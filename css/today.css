@@ -591,8 +591,8 @@
     grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr);
     grid-template-areas:
       "upnext check"
-      "review tasks"
-      "preclass blocks"
+      "blocks review"
+      "tasks preclass"
       "digest ."
       "tomorrow .";
     align-content: start;
